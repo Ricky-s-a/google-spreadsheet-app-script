@@ -404,6 +404,13 @@
     };
     const changed = () => { update(); onChange(); };
 
+    // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の値に合わせたとき）
+    function resetConflict() {
+      latest.hidden = true;
+      save.textContent = '保存';
+      save.classList.remove('danger');
+    }
+
     // 前回の書きかけがあれば戻す（保存済みと同じ内容なら捨てる）
     const draft = loadDraft(r, field);
     if (draft && (draft.text === r[field] || draft.text === draft.base)) {
@@ -442,8 +449,7 @@
           // 保存中にさらに入力していたら、その分を下書きとして残す
           if (isDirty()) saveDraft(r, field, ta.value, base);
           else removeDraft(r, field);
-          latest.hidden = true;
-          save.textContent = '保存';
+          resetConflict();
           showMsg(msg, '保存しました', 'ok');
         } else {
           // ほかの場所で変更されていた。入力した文章は残し、最新の内容を下に表示する。
@@ -451,7 +457,8 @@
           latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
           latest.hidden = false;
           save.textContent = '上書き保存';
-          showMsg(msg, 'スプレッドシート側で変更されていたため、保存しませんでした。下の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
+          save.classList.add('danger');
+          showMsg(msg, 'ほかの場所で変更されていたため保存していません。内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
           msg.classList.add('conflict');
         }
       } catch (err) {
@@ -468,6 +475,8 @@
       if (saving || isDirty()) return;
       if (ta.value !== r[field]) ta.value = r[field];
       base = r[field];
+      // 入力を最新の値に合わせたなら、競合の表示も元に戻す
+      resetConflict();
       changed();
       autosize();
     }

@@ -123,6 +123,7 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
     await page.locator('.save').first().click();
     await page.waitForSelector('.msg.conflict');
     assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
+    assert.equal(await page.locator('.save.danger').count(), 1, '上書き保存は赤（danger）で表示する');
     const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.msg.conflict')).fontSize));
     assert.ok(size >= 14, `文字の大きさ ${size}px`);
   } finally { await close(); }
