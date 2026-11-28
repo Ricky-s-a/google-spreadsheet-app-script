@@ -2,7 +2,7 @@
   "name": "google-spreadsheet-app-script-tests",
   "version": "0.1.0",
   "private": true,
-  "description": "Code.gs と index.html のテスト（Node.js 組み込みのテストランナーを使う）",
+  "description": "src/Code.gs と src/index.html のテスト（Node.js 組み込みのテストランナーを使う）",
   "scripts": {
     "test": "node --test"
   },

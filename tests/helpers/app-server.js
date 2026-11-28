@@ -1,11 +1,11 @@
-// index.html を、Apps Script の外でブラウザ表示するためのローカルサーバー。
+// src/index.html を、Apps Script の外でブラウザ表示するためのローカルサーバー。
 // - テンプレートの <?!= dataJson ?> を、架空のサンプルデータで置き換える（実データは使わない）
 // - google.script.run は偽物に置き換え、呼ばれた内容を記録する
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const INDEX_HTML = path.join(__dirname, '..', '..', 'index.html');
+const INDEX_HTML = path.join(__dirname, '..', '..', 'src/index.html');
 
 // 架空のサンプル（実データではない）
 const SAMPLE_ROWS = [
@@ -47,7 +47,7 @@ function renderIndex(rows = SAMPLE_ROWS) {
   const html = fs.readFileSync(INDEX_HTML, 'utf8');
   const dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   const rendered = html.replace('<?!= dataJson ?>', dataJson);
-  if (rendered === html) throw new Error('index.html のテンプレート（<?!= dataJson ?>）が見つかりません');
+  if (rendered === html) throw new Error('src/index.html のテンプレート（<?!= dataJson ?>）が見つかりません');
   // google.script.run の偽物は、画面のスクリプトより前に読み込む
   return rendered.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
 }

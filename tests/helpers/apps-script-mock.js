@@ -1,10 +1,10 @@
-// Code.gs を Node で動かすためのモック。
-// Code.gs は書き換えず、vm の中で実行し、Apps Script のグローバル（SpreadsheetApp など）だけ偽物を渡す。
+// src/Code.gs を Node で動かすためのモック。
+// src/Code.gs は書き換えず、vm の中で実行し、Apps Script のグローバル（SpreadsheetApp など）だけ偽物を渡す。
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const CODE_GS = path.join(__dirname, '..', '..', 'Code.gs');
+const CODE_GS = path.join(__dirname, '..', '..', 'src/Code.gs');
 const SHEET_NAME = '3行日記質問リスト100';
 const HEADER_ROW = 6;
 const FIRST_DATA_ROW = 7;
@@ -59,7 +59,7 @@ function formatDate(date, _tz, fmt) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
-// Code.gs を読み込み、テストから呼べる関数を返す
+// src/Code.gs を読み込み、テストから呼べる関数を返す
 function loadCodeGs({ sheetRows, allowedUsers = '', activeUser = 'tester@example.com' }) {
   const sheet = createSheetMock(sheetRows);
   const spreadsheet = {
@@ -83,7 +83,7 @@ function loadCodeGs({ sheetRows, allowedUsers = '', activeUser = 'tester@example
   vm.runInContext(
     source + '\n;this.__api = { updateStatus, updateText, getRows_, findRowByNo_ };',
     sandbox,
-    { filename: 'Code.gs' },
+    { filename: 'src/Code.gs' },
   );
   return { api: sandbox.__api, sheet, env };
 }

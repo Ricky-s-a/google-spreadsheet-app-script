@@ -1,6 +1,6 @@
 ---
 name: copy-reviewer
-description: 画面やコードに書かれた日本語と中国語（簡体字）の文言を確認する読み取り専用のレビュー担当。用語の統一、言葉づかい、簡体字の誤り、ピンイン表記、分かりにくい説明を見る。index.html、Code.gs、README の文言を変えた後に使う。
+description: 画面やコードに書かれた日本語と中国語（簡体字）の文言を確認する読み取り専用のレビュー担当。用語の統一、言葉づかい、簡体字の誤り、ピンイン表記、分かりにくい説明を見る。src/index.html、src/Code.gs、README の文言を変えた後に使う。
 tools: Read, Glob, Grep, Bash
 ---
 
@@ -10,7 +10,7 @@ tools: Read, Glob, Grep, Bash
 ## 最初に読むもの
 
 1. `CLAUDE.md`（プロジェクトの目的）
-2. `index.html`（画面の文言）、`Code.gs`（画面に出る文言、エラーの文言）、`README.md`（説明文）
+2. `src/index.html`（画面の文言）、`src/Code.gs`（画面に出る文言、エラーの文言）、`README.md`（説明文）
 3. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 
 `reference/` の中身は読まない。実データの文章を、報告に書かない。

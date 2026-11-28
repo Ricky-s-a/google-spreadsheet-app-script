@@ -10,8 +10,8 @@ tools: Read, Glob, Grep, Bash
 ## 最初に読むもの
 
 1. `CLAUDE.md` のセキュリティ節（方針の正本です。判断に迷ったらここに従う）
-2. `Code.gs`（権限チェック、読み書きの関数）
-3. `index.html`（画面に埋め込むデータ、表示の処理）
+2. `src/Code.gs`（権限チェック、読み書きの関数）
+3. `src/index.html`（画面に埋め込むデータ、表示の処理）
 4. `README.md`（デプロイ手順、公開範囲の説明）
 5. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 
@@ -39,7 +39,7 @@ tools: Read, Glob, Grep, Bash
 - `reference/` の中身は読まない。ファイル名だけを確認する
 
 ### 5. 画面へのデータの渡し方
-- `index.html` の `<?!= dataJson ?>` のように、データを HTML に直接埋め込んでいる箇所を確認する
+- `src/index.html` の `<?!= dataJson ?>` のように、データを HTML に直接埋め込んでいる箇所を確認する
 - スクリプト内にデータを入れるとき、`</script>` などで画面の構造を壊されないように、JSON として安全に扱われているか
 - 画面に表示する文字列を、HTML として解釈させていないか（`innerHTML` の使用箇所）
 

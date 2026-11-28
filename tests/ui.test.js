@@ -1,4 +1,4 @@
-// index.html を実際のブラウザ（Chromium）で開いて確認する。
+// src/index.html を実際のブラウザ（Chromium）で開いて確認する。
 // 架空のサンプルデータを使い、google.script.run は偽物に置き換える（helpers/app-server.js）。
 // { todo: 'Issue #n' } の項目は、その Issue を直すまで失敗しても数えない（直したら外す）。
 const test = require('node:test');
