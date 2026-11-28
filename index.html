@@ -6,7 +6,7 @@
 <title>中国語3行日記</title>
 <style>
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
-          --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; }
+          --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a; }
   }
@@ -28,6 +28,7 @@
   .status { font-size:12px; padding:2px 10px; border-radius:999px; color:#fff; }
   .status.完了 { background:var(--done); }
   .status.未着手 { background:var(--todo); }
+  .status.勉強中 { background:var(--study); }
   .status.復習中 { background:var(--review); }
   .question { font-size:18px; font-weight:600; line-height:1.5; white-space:pre-wrap; }
   .pinyin { font-size:13px; color:var(--sub); white-space:pre-wrap; margin-top:4px; line-height:1.5; }
