@@ -492,10 +492,10 @@
     ].forEach(s => s && answerFold.appendChild(s));
     const hasAnswer = answerFold.children.length > 1;
 
-    // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
     // 未保存の入力があるカードには「下書きあり」を表示する
     const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag));
+    // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
     editors.forEach(e => {
       details.appendChild(e.el);
       if (e.el.dataset.field === 'memo' && hasAnswer) details.appendChild(answerFold);
