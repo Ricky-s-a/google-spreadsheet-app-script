@@ -64,6 +64,7 @@
   .done-date { font-size:12px; color:var(--sub); margin-top:6px; }
   .msg { font-size:12px; color:var(--sub); margin-top:4px; min-height:1.2em; }
   .msg.error { color:var(--error); }
+  .msg.conflict { font-size:14px; }
   .editor { margin-top:12px; }
   .editor .label { display:block; }
   .editor textarea { display:block; width:100%; min-height:4.5em; max-height:60vh; padding:10px; font:inherit;
@@ -438,12 +439,16 @@
           if (isDirty()) saveDraft(r, field, ta.value, base);
           else removeDraft(r, field);
           latest.hidden = true;
+          save.textContent = '保存';
           showMsg(msg, '保存しました', 'ok');
         } else {
           // ほかの場所で変更されていた。入力した文章は残し、最新の内容を下に表示する。
+          // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
           latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
           latest.hidden = false;
-          showMsg(msg, 'スプレッドシート側で変更されていたため、保存しませんでした。下の内容を確認し、上書きする場合はもう一度「保存」を押してください。', 'error');
+          save.textContent = '上書き保存';
+          showMsg(msg, 'スプレッドシート側で変更されていたため、保存しませんでした。下の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
+          msg.classList.add('conflict');
         }
       } catch (err) {
         showMsg(msg, errorText(err), 'error');
