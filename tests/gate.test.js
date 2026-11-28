@@ -160,7 +160,8 @@ test('reviewer が要修正を出したら、マージしない', () => {
 });
 
 test('変更が docs だけなら、UI の判定は求めない', () => {
-  const r = gate.canMerge(base({ changedFiles: ['CLAUDE.md'], verdicts: { 'security-reviewer': '問題なし' } }));
+  // CLAUDE.md は保護対象なので、保護されていない docs（issues/ の記録）で確かめる
+  const r = gate.canMerge(base({ changedFiles: ['issues/some-note.md'], verdicts: { 'security-reviewer': '問題なし' } }));
   assert.equal(r.allowed, true);
 });
 
