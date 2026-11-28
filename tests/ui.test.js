@@ -116,7 +116,7 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
   try {
     // ほかの場所で変更された、という応答を返す
     await page.evaluate(() => {
-      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: '他の場所で変更された内容' } } });
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: 'ほかの場所で変更された内容' } } });
     });
     await page.locator('details').first().evaluate(d => { d.open = true; });
     await page.fill('.editor textarea', '画面で書いた内容');
