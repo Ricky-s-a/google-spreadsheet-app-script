@@ -98,7 +98,9 @@
   .latest { margin-top:6px; padding:8px 10px; border-left:3px solid var(--review); border-radius:4px;
             background:var(--bg); font-size:14px; line-height:1.6; }
   .latest .label { margin:0 0 2px; }
-  .latest-body { white-space:pre-wrap; }
+  .latest-body { white-space:pre-wrap; font-size:15px; }
+  /* 空のときの「（空欄）」は値ではないので、薄い色で出す */
+  .latest-body[lang="ja"] { color:var(--sub); }
 </style>
 </head>
 <body>
@@ -466,6 +468,8 @@
           // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
           // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
           latestBody.textContent = base || '（空欄）';
+          // 空のときの「（空欄）」は日本語なので、中国語のフォントにしない
+          latestBody.lang = base ? 'zh-CN' : 'ja';
           latest.hidden = false;
           save.textContent = '上書き保存';
           save.classList.add('danger');
@@ -481,7 +485,7 @@
       }
     });
 
-    // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の値に合わせる
+    // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の内容に合わせる
     function sync() {
       if (saving || isDirty()) return;
       if (ta.value !== r[field]) ta.value = r[field];
