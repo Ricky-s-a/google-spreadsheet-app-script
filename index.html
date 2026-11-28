@@ -47,6 +47,8 @@
 <div id="list"></div>
 
 <script>
+  // シートの入力規則（H列）と同じ順番
+  const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
   const rows = <?!= dataJson ?>;
   const listEl = document.getElementById('list');
   const qEl = document.getElementById('q');
@@ -74,7 +76,7 @@
   }
 
   function renderChips() {
-    const statuses = ['すべて', ...new Set(rows.map(r => r.status).filter(Boolean))];
+    const statuses = ['すべて', ...STATUSES];
     chipsEl.innerHTML = '';
     statuses.forEach(s => {
       const b = el('button', 'chip' + (s === currentStatus ? ' active' : ''), s);
