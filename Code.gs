@@ -1,3 +1,8 @@
+// 権限を「このスプレッドシートだけ」に絞る（ほかのスプレッドシートにはアクセスしない）。
+/**
+ * @OnlyCurrentDoc
+ */
+
 const CONFIG = {
   SHEET_NAME: '3行日記質問リスト100',
   HEADER_ROW: 6,   // 見出し行
