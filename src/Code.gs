@@ -49,13 +49,9 @@ function updateStatus(no, status) {
     const row = findRowByNo_(sheet, no);
     const statusCell = sheet.getRange(row, columnOf_('status'));
     const doneDateCell = sheet.getRange(row, columnOf_('doneDate'));
-    const before = statusCell.getDisplayValue();
     statusCell.setValue(status);
-    if (status === '完了') {
-      if (doneDateCell.getDisplayValue() === '') doneDateCell.setValue(today_());
-    } else if (before === '完了') {
-      doneDateCell.clearContent();
-    }
+    // 完了日は消さない（「完了」から戻しても、完了した日の記録は残す）
+    if (status === '完了' && doneDateCell.getDisplayValue() === '') doneDateCell.setValue(today_());
     SpreadsheetApp.flush();
     return { ok: true, row: readRow_(sheet, row) };
   });
