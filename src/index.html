@@ -71,11 +71,15 @@
                      font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
                      background:var(--bg); color:var(--text); resize:vertical; }
   .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .editor-foot { display:flex; align-items:flex-start; gap:8px; margin-top:6px; }
+  .editor-foot { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-top:6px; }
   .editor-foot .msg { flex:1; margin-top:0; }
+  /* 競合のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
+  .editor-foot .msg.conflict { flex:1 0 100%; order:-1; }
   .counter { flex:none; font-size:12px; color:var(--sub); min-height:1.2em; }
-  .save { flex:none; padding:7px 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
+  .save { flex:none; min-height:44px; padding:0 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
           color:#fff; cursor:pointer; }
+  /* 「上書き保存」は、ほかの場所の変更を消すので、通常の保存と色で区別する */
+  .save.danger { background:var(--error); }
   .save:disabled { opacity:.35; cursor:default; }
   .answer-fold { margin-top:12px; border-top:none; padding:6px 12px; background:var(--bg); border-radius:10px; }
   .answer-fold[open] { padding-bottom:10px; }
