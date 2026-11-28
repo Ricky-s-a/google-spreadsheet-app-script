@@ -101,7 +101,7 @@ test('幅360pxで、横にはみ出さない', async () => {
 
 // ---- 既知の問題（直すまで todo） ----
 
-test('状態ボタンは、押しやすい大きさ（44px 以上）', { todo: 'Issue #2' }, async () => {
+test('状態ボタンは、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage();
   try {
     // 状態ボタンは、折りたたまれた詳細の中にあるので、先に開く
