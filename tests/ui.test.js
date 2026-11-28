@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { startServer } = require('./helpers/app-server');
+const { startServer, SAMPLE_ROWS } = require('./helpers/app-server');
 
 let browser;
 let server;
@@ -109,6 +109,21 @@ test('状態ボタンは、押しやすい大きさ（44px 以上）', async () 
     const box = await page.locator('.status-buttons button').first().boundingBox();
     assert.ok(box.height >= 44, `高さ ${box.height}px`);
   } finally { await close(); }
+});
+
+test('完了以外の状態では、完了日を表示しない（日付はシートに残る）', async () => {
+  const rows = [{ ...SAMPLE_ROWS[0], status: '復習中', doneDate: '2026-01-01' }];
+  const srv = await startServer({ rows });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  try {
+    await page.goto(srv.url);
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    assert.equal(await page.locator('.done-date').isVisible(), false);
+  } finally {
+    await context.close();
+    await srv.close();
+  }
 });
 
 test('絞り込みで0件のとき、解除のボタンが出る', { todo: 'Issue #7' }, async () => {
