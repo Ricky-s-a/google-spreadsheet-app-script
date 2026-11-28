@@ -59,9 +59,11 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
 5. `project-manager` を呼ぶ。結果が「選んだ」以外（待機・停止・上限・無し）なら、報告して終了する。
 
 ### C. 開発する
-6. `main` から `issue-<番号>-<短い説明>` のブランチを切る。
+6. その Issue の `issue-<番号>-*` ブランチが既にあるか（`git branch --list "issue-<番号>-*"`、または `git ls-remote --heads origin "issue-<番号>-*"`）を確認する。
+   - **あれば、そのブランチに切り替えて続きから直す。** `git switch <ブランチ>` のあと、`git merge main` で最新の `main` を取り込む。直前の「失敗の記録」にある指摘を、先に直す。
+   - **無ければ、`main` から `issue-<番号>-<短い説明>` のブランチを切る。**
 7. Issue の受け入れ条件に沿って、必要最小限の変更をする。1変更1コミット。`CLAUDE.md`、`.claude/`、`reference/` は変更しない。
-8. `npm test` を実行する。失敗したら、「失敗の記録」をして、ブランチを捨てて（`git switch main` の後に `git branch -D`）終了する。
+8. `npm test` を実行する。失敗したら、「失敗の記録」をして、ブランチは捨てず push して残し（`git push -u origin <ブランチ>`）、終了する。次の回で続きから直す。
 
 ### D. 確認する
 9. 変更したファイル（`git diff --name-only main...HEAD`）に応じて、reviewer を Agent ツールで呼ぶ。
@@ -70,7 +72,7 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
    - `src/index.html` を変えた：`ui-reviewer`
    - `src/index.html`、`src/Code.gs`、`README.md` のどれかを変えた：`copy-reviewer`
    - 各 reviewer の「総合判定」の1行を控える。
-10. 判定が「要修正」「要相談」などの合格ではないものがあれば、「失敗の記録」をして、ブランチを捨てて終了する。
+10. 判定が「要修正」「要相談」などの合格ではないものがあれば、「失敗の記録」をして、ブランチは捨てず push して残して終了する（次の回で、その指摘を直して続ける）。
 
 ### E. PR を作り、条件を満たせばマージする
 11. `git push -u origin issue-<番号>-<短い説明>` で push する。
@@ -86,8 +88,9 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
 15. 終了コードが 2 なら、マージしない。PR は開いたままにし、Issue に理由をコメントして終わる。
 
 ### 失敗の記録
-- Issue に次のコメントを付ける：`gh issue comment <番号> --body "<!-- automation-failure -->"` に続けて、失敗の理由を書く。
+- Issue に次のコメントを付ける：`gh issue comment <番号> --body "<!-- automation-failure -->"` に続けて、失敗の理由と、直すべき指摘を書く。ブランチ名も書く。
 - 同じ Issue の失敗が3回に達すると、`project-manager` が選ばなくなる（人が見る必要がある）。
+- 指摘が、この Issue の変更の外にある問題（例：既存のファイルの問題）だけの場合は、直しても合格しない。その場合は、続けずに「人の判断が必要」と書いて終わる。
 
 ### 自動モードでの禁止事項
 - `main` へ直接コミットしない。`--admin` や force push を使わない。
