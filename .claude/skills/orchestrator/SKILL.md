@@ -56,7 +56,7 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
 
 ### B. 次の Issue を決める
 4. `issue-manager` を呼び、priority ラベルを整える。
-5. `project-manager` を呼ぶ。結果が「選んだ」以外（待機・停止・上限・無し）なら、報告して終了する。
+5. `project-manager` を呼ぶ。結果が「選んだ」なら C へ進む。「無し」なら F（起票）へ進む。それ以外（待機・停止・上限）は、報告して終了する。
 
 ### C. 開発する
 6. その Issue の `issue-<番号>-*` ブランチが既にあるか（`git branch --list "issue-<番号>-*"`、または `git ls-remote --heads origin "issue-<番号>-*"`）を確認する。
@@ -91,6 +91,13 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
 - Issue に次のコメントを付ける：`gh issue comment <番号> --body "<!-- automation-failure -->"` に続けて、失敗の理由と、直すべき指摘を書く。ブランチ名も書く。
 - 同じ Issue の失敗が3回に達すると、`project-manager` が選ばなくなる（人が見る必要がある）。
 - 指摘が、この Issue の変更の外にある問題（例：既存のファイルの問題）だけの場合は、直しても合格しない。その場合は、続けずに「人の判断が必要」と書いて終わる。
+
+### F. 起票する（取り組める Issue が「無し」のときだけ）
+16. `node scripts/filing-gate.js` を実行する。終了コードが 2 なら、「前回から6時間たっていない」と報告して終了する。
+17. 起票の上限は合計3件。まず `issue-reviewer` を呼ぶ（上限 3 件を指定）。
+18. その結果の起票件数を N とする。`docs-code-reviewer` を呼ぶ（上限は 3 − N 件。0 件なら呼ばない）。
+19. 起票の合計 M 件を記録する：`node -e "const f=require('./scripts/filing-gate');f.writeState(f.markFiled(f.readState(),M))"`。M が 0 でも記録し、6時間の間隔を守る。
+20. 報告して終了する（起票した Issue の URL を書く）。起票した Issue は、次の回で `issue-manager` が優先度を付け、`project-manager` が選ぶ。
 
 ### 自動モードでの禁止事項
 - `main` へ直接コミットしない。`--admin` や force push を使わない。
