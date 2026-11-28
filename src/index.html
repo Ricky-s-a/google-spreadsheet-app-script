@@ -8,6 +8,8 @@
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
           --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6;
           --error:#d70015;
+          /* 危険な操作のボタンの背景。ダークモードでも変えない（白文字を読みやすくするため） */
+          --danger:#d70015;
           --font-zh: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
@@ -71,16 +73,15 @@
                      font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
                      background:var(--bg); color:var(--text); resize:vertical; }
   .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .editor-foot { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-top:6px; }
+  .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
   .editor-foot .msg { flex:1; margin-top:0; }
-  /* 競合のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
-  .editor-foot .msg.conflict { flex:1 0 100%; order:-1; }
+  /* 競合や保存の失敗のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
+  .editor-foot .msg.error { flex:1 0 100%; order:-1; }
   .counter { flex:none; font-size:12px; color:var(--sub); min-height:1.2em; }
   .save { flex:none; margin-left:auto; min-height:44px; padding:0 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
           color:#fff; cursor:pointer; }
   /* 「上書き保存」は、ほかの場所の変更を消すので、通常の保存と色で区別する */
-  /* 背景は両テーマで同じ濃い赤にする（ダークモードの --error は明るく、白文字を載せると読みにくいため） */
-  .save.danger { background:#d70015; }
+  .save.danger { background:var(--danger); }
   .save:disabled { opacity:.35; cursor:default; }
   .answer-fold { margin-top:12px; border-top:none; padding:6px 12px; background:var(--bg); border-radius:10px; }
   .answer-fold[open] { padding-bottom:10px; }
