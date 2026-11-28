@@ -7,7 +7,8 @@
 <style>
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
           --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6;
-          --error:#d70015; }
+          --error:#d70015;
+          --font-zh: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
                                       --error:#ff6961; }
@@ -18,6 +19,8 @@
   [hidden] { display:none !important; }
   body { margin:0; padding:16px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
          background:var(--bg); color:var(--text); }
+  /* 中国語（lang="zh-CN"）は簡体字のフォントで表示する。日本語のフォントだと字形が日本式になるため */
+  :lang(zh), .editor textarea:lang(zh) { font-family:var(--font-zh); }
   h1 { font-size:20px; margin:0 0 4px; }
   .progress { color:var(--sub); font-size:14px; margin-bottom:12px; }
   input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
@@ -117,11 +120,18 @@
     return e;
   }
 
-  function section(title, text) {
+  function section(title, text, lang) {
     if (!text) return null;
     const wrap = document.createDocumentFragment();
-    wrap.append(el('div', 'label', title), el('div', 'body', text));
+    const body = el('div', 'body', text);
+    if (lang) body.lang = lang;
+    wrap.append(el('div', 'label', title), body);
     return wrap;
+  }
+
+  function zh(e) {
+    e.lang = 'zh-CN';
+    return e;
   }
 
   function renderProgress() {
@@ -143,7 +153,7 @@
       const b = el('button', 'next-item');
       b.type = 'button';
       b.dataset.no = r.no;
-      b.append(el('span', 'next-no', `No.${r.no}`), el('span', 'next-q', r.question),
+      b.append(el('span', 'next-no', `No.${r.no}`), zh(el('span', 'next-q', r.question)),
         el('span', 'status ' + r.status, r.status));
       b.addEventListener('click', () => jumpTo(r));
       nextEl.appendChild(b);
@@ -263,7 +273,7 @@
   function textEditor(r, field, label, withCounter) {
     const wrap = el('div', 'editor');
     wrap.dataset.field = field;
-    const ta = el('textarea');
+    const ta = zh(el('textarea'));
     ta.id = `edit-${++uid}`;
     ta.rows = 3;
     ta.value = r[field];
@@ -347,14 +357,14 @@
     meta.append(el('span', '', `No.${r.no}　${r.category}`), badge);
     card.appendChild(meta);
 
-    card.append(el('div', 'question', r.question), el('div', 'pinyin', r.questionPinyin));
+    card.append(zh(el('div', 'question', r.question)), el('div', 'pinyin', r.questionPinyin));
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
     const status = statusEditor(r);
     details.appendChild(status.el);
     [
-      section('3行モデル回答', r.answer),
+      section('3行モデル回答', r.answer, 'zh-CN'),
       section('モデル回答ピンイン・和訳', r.answerPinyin),
     ].forEach(s => s && details.appendChild(s));
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter));
