@@ -18,6 +18,10 @@ const CONFIG = {
 // 学習ステータス（シートの入力規則と同じ値）
 const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
 
+// 画面から文章を編集できる列（J列：自作日記メモ、K列：添削後、L列：表現）
+const EDITABLE_TEXT_FIELDS = ['memo', 'corrected', 'expressions'];
+const MAX_TEXT_LENGTH = 2000;
+
 // 画面（google.script.run）から呼べるのは、名前が「_」で終わらない関数だけ。
 // 画面から呼べる関数を追加するときは、最初に権限を確認すること。
 
@@ -51,6 +55,39 @@ function updateStatus(no, status) {
       if (doneDateCell.getDisplayValue() === '') doneDateCell.setValue(today_());
     } else if (before === '完了') {
       doneDateCell.clearContent();
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, row: readRow_(sheet, row) };
+  });
+}
+
+// 自作日記メモ・添削後・表現を更新する（画面から呼ぶ）。
+// baseText は、画面で編集を始めたとき（または前回保存したとき）の値。
+// 今のセルの値と違うときは、ほかの場所（PCなど）で変更されているので保存せず、最新の行を返す。
+function updateText(no, field, text, baseText) {
+  assertAllowed_();
+  if (!EDITABLE_TEXT_FIELDS.includes(field)) {
+    throw new Error('この項目は編集できません。');
+  }
+  if (typeof text !== 'string' || typeof baseText !== 'string') {
+    throw new Error('入力の形式が正しくありません。');
+  }
+  const value = normalizeNewlines_(text);
+  if (value.length > MAX_TEXT_LENGTH) {
+    throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
+  }
+  return withLock_(() => {
+    const sheet = getSheet_();
+    const row = findRowByNo_(sheet, no);
+    const cell = sheet.getRange(row, columnOf_(field));
+    if (cell.getDisplayValue() !== normalizeNewlines_(baseText)) {
+      return { ok: false, conflict: true, row: readRow_(sheet, row) };
+    }
+    if (value === '') {
+      cell.clearContent();
+    } else {
+      // 先頭に ' を付けて、数式・数値・日付として扱われないようにする（' はセルに残らない）
+      cell.setValue("'" + value);
     }
     SpreadsheetApp.flush();
     return { ok: true, row: readRow_(sheet, row) };
@@ -129,6 +166,10 @@ function findRowByNo_(sheet, no) {
 function readRow_(sheet, row) {
   const width = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
   return toRowObject_(sheet.getRange(row, CONFIG.FIRST_COL, 1, width).getDisplayValues()[0]);
+}
+
+function normalizeNewlines_(s) {
+  return s.replace(/\r\n?/g, '\n');
 }
 
 // 保存が同時に実行されても混ざらないように、1件ずつ順番に処理する

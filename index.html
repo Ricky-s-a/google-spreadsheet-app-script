@@ -53,6 +53,19 @@
   .done-date { font-size:12px; color:var(--sub); margin-top:6px; }
   .msg { font-size:12px; color:var(--sub); margin-top:4px; min-height:1.2em; }
   .msg.error { color:var(--error); }
+  .editor { margin-top:12px; }
+  .editor .label { display:block; }
+  .editor textarea { display:block; width:100%; min-height:4.5em; max-height:60vh; padding:10px; font:inherit;
+                     font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
+                     background:var(--bg); color:var(--text); resize:vertical; }
+  .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  .editor-foot { display:flex; align-items:flex-start; gap:8px; margin-top:6px; }
+  .editor-foot .msg { flex:1; margin-top:0; }
+  .save { flex:none; padding:7px 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
+          color:#fff; cursor:pointer; }
+  .save:disabled { opacity:.35; cursor:default; }
+  .latest { margin-top:6px; padding:8px 10px; border-left:3px solid var(--review); border-radius:4px;
+            background:var(--bg); font-size:14px; line-height:1.6; white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -66,6 +79,12 @@
 <script>
   // シートの入力規則（H列）と同じ順番
   const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
+  // 画面から編集できる列（J〜L列）
+  const TEXT_FIELDS = [
+    { field: 'memo', label: '自作日記メモ' },
+    { field: 'corrected', label: '添削後' },
+    { field: 'expressions', label: '表現' },
+  ];
   const rows = <?!= dataJson ?>;
   const listEl = document.getElementById('list');
   const qEl = document.getElementById('q');
@@ -75,6 +94,7 @@
   const views = new Map(); // 行のデータ → { card, refresh }（カードの要素と、表示を更新する関数）
   const msgTimers = new WeakMap();
   let currentStatus = 'すべて';
+  let uid = 0;
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -184,6 +204,80 @@
     return { el: wrap, refresh };
   }
 
+  // 文章の入力欄（J〜L列）。「保存」で1項目ずつサーバーに送る。
+  function textEditor(r, field, label) {
+    const wrap = el('div', 'editor');
+    wrap.dataset.field = field;
+    const ta = el('textarea');
+    ta.id = `edit-${++uid}`;
+    ta.rows = 3;
+    ta.value = r[field];
+    const lab = el('label', 'label', label);
+    lab.htmlFor = ta.id;
+    const latest = el('div', 'latest');
+    latest.hidden = true;
+    const msg = el('div', 'msg');
+    msg.setAttribute('role', 'status');
+    const save = el('button', 'save', '保存');
+    save.type = 'button';
+    const foot = el('div', 'editor-foot');
+    foot.append(msg, save);
+    wrap.append(lab, ta, latest, foot);
+
+    let base = r[field]; // サーバーにある値（この値をもとに編集している）
+    let saving = false;
+    const isDirty = () => ta.value !== base;
+    const update = () => { save.disabled = saving || !isDirty(); };
+
+    // 閉じた詳細の中では高さを測れないので、表示されているときだけ高さを合わせる
+    function autosize() {
+      if (!ta.offsetParent) return;
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 2 + 'px';
+    }
+
+    ta.addEventListener('input', () => { update(); autosize(); });
+
+    save.addEventListener('click', async () => {
+      if (saving || !isDirty()) return;
+      saving = true;
+      update();
+      save.classList.add('saving');
+      showMsg(msg, '保存中…');
+      try {
+        const res = await callServer('updateText', r.no, field, ta.value, base);
+        applyServerRow(r, res.row);
+        base = res.row[field];
+        if (res.ok || !isDirty()) {
+          latest.hidden = true;
+          showMsg(msg, '保存しました', 'ok');
+        } else {
+          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を下に表示する。
+          latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
+          latest.hidden = false;
+          showMsg(msg, 'スプレッドシート側で変更されていたため、保存しませんでした。下の内容を確認し、上書きする場合はもう一度「保存」を押してください。', 'error');
+        }
+      } catch (err) {
+        showMsg(msg, errorText(err), 'error');
+      } finally {
+        saving = false;
+        save.classList.remove('saving');
+        update();
+      }
+    });
+
+    // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の値に合わせる
+    function sync() {
+      if (saving || isDirty()) return;
+      if (ta.value !== r[field]) ta.value = r[field];
+      base = r[field];
+      update();
+      autosize();
+    }
+    update();
+    return { el: wrap, sync, autosize };
+  }
+
   function renderCard(r) {
     const card = el('div', 'card');
     card.dataset.no = r.no;
@@ -202,16 +296,19 @@
     [
       section('3行モデル回答', r.answer),
       section('モデル回答ピンイン・和訳', r.answerPinyin),
-      section('自作日記メモ', r.memo),
-      section('添削後', r.corrected),
-      section('表現', r.expressions),
     ].forEach(s => s && details.appendChild(s));
+    const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label));
+    editors.forEach(e => details.appendChild(e.el));
+    details.addEventListener('toggle', () => {
+      if (details.open) editors.forEach(e => e.autosize());
+    });
     card.appendChild(details);
 
     function refresh() {
       badge.className = 'status ' + r.status;
       badge.textContent = r.status;
       status.refresh();
+      editors.forEach(e => e.sync());
     }
     refresh();
     return { card, refresh };
