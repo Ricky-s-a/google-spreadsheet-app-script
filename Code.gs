@@ -10,8 +10,13 @@ const CONFIG = {
   ],
 };
 
-// 閲覧を許可するメールアドレス
-const ALLOWED_USERS = ['rikitamago315@gmail.com'];
+// 閲覧を許可するメールアドレス（カンマ区切り）。
+// リポジトリに書かないため、Apps Script の「プロジェクトの設定 → スクリプト プロパティ」に
+// キー「ALLOWED_USERS」で設定する。未設定の場合は全員閲覧不可。
+const ALLOWED_USERS = (PropertiesService.getScriptProperties().getProperty('ALLOWED_USERS') || '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
 
 function doGet() {
   const me = Session.getActiveUser().getEmail();
