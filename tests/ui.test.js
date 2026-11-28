@@ -111,6 +111,65 @@ test('状態ボタンは、押しやすい大きさ（44px 以上）', async () 
   } finally { await close(); }
 });
 
+test('競合のとき、保存ボタンは「上書き保存」になり、メッセージは14px以上', async () => {
+  const { page, close } = await openPage();
+  try {
+    // ほかの場所で変更された、という応答を返す
+    await page.evaluate(() => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: 'ほかの場所で変更された内容' } } });
+    });
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await page.fill('.editor textarea', '画面で書いた内容');
+    await page.locator('.save').first().click();
+    await page.waitForSelector('.msg.conflict');
+    assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
+    assert.equal(await page.locator('.save.danger').count(), 1, '上書き保存は赤（danger）で表示する');
+    // 最新の内容は、見出し（日本語）と本文（中国語のフォント）に分けて表示する
+    const latest = page.locator('.latest').first();
+    assert.equal(await latest.locator('.label').textContent(), 'スプレッドシートの最新の内容');
+    assert.equal(await latest.locator('.latest-body').textContent(), 'ほかの場所で変更された内容');
+    assert.equal(await latest.locator('.latest-body').getAttribute('lang'), 'zh-CN');
+    const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.msg.conflict')).fontSize));
+    assert.ok(size >= 14, `文字の大きさ ${size}px`);
+  } finally { await close(); }
+});
+
+test('競合のとき、最新の内容が空なら「（空欄）」を日本語として表示する', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.evaluate(() => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: '' } } });
+    });
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await page.fill('.editor textarea', '画面で書いた内容');
+    await page.locator('.save').first().click();
+    await page.waitForSelector('.msg.conflict');
+    const body = page.locator('.latest .latest-body').first();
+    assert.equal(await body.textContent(), '（空欄）');
+    assert.equal(await body.getAttribute('lang'), 'ja');
+  } finally { await close(); }
+});
+
+test('競合のあと、入力を最新の内容に戻すと、競合の表示（ボタン名・赤・メッセージ・最新の内容）が元に戻る', async () => {
+  const { page, close } = await openPage();
+  try {
+    const LATEST = 'ほかの場所で変更された内容';
+    await page.evaluate(latest => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: latest } } });
+    }, LATEST);
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await page.fill('.editor textarea', '画面で書いた内容');
+    await page.locator('.save').first().click();
+    await page.waitForSelector('.msg.conflict');
+    await page.fill('.editor textarea', LATEST);
+    assert.equal(await page.locator('.save').first().textContent(), '保存');
+    assert.equal(await page.locator('.save.danger').count(), 0);
+    assert.equal(await page.locator('.msg.conflict').count(), 0);
+    assert.doesNotMatch(await page.locator('.editor-foot .msg').first().textContent(), /上書き保存/);
+    assert.equal(await page.locator('.latest').first().isVisible(), false);
+  } finally { await close(); }
+});
+
 test('完了以外の状態では、完了日を表示しない（日付はシートに残る）', async () => {
   const rows = [{ ...SAMPLE_ROWS[0], status: '復習中', doneDate: '2026-01-01' }];
   const srv = await startServer({ rows });

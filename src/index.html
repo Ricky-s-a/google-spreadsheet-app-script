@@ -8,6 +8,8 @@
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
           --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6;
           --error:#d70015;
+          /* 危険な操作のボタンの背景。ダークモードでも変えない（白文字を読みやすくするため） */
+          --danger:#d70015;
           --font-zh: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
@@ -64,17 +66,22 @@
   .done-date { font-size:12px; color:var(--sub); margin-top:6px; }
   .msg { font-size:12px; color:var(--sub); margin-top:4px; min-height:1.2em; }
   .msg.error { color:var(--error); }
+  .msg.conflict { font-size:14px; }
   .editor { margin-top:12px; }
   .editor .label { display:block; }
   .editor textarea { display:block; width:100%; min-height:4.5em; max-height:60vh; padding:10px; font:inherit;
                      font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
                      background:var(--bg); color:var(--text); resize:vertical; }
   .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  .editor-foot { display:flex; align-items:flex-start; gap:8px; margin-top:6px; }
+  .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
   .editor-foot .msg { flex:1; margin-top:0; }
+  /* 競合や保存の失敗のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
+  .editor-foot .msg.error { flex:1 0 100%; order:-1; }
   .counter { flex:none; font-size:12px; color:var(--sub); min-height:1.2em; }
-  .save { flex:none; padding:7px 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
+  .save { flex:none; margin-left:auto; min-height:44px; padding:0 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
           color:#fff; cursor:pointer; }
+  /* 「上書き保存」は、ほかの場所の変更を消すので、通常の保存と色で区別する */
+  .save.danger { background:var(--danger); }
   .save:disabled { opacity:.35; cursor:default; }
   .answer-fold { margin-top:12px; border-top:none; padding:6px 12px; background:var(--bg); border-radius:10px; }
   .answer-fold[open] { padding-bottom:10px; }
@@ -89,7 +96,11 @@
   .next-q { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .next-item .status { flex:none; }
   .latest { margin-top:6px; padding:8px 10px; border-left:3px solid var(--review); border-radius:4px;
-            background:var(--bg); font-size:14px; line-height:1.6; white-space:pre-wrap; }
+            background:var(--bg); font-size:14px; line-height:1.6; }
+  .latest .label { margin:0 0 2px; }
+  .latest-body { white-space:pre-wrap; font-size:15px; }
+  /* 空のときの「（空欄）」は値ではないので、薄い色で出す */
+  .latest-body[lang="ja"] { color:var(--sub); }
 </style>
 </head>
 <body>
@@ -378,7 +389,10 @@
     ta.value = r[field];
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
+    // 競合のときに出す「スプレッドシートの最新の内容」。見出しは日本語、本文は入力欄と同じ中国語のフォントで出す
     const latest = el('div', 'latest');
+    const latestBody = zh(el('div', 'latest-body'));
+    latest.append(el('div', 'label', 'スプレッドシートの最新の内容'), latestBody);
     latest.hidden = true;
     const msg = el('div', 'msg');
     msg.setAttribute('role', 'status');
@@ -394,10 +408,21 @@
     let saving = false;
     const isDirty = () => ta.value !== base;
     const update = () => {
+      // 入力を最新の内容に戻したら、競合の表示も元に戻す
+      if (!isDirty() && !latest.hidden) resetConflict();
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
     };
     const changed = () => { update(); onChange(); };
+
+    // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の内容に合わせたとき）
+    function resetConflict() {
+      latest.hidden = true;
+      save.textContent = '保存';
+      save.classList.remove('danger');
+      // 「上書き保存」を案内するメッセージも消す（ボタンが「保存」に戻ったため）
+      if (msg.classList.contains('conflict')) showMsg(msg, '');
+    }
 
     // 前回の書きかけがあれば戻す（保存済みと同じ内容なら捨てる）
     const draft = loadDraft(r, field);
@@ -437,13 +462,19 @@
           // 保存中にさらに入力していたら、その分を下書きとして残す
           if (isDirty()) saveDraft(r, field, ta.value, base);
           else removeDraft(r, field);
-          latest.hidden = true;
+          resetConflict();
           showMsg(msg, '保存しました', 'ok');
         } else {
-          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を下に表示する。
-          latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
+          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
+          // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
+          latestBody.textContent = base || '（空欄）';
+          // 空のときの「（空欄）」は日本語なので、中国語のフォントにしない
+          latestBody.lang = base ? 'zh-CN' : 'ja';
           latest.hidden = false;
-          showMsg(msg, 'スプレッドシート側で変更されていたため、保存しませんでした。下の内容を確認し、上書きする場合はもう一度「保存」を押してください。', 'error');
+          save.textContent = '上書き保存';
+          save.classList.add('danger');
+          showMsg(msg, 'ほかの場所で変更されていたため、保存していません。上の最新の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
+          msg.classList.add('conflict');
         }
       } catch (err) {
         showMsg(msg, errorText(err), 'error');
@@ -454,11 +485,13 @@
       }
     });
 
-    // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の値に合わせる
+    // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の内容に合わせる
     function sync() {
       if (saving || isDirty()) return;
       if (ta.value !== r[field]) ta.value = r[field];
       base = r[field];
+      // 入力を最新の内容に合わせたなら、競合の表示も元に戻す
+      resetConflict();
       changed();
       autosize();
     }
