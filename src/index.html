@@ -96,7 +96,9 @@
   .next-q { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .next-item .status { flex:none; }
   .latest { margin-top:6px; padding:8px 10px; border-left:3px solid var(--review); border-radius:4px;
-            background:var(--bg); font-size:14px; line-height:1.6; white-space:pre-wrap; }
+            background:var(--bg); font-size:14px; line-height:1.6; }
+  .latest .label { margin:0 0 2px; }
+  .latest-body { white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -385,7 +387,10 @@
     ta.value = r[field];
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
+    // 競合のときに出す「スプレッドシートの最新の内容」。見出しは日本語、本文は入力欄と同じ中国語のフォントで出す
     const latest = el('div', 'latest');
+    const latestBody = zh(el('div', 'latest-body'));
+    latest.append(el('div', 'label', 'スプレッドシートの最新の内容'), latestBody);
     latest.hidden = true;
     const msg = el('div', 'msg');
     msg.setAttribute('role', 'status');
@@ -460,7 +465,7 @@
         } else {
           // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
           // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
-          latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
+          latestBody.textContent = base || '（空欄）';
           latest.hidden = false;
           save.textContent = '上書き保存';
           save.classList.add('danger');

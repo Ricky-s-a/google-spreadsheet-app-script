@@ -124,6 +124,11 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
     await page.waitForSelector('.msg.conflict');
     assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
     assert.equal(await page.locator('.save.danger').count(), 1, '上書き保存は赤（danger）で表示する');
+    // 最新の内容は、見出し（日本語）と本文（中国語のフォント）に分けて表示する
+    const latest = page.locator('.latest').first();
+    assert.equal(await latest.locator('.label').textContent(), 'スプレッドシートの最新の内容');
+    assert.equal(await latest.locator('.latest-body').textContent(), 'ほかの場所で変更された内容');
+    assert.equal(await latest.locator('.latest-body').getAttribute('lang'), 'zh-CN');
     const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.msg.conflict')).fontSize));
     assert.ok(size >= 14, `文字の大きさ ${size}px`);
   } finally { await close(); }
