@@ -10,8 +10,8 @@ const CONFIG = {
   ],
 };
 
-// 閲覧を許可するメールアドレス（実際のアドレスに置き換える。コミットしない）
-const ALLOWED_USERS = ['[許可するメールアドレス]'];
+// 閲覧を許可するメールアドレス
+const ALLOWED_USERS = ['rikitamago315@gmail.com'];
 
 function doGet() {
   const me = Session.getActiveUser().getEmail();
