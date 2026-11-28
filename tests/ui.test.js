@@ -129,6 +129,25 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
   } finally { await close(); }
 });
 
+test('競合のあと、入力を最新の内容に戻すと、競合の表示（文言・赤・メッセージ・最新の内容）が元に戻る', async () => {
+  const { page, close } = await openPage();
+  try {
+    const LATEST = 'ほかの場所で変更された内容';
+    await page.evaluate(latest => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: latest } } });
+    }, LATEST);
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await page.fill('.editor textarea', '画面で書いた内容');
+    await page.locator('.save').first().click();
+    await page.waitForSelector('.msg.conflict');
+    await page.fill('.editor textarea', LATEST);
+    assert.equal(await page.locator('.save').first().textContent(), '保存');
+    assert.equal(await page.locator('.save.danger').count(), 0);
+    assert.equal(await page.locator('.msg.conflict').count(), 0);
+    assert.equal(await page.locator('.latest').first().isVisible(), false);
+  } finally { await close(); }
+});
+
 test('完了以外の状態では、完了日を表示しない（日付はシートに残る）', async () => {
   const rows = [{ ...SAMPLE_ROWS[0], status: '復習中', doneDate: '2026-01-01' }];
   const srv = await startServer({ rows });
