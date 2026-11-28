@@ -38,7 +38,7 @@ function doGet() {
 }
 
 // ステータスを変更する（画面から呼ぶ）。
-// 「完了」にしたら完了日に今日の日付を入れ、「完了」から別のステータスに戻したら完了日を消す。
+// 「完了」にしたら、完了日を今日の日付にする（最後に完了した日）。「完了」から別のステータスに戻しても、完了日は消さない。
 function updateStatus(no, status) {
   assertAllowed_();
   if (!STATUSES.includes(status)) {
@@ -49,13 +49,9 @@ function updateStatus(no, status) {
     const row = findRowByNo_(sheet, no);
     const statusCell = sheet.getRange(row, columnOf_('status'));
     const doneDateCell = sheet.getRange(row, columnOf_('doneDate'));
-    const before = statusCell.getDisplayValue();
     statusCell.setValue(status);
-    if (status === '完了') {
-      if (doneDateCell.getDisplayValue() === '') doneDateCell.setValue(today_());
-    } else if (before === '完了') {
-      doneDateCell.clearContent();
-    }
+    // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
+    if (status === '完了') doneDateCell.setValue(today_());
     SpreadsheetApp.flush();
     return { ok: true, row: readRow_(sheet, row) };
   });

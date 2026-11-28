@@ -68,17 +68,24 @@ test('「完了」にすると、完了日に今日の日付が入る', () => {
   assert.equal(cells(sheet, 7).doneDate, TODAY);
 });
 
-test('完了日がすでにあれば、「完了」にしても上書きしない', () => {
+test('「完了」にするたびに、完了日は今日の日付になる（最後に完了した日）', () => {
   const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
   api.updateStatus('1', '完了');
-  assert.equal(cells(sheet, 7).doneDate, '2026-01-01');
+  assert.equal(cells(sheet, 7).doneDate, TODAY);
 });
 
-test('「完了」から別の状態に変えると、完了日が消える', () => {
+test('完了→戻す→再度完了で、完了日が今日になる（今週・連続の集計に入る）', () => {
+  const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
+  api.updateStatus('1', '復習中');
+  api.updateStatus('1', '完了');
+  assert.equal(cells(sheet, 7).doneDate, TODAY);
+});
+
+test('「完了」から別の状態に変えても、完了日は残る（消えて戻せなくなるのを防ぐ）', () => {
   const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
   api.updateStatus('1', '復習中');
   assert.equal(cells(sheet, 7).status, '復習中');
-  assert.equal(cells(sheet, 7).doneDate, '');
+  assert.equal(cells(sheet, 7).doneDate, '2026-01-01');
 });
 
 test('「完了」以外から別の状態に変えても、完了日は変わらない', () => {
