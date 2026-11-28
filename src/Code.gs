@@ -38,7 +38,7 @@ function doGet() {
 }
 
 // ステータスを変更する（画面から呼ぶ）。
-// 「完了」にしたら完了日に今日の日付を入れ、「完了」から別のステータスに戻したら完了日を消す。
+// 「完了」にしたら完了日に今日の日付を入れる（完了日がすでにあれば変えない）。「完了」から別のステータスに戻しても、完了日は消さない。
 function updateStatus(no, status) {
   assertAllowed_();
   if (!STATUSES.includes(status)) {
