@@ -12,6 +12,7 @@
   }
   :root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a; }
   * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; padding:16px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
          background:var(--bg); color:var(--text); }
   h1 { font-size:20px; margin:0 0 4px; }
@@ -45,6 +46,7 @@
 <input id="q" type="search" placeholder="質問・回答・メモを検索">
 <div class="chips" id="chips"></div>
 <div id="list"></div>
+<div class="empty" id="empty" hidden>該当する質問がありません</div>
 
 <script>
   // シートの入力規則（H列）と同じ順番
@@ -54,6 +56,8 @@
   const qEl = document.getElementById('q');
   const chipsEl = document.getElementById('chips');
   const progressEl = document.getElementById('progress');
+  const emptyEl = document.getElementById('empty');
+  const cardOf = new Map(); // 行のデータ → カードの要素
   let currentStatus = 'すべて';
 
   function el(tag, cls, text) {
@@ -80,7 +84,7 @@
     chipsEl.innerHTML = '';
     statuses.forEach(s => {
       const b = el('button', 'chip' + (s === currentStatus ? ' active' : ''), s);
-      b.addEventListener('click', () => { currentStatus = s; render(); });
+      b.addEventListener('click', () => { currentStatus = s; applyFilters(); });
       chipsEl.appendChild(b);
     });
   }
@@ -93,6 +97,7 @@
 
   function renderCard(r) {
     const card = el('div', 'card');
+    card.dataset.no = r.no;
 
     const meta = el('div', 'meta');
     meta.append(el('span', '', `No.${r.no}　${r.category}`), el('span', 'status ' + r.status, r.status));
@@ -114,21 +119,32 @@
     return card;
   }
 
-  function render() {
-    const keyword = qEl.value.trim().toLowerCase();
-    renderChips();
-    listEl.innerHTML = '';
-    const shown = rows.filter(r => matches(r, keyword));
-    if (shown.length === 0) {
-      listEl.appendChild(el('div', 'empty', '該当する質問がありません'));
-    } else {
-      shown.forEach(r => listEl.appendChild(renderCard(r)));
-    }
+  // カードは最初に1回だけ作り、絞り込みでは表示・非表示を切り替える。
+  // （作り直すと、開いた詳細や入力中の内容が消えてしまうため）
+  function buildList() {
+    rows.forEach(r => {
+      const card = renderCard(r);
+      cardOf.set(r, card);
+      listEl.appendChild(card);
+    });
   }
 
-  qEl.addEventListener('input', render);
+  function applyFilters() {
+    const keyword = qEl.value.trim().toLowerCase();
+    renderChips();
+    let shown = 0;
+    rows.forEach(r => {
+      const show = matches(r, keyword);
+      cardOf.get(r).hidden = !show;
+      if (show) shown++;
+    });
+    emptyEl.hidden = shown > 0;
+  }
+
+  qEl.addEventListener('input', applyFilters);
   renderProgress();
-  render();
+  buildList();
+  applyFilters();
 </script>
 </body>
 </html>
