@@ -32,6 +32,8 @@
   .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .meta { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--sub); margin-bottom:6px; }
+  .meta-right { display:flex; align-items:center; gap:6px; }
+  .draft-flag { font-size:11px; color:var(--review); border:1px solid currentColor; border-radius:999px; padding:1px 8px; }
   .status { font-size:12px; padding:2px 10px; border-radius:999px; color:#fff; }
   .status.完了 { background:var(--done); }
   .status.未着手 { background:var(--todo); }
@@ -264,6 +266,34 @@
     return { el: wrap, refresh };
   }
 
+  // ---- 下書き（端末内に一時保存） ----
+  // 書きかけの文章を localStorage に残し、画面が読み込み直されても消えないようにする。
+  // ブラウザによっては保存できないことがあるため、失敗しても画面の動きは止めない。
+  // base は「書き始めたときのシートの値」。保存時の変更チェックに使う。
+
+  const draftKey = (r, field) => `cn3diary:draft:${r.no}:${field}`;
+
+  function loadDraft(r, field) {
+    try {
+      const raw = localStorage.getItem(draftKey(r, field));
+      if (raw === null) return null;
+      const d = JSON.parse(raw);
+      if (d && typeof d.text === 'string' && typeof d.base === 'string') return d;
+    } catch (e) { /* 読めない下書きは消す */ }
+    removeDraft(r, field);
+    return null;
+  }
+
+  function saveDraft(r, field, text, base) {
+    try {
+      localStorage.setItem(draftKey(r, field), JSON.stringify({ text, base, at: Date.now() }));
+    } catch (e) { /* 保存できなくても続ける */ }
+  }
+
+  function removeDraft(r, field) {
+    try { localStorage.removeItem(draftKey(r, field)); } catch (e) { /* 何もしない */ }
+  }
+
   // 文字数（空白・改行を除く）と、文の数（。！？で区切る）
   function countText(text) {
     const chars = Array.from(text.replace(/\s/g, '')).length;
@@ -272,7 +302,8 @@
   }
 
   // 文章の入力欄（J〜L列）。「保存」で1項目ずつサーバーに送る。
-  function textEditor(r, field, label, withCounter) {
+  // onChange: 未保存の入力があるかどうかが変わったかもしれないときに呼ぶ
+  function textEditor(r, field, label, withCounter, onChange) {
     const wrap = el('div', 'editor');
     wrap.dataset.field = field;
     const ta = zh(el('textarea'));
@@ -300,6 +331,17 @@
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
     };
+    const changed = () => { update(); onChange(); };
+
+    // 前回の書きかけがあれば戻す（保存済みと同じ内容なら捨てる）
+    const draft = loadDraft(r, field);
+    if (draft && (draft.text === r[field] || draft.text === draft.base)) {
+      removeDraft(r, field);
+    } else if (draft) {
+      ta.value = draft.text;
+      base = draft.base;
+      showMsg(msg, '下書きを元に戻しました（まだ保存されていません）');
+    }
 
     // 閉じた詳細の中では高さを測れないので、表示されているときだけ高さを合わせる
     function autosize() {
@@ -308,7 +350,12 @@
       ta.style.height = ta.scrollHeight + 2 + 'px';
     }
 
-    ta.addEventListener('input', () => { update(); autosize(); });
+    ta.addEventListener('input', () => {
+      if (isDirty()) saveDraft(r, field, ta.value, base);
+      else removeDraft(r, field);
+      changed();
+      autosize();
+    });
 
     save.addEventListener('click', async () => {
       if (saving || !isDirty()) return;
@@ -321,6 +368,9 @@
         applyServerRow(r, res.row);
         base = res.row[field];
         if (res.ok || !isDirty()) {
+          // 保存中にさらに入力していたら、その分を下書きとして残す
+          if (isDirty()) saveDraft(r, field, ta.value, base);
+          else removeDraft(r, field);
           latest.hidden = true;
           showMsg(msg, '保存しました', 'ok');
         } else {
@@ -334,7 +384,7 @@
       } finally {
         saving = false;
         save.classList.remove('saving');
-        update();
+        changed();
       }
     });
 
@@ -343,11 +393,11 @@
       if (saving || isDirty()) return;
       if (ta.value !== r[field]) ta.value = r[field];
       base = r[field];
-      update();
+      changed();
       autosize();
     }
     update();
-    return { el: wrap, sync, autosize };
+    return { el: wrap, sync, autosize, isDirty };
   }
 
   function renderCard(r) {
@@ -356,7 +406,10 @@
 
     const meta = el('div', 'meta');
     const badge = el('span');
-    meta.append(el('span', '', `No.${r.no}　${r.category}`), badge);
+    const draftFlag = el('span', 'draft-flag', '下書きあり');
+    const metaRight = el('span', 'meta-right');
+    metaRight.append(draftFlag, badge);
+    meta.append(el('span', '', `No.${r.no}　${r.category}`), metaRight);
     card.appendChild(meta);
 
     card.append(zh(el('div', 'question', r.question)), el('div', 'pinyin', r.questionPinyin));
@@ -376,7 +429,9 @@
     const hasAnswer = answerFold.children.length > 1;
 
     // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
-    const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter));
+    // 未保存の入力があるカードには「下書きあり」を表示する
+    const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
+    const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag));
     editors.forEach(e => {
       details.appendChild(e.el);
       if (e.el.dataset.field === 'memo' && hasAnswer) details.appendChild(answerFold);
@@ -391,6 +446,7 @@
       badge.textContent = r.status;
       status.refresh();
       editors.forEach(e => e.sync());
+      updateDraftFlag();
     }
     refresh();
     return { card, details, refresh };
