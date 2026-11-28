@@ -164,6 +164,17 @@ test('変更が docs だけなら、UI の判定は求めない', () => {
   assert.equal(r.allowed, true);
 });
 
+test('CLAUDE.md や .claude/ を変えていれば、マージしない', () => {
+  const r = gate.canMerge(base({ changedFiles: ['src/Code.gs', 'CLAUDE.md'] }));
+  assert.equal(r.allowed, false);
+  assert.match(r.reasons.join(' '), /自動では変更しないファイル/);
+});
+
+test('.claude/ と reference/ も、自動では変更しない', () => {
+  assert.deepEqual(gate.touchesProtected(['.claude/agents/ui-reviewer.md', 'reference/a.xlsx', 'src/Code.gs']),
+    ['.claude/agents/ui-reviewer.md', 'reference/a.xlsx']);
+});
+
 test('複数の理由が重なれば、すべて報告する', () => {
   const r = gate.canMerge(base({ testsPassed: false, stop: { stop: true, reasons: ['stop-all ラベルがあります'] } }));
   assert.equal(r.allowed, false);

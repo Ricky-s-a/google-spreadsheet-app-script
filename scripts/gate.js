@@ -65,12 +65,24 @@ function shouldBlockIssue(comments) {
   return failureCount(comments) >= FAILURE_LIMIT;
 }
 
+// 自動化が変えてはいけないファイル（ルールと agent の定義、実データ）
+const PROTECTED_FILES = ['CLAUDE.md'];
+const PROTECTED_PREFIXES = ['.claude/', 'reference/'];
+
+function touchesProtected(changedFiles) {
+  const norm = changedFiles.map(f => f.split(path.sep).join('/'));
+  return norm.filter(f => PROTECTED_FILES.includes(f) || PROTECTED_PREFIXES.some(p => f.startsWith(p)));
+}
+
 // 判定本体
 function canMerge({ changedFiles = [], verdicts = {}, testsPassed = false, stop = { stop: true, reasons: ['停止の確認がない'] },
   prs = [], prNumber = null, dailyCap = DEFAULT_DAILY_CAP, now = new Date() }) {
   const reasons = [];
   if (testsPassed !== true) reasons.push('テストが通っていない');
   if (stop && stop.stop) reasons.push(...(stop.reasons || ['止める条件に当たっている']));
+
+  const protectedHits = touchesProtected(changedFiles);
+  if (protectedHits.length > 0) reasons.push(`自動では変更しないファイルを含む（${protectedHits.join(', ')}）`);
 
   const todays = countTodaysAutomationPrs(prs, now);
   if (todays >= dailyCap) reasons.push(`今日の自動マージの上限（${dailyCap} 件）に達している`);
@@ -87,7 +99,7 @@ function canMerge({ changedFiles = [], verdicts = {}, testsPassed = false, stop 
 
 module.exports = {
   requiredReviewers, verdictPasses, canMerge, countTodaysAutomationPrs, findOpenAutomationPrs,
-  failureCount, shouldBlockIssue, isAutomationPr, FAILURE_MARKER, FAILURE_LIMIT, DEFAULT_DAILY_CAP, BRANCH_PREFIX,
+  failureCount, shouldBlockIssue, isAutomationPr, touchesProtected, FAILURE_MARKER, FAILURE_LIMIT, DEFAULT_DAILY_CAP, BRANCH_PREFIX,
 };
 
 if (require.main === module) {
