@@ -3,3 +3,6 @@ STOP
 
 # Node.js
 node_modules/
+
+# 起票の間隔を管理する状態（ローカル。コミットしない）
+.automation-state.json
