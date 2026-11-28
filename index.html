@@ -6,11 +6,14 @@
 <title>中国語3行日記</title>
 <style>
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
-          --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6; }
+          --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6;
+          --error:#d70015; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a; }
+    :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
+                                      --error:#ff6961; }
   }
-  :root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a; }
+  :root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
+                             --error:#ff6961; }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
   body { margin:0; padding:16px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -38,6 +41,18 @@
   .label { font-size:12px; color:var(--sub); margin:10px 0 2px; }
   .body { font-size:15px; line-height:1.6; white-space:pre-wrap; }
   .empty { text-align:center; color:var(--sub); padding:40px 0; }
+  .status-buttons { display:flex; gap:6px; }
+  .status-buttons button { flex:1; min-width:0; padding:8px 0; font-size:14px; border:1px solid var(--line);
+                           border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+  .status-buttons button[aria-pressed="true"] { color:#fff; border-color:transparent; }
+  .status-buttons button[aria-pressed="true"][data-status="未着手"] { background:var(--todo); }
+  .status-buttons button[aria-pressed="true"][data-status="勉強中"] { background:var(--study); }
+  .status-buttons button[aria-pressed="true"][data-status="復習中"] { background:var(--review); }
+  .status-buttons button[aria-pressed="true"][data-status="完了"] { background:var(--done); }
+  .status-buttons button:disabled { opacity:.6; cursor:default; }
+  .done-date { font-size:12px; color:var(--sub); margin-top:6px; }
+  .msg { font-size:12px; color:var(--sub); margin-top:4px; min-height:1.2em; }
+  .msg.error { color:var(--error); }
 </style>
 </head>
 <body>
@@ -57,7 +72,8 @@
   const chipsEl = document.getElementById('chips');
   const progressEl = document.getElementById('progress');
   const emptyEl = document.getElementById('empty');
-  const cardOf = new Map(); // 行のデータ → カードの要素
+  const views = new Map(); // 行のデータ → { card, refresh }（カードの要素と、表示を更新する関数）
+  const msgTimers = new WeakMap();
   let currentStatus = 'すべて';
 
   function el(tag, cls, text) {
@@ -95,37 +111,119 @@
     return Object.values(r).join(' ').toLowerCase().includes(keyword);
   }
 
+  // ---- サーバーとの通信 ----
+
+  function callServer(name, ...args) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject)[name](...args);
+    });
+  }
+
+  function errorText(err) {
+    return '保存できませんでした：' + (err && err.message ? err.message : String(err));
+  }
+
+  // kind: 'ok'（数秒で消える）/ 'error' / なし
+  function showMsg(msgEl, text, kind) {
+    clearTimeout(msgTimers.get(msgEl));
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+    if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => { msgEl.textContent = ''; }, 2500));
+  }
+
+  // サーバーから返ってきた最新の行で、データと画面を更新する
+  function applyServerRow(r, latest) {
+    Object.assign(r, latest);
+    views.get(r).refresh();
+    renderProgress();
+  }
+
+  // ---- カード ----
+
+  function statusEditor(r) {
+    const wrap = el('div', 'status-edit');
+    wrap.appendChild(el('div', 'label', 'ステータス'));
+    const group = el('div', 'status-buttons');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'ステータス');
+    const buttons = STATUSES.map(s => {
+      const b = el('button', '', s);
+      b.type = 'button';
+      b.dataset.status = s;
+      b.addEventListener('click', () => changeStatus(s));
+      group.appendChild(b);
+      return b;
+    });
+    const doneDate = el('div', 'done-date');
+    const msg = el('div', 'msg');
+    msg.setAttribute('role', 'status');
+    wrap.append(group, doneDate, msg);
+
+    async function changeStatus(s) {
+      if (s === r.status) return;
+      buttons.forEach(b => { b.disabled = true; });
+      showMsg(msg, '保存中…');
+      try {
+        const res = await callServer('updateStatus', r.no, s);
+        applyServerRow(r, res.row);
+        showMsg(msg, '保存しました', 'ok');
+      } catch (err) {
+        showMsg(msg, errorText(err), 'error');
+      } finally {
+        buttons.forEach(b => { b.disabled = false; });
+      }
+    }
+
+    function refresh() {
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === r.status)));
+      doneDate.textContent = r.doneDate ? `完了日：${r.doneDate}` : '';
+      doneDate.hidden = !r.doneDate;
+    }
+    return { el: wrap, refresh };
+  }
+
   function renderCard(r) {
     const card = el('div', 'card');
     card.dataset.no = r.no;
 
     const meta = el('div', 'meta');
-    meta.append(el('span', '', `No.${r.no}　${r.category}`), el('span', 'status ' + r.status, r.status));
+    const badge = el('span');
+    meta.append(el('span', '', `No.${r.no}　${r.category}`), badge);
     card.appendChild(meta);
 
     card.append(el('div', 'question', r.question), el('div', 'pinyin', r.questionPinyin));
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
+    const status = statusEditor(r);
+    details.appendChild(status.el);
     [
       section('3行モデル回答', r.answer),
       section('モデル回答ピンイン・和訳', r.answerPinyin),
       section('自作日記メモ', r.memo),
       section('添削後', r.corrected),
       section('表現', r.expressions),
-      section('完了日', r.doneDate),
     ].forEach(s => s && details.appendChild(s));
     card.appendChild(details);
-    return card;
+
+    function refresh() {
+      badge.className = 'status ' + r.status;
+      badge.textContent = r.status;
+      status.refresh();
+    }
+    refresh();
+    return { card, refresh };
   }
 
   // カードは最初に1回だけ作り、絞り込みでは表示・非表示を切り替える。
   // （作り直すと、開いた詳細や入力中の内容が消えてしまうため）
   function buildList() {
     rows.forEach(r => {
-      const card = renderCard(r);
-      cardOf.set(r, card);
-      listEl.appendChild(card);
+      const view = renderCard(r);
+      views.set(r, view);
+      listEl.appendChild(view.card);
     });
   }
 
@@ -135,7 +233,7 @@
     let shown = 0;
     rows.forEach(r => {
       const show = matches(r, keyword);
-      cardOf.get(r).hidden = !show;
+      views.get(r).card.hidden = !show;
       if (show) shown++;
     });
     emptyEl.hidden = shown > 0;

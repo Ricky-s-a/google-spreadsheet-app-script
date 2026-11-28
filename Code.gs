@@ -15,6 +15,9 @@ const CONFIG = {
   ],
 };
 
+// 学習ステータス（シートの入力規則と同じ値）
+const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
+
 // 画面（google.script.run）から呼べるのは、名前が「_」で終わらない関数だけ。
 // 画面から呼べる関数を追加するときは、最初に権限を確認すること。
 
@@ -29,6 +32,32 @@ function doGet() {
     .setTitle('中国語3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
+
+// ステータスを変更する（画面から呼ぶ）。
+// 「完了」にしたら完了日に今日の日付を入れ、「完了」から別のステータスに戻したら完了日を消す。
+function updateStatus(no, status) {
+  assertAllowed_();
+  if (!STATUSES.includes(status)) {
+    throw new Error('ステータスの値が正しくありません。');
+  }
+  return withLock_(() => {
+    const sheet = getSheet_();
+    const row = findRowByNo_(sheet, no);
+    const statusCell = sheet.getRange(row, columnOf_('status'));
+    const doneDateCell = sheet.getRange(row, columnOf_('doneDate'));
+    const before = statusCell.getDisplayValue();
+    statusCell.setValue(status);
+    if (status === '完了') {
+      if (doneDateCell.getDisplayValue() === '') doneDateCell.setValue(today_());
+    } else if (before === '完了') {
+      doneDateCell.clearContent();
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, row: readRow_(sheet, row) };
+  });
+}
+
+// ---- 権限 ----
 
 // 閲覧を許可するメールアドレス（カンマ区切り）。
 // リポジトリに書かないため、Apps Script の「プロジェクトの設定 → スクリプト プロパティ」に
@@ -45,8 +74,20 @@ function isAllowed_() {
   return getAllowedUsers_().includes(me);
 }
 
-function getRows_() {
+function assertAllowed_() {
+  if (!isAllowed_()) throw new Error('アクセス権がありません。');
+}
+
+// ---- シートの読み書き ----
+
+function getSheet_() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet) throw new Error(`シート「${CONFIG.SHEET_NAME}」が見つかりません。`);
+  return sheet;
+}
+
+function getRows_() {
+  const sheet = getSheet_();
   const firstRow = CONFIG.HEADER_ROW + 1;
   const lastRow = sheet.getLastRow();
   if (lastRow < firstRow) return [];
@@ -56,5 +97,53 @@ function getRows_() {
     .getRange(firstRow, CONFIG.FIRST_COL, lastRow - firstRow + 1, width)
     .getDisplayValues()
     .filter(r => r.some(v => v !== ''))
-    .map(r => Object.fromEntries(CONFIG.FIELDS.map((f, i) => [f, r[i]])));
+    .map(toRowObject_);
+}
+
+function toRowObject_(values) {
+  return Object.fromEntries(CONFIG.FIELDS.map((f, i) => [f, values[i]]));
+}
+
+// フィールド名から列番号を求める（例：'status' → 8 = H列）
+function columnOf_(field) {
+  return CONFIG.FIRST_COL + CONFIG.FIELDS.indexOf(field);
+}
+
+// No.（B列）で行を探す。行番号は並べ替えなどで変わるため、画面からは受け取らない。
+function findRowByNo_(sheet, no) {
+  const key = String(no === null || no === undefined ? '' : no).trim();
+  if (key === '' || key.length > 20) throw new Error('No. が正しくありません。');
+  const firstRow = CONFIG.HEADER_ROW + 1;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < firstRow) throw new Error(`No.${key} の行が見つかりません。`);
+  const nos = sheet
+    .getRange(firstRow, columnOf_('no'), lastRow - firstRow + 1, 1)
+    .getDisplayValues()
+    .map(r => r[0].trim());
+  const index = nos.indexOf(key);
+  if (index === -1) throw new Error(`No.${key} の行が見つかりません。`);
+  if (nos.indexOf(key, index + 1) !== -1) throw new Error(`No.${key} が重複しているため、更新できません。`);
+  return firstRow + index;
+}
+
+function readRow_(sheet, row) {
+  const width = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
+  return toRowObject_(sheet.getRange(row, CONFIG.FIRST_COL, 1, width).getDisplayValues()[0]);
+}
+
+// 保存が同時に実行されても混ざらないように、1件ずつ順番に処理する
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000); // 10秒待っても順番が来なければエラーにする
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// スプレッドシートのタイムゾーンでの今日の日付（例：2026-11-28）
+function today_() {
+  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  return Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
 }
