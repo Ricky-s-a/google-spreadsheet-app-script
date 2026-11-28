@@ -277,9 +277,10 @@
     if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => { msgEl.textContent = ''; }, 2500));
   }
 
-  // サーバーから返ってきた最新の行で、データと画面を更新する
-  function applyServerRow(r, latest) {
-    Object.assign(r, latest);
+  // サーバーから返ってきた行のうち、保存した項目（fields）だけをデータと画面に反映する。
+  // ほかの項目は触らない。保存が2つ同時に進んだとき、あとから届いた古い値で戻さないため。
+  function applyServerRow(r, latest, fields) {
+    fields.forEach(f => { r[f] = latest[f]; });
     views.get(r).refresh();
     renderProgress();
     renderNext();
@@ -312,7 +313,7 @@
       showMsg(msg, '保存中…');
       try {
         const res = await callServer('updateStatus', r.no, s);
-        applyServerRow(r, res.row);
+        applyServerRow(r, res.row, ['status', 'doneDate']);
         showMsg(msg, '保存しました', 'ok');
       } catch (err) {
         showMsg(msg, errorText(err), 'error');
@@ -428,7 +429,7 @@
       showMsg(msg, '保存中…');
       try {
         const res = await callServer('updateText', r.no, field, ta.value, base);
-        applyServerRow(r, res.row);
+        applyServerRow(r, res.row, [field]);
         base = res.row[field];
         if (res.ok || !isDirty()) {
           // 保存中にさらに入力していたら、その分を下書きとして残す
