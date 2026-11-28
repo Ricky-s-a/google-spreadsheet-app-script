@@ -84,7 +84,8 @@ function canMerge({ changedFiles = [], verdicts = {}, testsPassed = false, stop 
   const protectedHits = touchesProtected(changedFiles);
   if (protectedHits.length > 0) reasons.push(`自動では変更しないファイルを含む（${protectedHits.join(', ')}）`);
 
-  const todays = countTodaysAutomationPrs(prs, now);
+  // 判定中の PR 自身は数えない（数えると、上限が2件でも2件目がマージできなくなる）
+  const todays = countTodaysAutomationPrs(prs.filter(pr => pr.number !== prNumber), now);
   if (todays >= dailyCap) reasons.push(`今日の自動マージの上限（${dailyCap} 件）に達している`);
 
   const others = findOpenAutomationPrs(prs).filter(pr => pr.number !== prNumber);

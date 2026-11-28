@@ -132,6 +132,19 @@ test('停止の確認が無ければ、マージしない（安全側）', () =>
   assert.equal(r.allowed, false);
 });
 
+test('判定中の PR 自身は、今日の件数に数えない（上限2件なら2件目はマージできる）', () => {
+  const prs = [autoPr(9), autoPr(10, { state: 'OPEN' })];
+  const r = gate.canMerge(base({ prs, prNumber: 10, dailyCap: 2 }));
+  assert.equal(r.allowed, true);
+});
+
+test('ほかに今日の PR が2件あれば、3件目はマージしない', () => {
+  const prs = [autoPr(8), autoPr(9), autoPr(10, { state: 'OPEN' })];
+  const r = gate.canMerge(base({ prs, prNumber: 10, dailyCap: 2 }));
+  assert.equal(r.allowed, false);
+  assert.match(r.reasons.join(' '), /上限/);
+});
+
 test('今日の上限に達していれば、マージしない', () => {
   const prs = [autoPr(1), autoPr(2)];
   const r = gate.canMerge(base({ prs, dailyCap: 2 }));
