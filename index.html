@@ -65,6 +65,16 @@
   .save { flex:none; padding:7px 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
           color:#fff; cursor:pointer; }
   .save:disabled { opacity:.35; cursor:default; }
+  .next { background:var(--card); border-radius:14px; padding:4px 16px; margin-bottom:12px;
+          box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .next-title { font-size:12px; color:var(--sub); padding:8px 0 2px; }
+  .next-item { display:flex; align-items:center; gap:8px; width:100%; padding:10px 0; border:none;
+               border-top:1px solid var(--line); background:none; color:var(--text); font:inherit;
+               font-size:15px; text-align:left; cursor:pointer; }
+  .next-title + .next-item { border-top:none; }
+  .next-no { flex:none; font-size:13px; color:var(--sub); }
+  .next-q { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .next-item .status { flex:none; }
   .latest { margin-top:6px; padding:8px 10px; border-left:3px solid var(--review); border-radius:4px;
             background:var(--bg); font-size:14px; line-height:1.6; white-space:pre-wrap; }
 </style>
@@ -72,6 +82,7 @@
 <body>
 <h1>中国語3行日記</h1>
 <div class="progress" id="progress"></div>
+<div class="next" id="next" hidden></div>
 <input id="q" type="search" placeholder="質問・回答・メモを検索">
 <div class="chips" id="chips"></div>
 <div id="list"></div>
@@ -93,7 +104,8 @@
   const chipsEl = document.getElementById('chips');
   const progressEl = document.getElementById('progress');
   const emptyEl = document.getElementById('empty');
-  const views = new Map(); // 行のデータ → { card, refresh }（カードの要素と、表示を更新する関数）
+  const nextEl = document.getElementById('next');
+  const views = new Map(); // 行のデータ → { card, details, refresh }（カードの要素と、表示を更新する関数）
   const msgTimers = new WeakMap();
   let currentStatus = 'すべて';
   let uid = 0;
@@ -115,6 +127,39 @@
   function renderProgress() {
     const done = rows.filter(r => r.status === '完了').length;
     progressEl.textContent = `完了 ${done} / ${rows.length}`;
+  }
+
+  // 続きから：「勉強中」の問題と、次の「未着手」（No. が一番小さいもの）
+  function renderNext() {
+    const noValue = r => (Number.isFinite(Number(r.no)) ? Number(r.no) : Infinity);
+    const studying = rows.filter(r => r.status === '勉強中');
+    const todo = rows.filter(r => r.status === '未着手').sort((a, b) => noValue(a) - noValue(b))[0];
+    const items = todo ? [...studying, todo] : studying;
+    nextEl.innerHTML = '';
+    nextEl.hidden = items.length === 0;
+    if (!items.length) return;
+    nextEl.appendChild(el('div', 'next-title', '続きから'));
+    items.forEach(r => {
+      const b = el('button', 'next-item');
+      b.type = 'button';
+      b.dataset.no = r.no;
+      b.append(el('span', 'next-no', `No.${r.no}`), el('span', 'next-q', r.question),
+        el('span', 'status ' + r.status, r.status));
+      b.addEventListener('click', () => jumpTo(r));
+      nextEl.appendChild(b);
+    });
+  }
+
+  // カードへ移動して詳細を開く。絞り込みで隠れているときは、絞り込みを解除する。
+  function jumpTo(r) {
+    const view = views.get(r);
+    if (view.card.hidden) {
+      currentStatus = 'すべて';
+      qEl.value = '';
+      applyFilters();
+    }
+    view.details.open = true;
+    view.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderChips() {
@@ -160,6 +205,7 @@
     Object.assign(r, latest);
     views.get(r).refresh();
     renderProgress();
+    renderNext();
   }
 
   // ---- カード ----
@@ -325,7 +371,7 @@
       editors.forEach(e => e.sync());
     }
     refresh();
-    return { card, refresh };
+    return { card, details, refresh };
   }
 
   // カードは最初に1回だけ作り、絞り込みでは表示・非表示を切り替える。
@@ -352,6 +398,7 @@
 
   qEl.addEventListener('input', applyFilters);
   renderProgress();
+  renderNext();
   buildList();
   applyFilters();
 </script>
