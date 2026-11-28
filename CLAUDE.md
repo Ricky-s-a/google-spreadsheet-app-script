@@ -26,6 +26,7 @@ Googleスプレッドシートに紐づくApps Scriptのプロジェクト。目
 - PR の作成前に、変更内容に応じたレビュー agent（`security-reviewer`、`apps-script-reviewer`、`ui-reviewer`、`copy-reviewer`、`test-plan-writer`）で確認する。
 - 自動マージの条件：(1) テストがすべて通る（Node.js のロジックテスト、Code.gs の統合テスト、Playwright の画面テスト）、(2) レビュー agent の判定が「問題なし」「OK」、(3) 上限を超えていない。どれか一つでも満たさない場合は、マージせず、PR を開いたままにして報告する。
 - 自動マージの上限（初期値。変更してよい）：1日あたり PR 2 件まで。同時に開く PR は 1 件まで。テストが同じ Issue で 3 回連続で失敗したら、その Issue を止めて報告する。
+- 実行の間隔：`/loop 10m /orchestrator` で、10 分おきに実行する（初期値。変更してよい）。
 - 停止の方法：Issue に `stop` ラベルが付いていれば、その Issue は止める。リポジトリ全体を止める場合は、どれかの Issue に `stop-all` ラベルを付ける。
 - 本番への反映（Apps Script への貼り付け）は、自動化の対象外。マージ後は、`main` と本番が一致していないことを前提にし、貼り付けを行うタイミングはユーザーが決める。
 - `.claude/`（agent・skill の定義）と、この `CLAUDE.md` は、自動で変更しない。変更するときは、ユーザーの承認を得る。
