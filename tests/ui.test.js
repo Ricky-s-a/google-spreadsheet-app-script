@@ -129,7 +129,7 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
   } finally { await close(); }
 });
 
-test('競合のあと、入力を最新の内容に戻すと、競合の表示（文言・赤・メッセージ・最新の内容）が元に戻る', async () => {
+test('競合のあと、入力を最新の内容に戻すと、競合の表示（ボタン名・赤・メッセージ・最新の内容）が元に戻る', async () => {
   const { page, close } = await openPage();
   try {
     const LATEST = 'ほかの場所で変更された内容';
@@ -144,6 +144,7 @@ test('競合のあと、入力を最新の内容に戻すと、競合の表示�
     assert.equal(await page.locator('.save').first().textContent(), '保存');
     assert.equal(await page.locator('.save.danger').count(), 0);
     assert.equal(await page.locator('.msg.conflict').count(), 0);
+    assert.doesNotMatch(await page.locator('.editor-foot .msg').first().textContent(), /上書き保存/);
     assert.equal(await page.locator('.latest').first().isVisible(), false);
   } finally { await close(); }
 });

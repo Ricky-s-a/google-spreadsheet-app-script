@@ -401,14 +401,14 @@
     let saving = false;
     const isDirty = () => ta.value !== base;
     const update = () => {
-      // 入力を最新の値に戻したら、競合の表示も元に戻す
+      // 入力を最新の内容に戻したら、競合の表示も元に戻す
       if (!isDirty() && !latest.hidden) resetConflict();
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
     };
     const changed = () => { update(); onChange(); };
 
-    // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の値に合わせたとき）
+    // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の内容に合わせたとき）
     function resetConflict() {
       latest.hidden = true;
       save.textContent = '保存';
@@ -458,13 +458,13 @@
           resetConflict();
           showMsg(msg, '保存しました', 'ok');
         } else {
-          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を下に表示する。
+          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
           // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
           latest.textContent = 'スプレッドシートの最新の内容：\n' + (base || '（空欄）');
           latest.hidden = false;
           save.textContent = '上書き保存';
           save.classList.add('danger');
-          showMsg(msg, 'ほかの場所で変更されていたため保存していません。上の最新の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
+          showMsg(msg, 'ほかの場所で変更されていたため、保存していません。上の最新の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
           msg.classList.add('conflict');
         }
       } catch (err) {
@@ -481,7 +481,7 @@
       if (saving || isDirty()) return;
       if (ta.value !== r[field]) ta.value = r[field];
       base = r[field];
-      // 入力を最新の値に合わせたなら、競合の表示も元に戻す
+      // 入力を最新の内容に合わせたなら、競合の表示も元に戻す
       resetConflict();
       changed();
       autosize();
