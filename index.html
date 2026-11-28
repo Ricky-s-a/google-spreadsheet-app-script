@@ -68,6 +68,8 @@
   .save { flex:none; padding:7px 18px; font-size:14px; border:none; border-radius:8px; background:var(--accent);
           color:#fff; cursor:pointer; }
   .save:disabled { opacity:.35; cursor:default; }
+  .answer-fold { margin-top:12px; border-top:none; padding:6px 12px; background:var(--bg); border-radius:10px; }
+  .answer-fold[open] { padding-bottom:10px; }
   .next { background:var(--card); border-radius:14px; padding:4px 16px; margin-bottom:12px;
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .next-title { font-size:12px; color:var(--sub); padding:8px 0 2px; }
@@ -363,12 +365,22 @@
     details.appendChild(el('summary', '', '詳細を表示'));
     const status = statusEditor(r);
     details.appendChild(status.el);
+
+    // モデル回答は、自分で日記を書いてから見られるように折りたたむ
+    const answerFold = el('details', 'answer-fold');
+    answerFold.appendChild(el('summary', '', 'モデル回答を見る'));
     [
       section('3行モデル回答', r.answer, 'zh-CN'),
       section('モデル回答ピンイン・和訳', r.answerPinyin),
-    ].forEach(s => s && details.appendChild(s));
+    ].forEach(s => s && answerFold.appendChild(s));
+    const hasAnswer = answerFold.children.length > 1;
+
+    // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter));
-    editors.forEach(e => details.appendChild(e.el));
+    editors.forEach(e => {
+      details.appendChild(e.el);
+      if (e.el.dataset.field === 'memo' && hasAnswer) details.appendChild(answerFold);
+    });
     details.addEventListener('toggle', () => {
       if (details.open) editors.forEach(e => e.autosize());
     });
