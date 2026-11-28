@@ -1,0 +1,75 @@
+// index.html を、Apps Script の外でブラウザ表示するためのローカルサーバー。
+// - テンプレートの <?!= dataJson ?> を、架空のサンプルデータで置き換える（実データは使わない）
+// - google.script.run は偽物に置き換え、呼ばれた内容を記録する
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+
+const INDEX_HTML = path.join(__dirname, '..', '..', 'index.html');
+
+// 架空のサンプル（実データではない）
+const SAMPLE_ROWS = [
+  { no: '1', category: '挨拶', question: '你好吗？', questionPinyin: 'nǐ hǎo ma?', answer: '我很好。', answerPinyin: 'wǒ hěn hǎo.',
+    status: '完了', doneDate: '2026-11-20', memo: '', corrected: '', expressions: '' },
+  { no: '2', category: '挨拶', question: '早上好。', questionPinyin: 'zǎo shang hǎo.', answer: '早上好！', answerPinyin: 'zǎo shang hǎo!',
+    status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '' },
+  { no: '3', category: '買い物', question: '多少钱？', questionPinyin: 'duō shao qián?', answer: '十块。', answerPinyin: 'shí kuài.',
+    status: '未着手', doneDate: '', memo: '', corrected: '', expressions: '' },
+];
+
+// 画面の中で google.script.run の代わりになる偽物。呼び出しを window.__calls に記録する。
+// 応答は window.__serverReply（テストから差し替え可能）で決める。
+const FAKE_GOOGLE = `
+(function () {
+  window.__calls = [];
+  window.__serverReply = null; // null のときは成功として、行を返す
+  function makeRunner(handlers) {
+    return new Proxy({}, {
+      get(_, prop) {
+        if (prop === 'withSuccessHandler') return fn => makeRunner({ ...handlers, success: fn });
+        if (prop === 'withFailureHandler') return fn => makeRunner({ ...handlers, failure: fn });
+        return (...args) => {
+          window.__calls.push({ name: prop, args });
+          const reply = window.__serverReply ? window.__serverReply(prop, args) : null;
+          setTimeout(() => {
+            if (reply && reply.fail) { handlers.failure && handlers.failure(new Error(reply.fail)); }
+            else { handlers.success && handlers.success(reply && reply.value !== undefined ? reply.value : { ok: true, row: null }); }
+          }, 0);
+        };
+      },
+    });
+  }
+  window.google = { script: { run: makeRunner({}) } };
+})();
+`;
+
+function renderIndex(rows = SAMPLE_ROWS) {
+  const html = fs.readFileSync(INDEX_HTML, 'utf8');
+  const dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
+  const rendered = html.replace('<?!= dataJson ?>', dataJson);
+  if (rendered === html) throw new Error('index.html のテンプレート（<?!= dataJson ?>）が見つかりません');
+  // google.script.run の偽物は、画面のスクリプトより前に読み込む
+  return rendered.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
+}
+
+// 起動して { url, close } を返す
+function startServer({ rows } = {}) {
+  const html = renderIndex(rows);
+  const server = http.createServer((req, res) => {
+    if (req.url === '/' || req.url.startsWith('/?')) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+    } else {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  return new Promise(resolve => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({ url: `http://127.0.0.1:${port}/`, close: () => new Promise(r => server.close(r)) });
+    });
+  });
+}
+
+module.exports = { startServer, SAMPLE_ROWS, renderIndex };

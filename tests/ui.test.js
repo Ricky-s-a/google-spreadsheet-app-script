@@ -1,0 +1,128 @@
+// index.html を実際のブラウザ（Chromium）で開いて確認する。
+// 架空のサンプルデータを使い、google.script.run は偽物に置き換える（helpers/app-server.js）。
+// { todo: 'Issue #n' } の項目は、その Issue を直すまで失敗しても数えない（直したら外す）。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { startServer } = require('./helpers/app-server');
+
+let browser;
+let server;
+
+test.before(async () => {
+  browser = await chromium.launch({ headless: true });
+  server = await startServer();
+});
+
+test.after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+async function openPage({ width = 390, height = 844 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  await page.goto(server.url);
+  await page.waitForLoadState('domcontentloaded');
+  return { page, close: () => context.close() };
+}
+
+const cards = page => page.locator('#list .card:visible');
+
+// ---- 表示 ----
+
+test('進捗（完了数・件数）が表示される', async () => {
+  const { page, close } = await openPage();
+  try {
+    assert.match(await page.textContent('#progress'), /完了 1 \/ 3/);
+  } finally { await close(); }
+});
+
+test('質問のカードが、件数分だけ表示される', async () => {
+  const { page, close } = await openPage();
+  try {
+    assert.equal(await cards(page).count(), 3);
+  } finally { await close(); }
+});
+
+test('続きから：勉強中の問題と、次の未着手の問題が出る', async () => {
+  const { page, close } = await openPage();
+  try {
+    const items = page.locator('#next .next-item');
+    assert.equal(await items.count(), 2);
+    assert.match(await items.nth(0).textContent(), /No\.2/);
+    assert.match(await items.nth(1).textContent(), /No\.3/);
+  } finally { await close(); }
+});
+
+// ---- 絞り込み ----
+
+test('検索語で絞り込める', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.fill('#q', '多少钱');
+    assert.equal(await cards(page).count(), 1);
+  } finally { await close(); }
+});
+
+test('状態のチップで絞り込める', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('#chips .chip', { hasText: '未着手' }).click();
+    assert.equal(await cards(page).count(), 1);
+  } finally { await close(); }
+});
+
+test('カテゴリーで絞り込める', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('#categories .chip', { hasText: '挨拶' }).click();
+    assert.equal(await cards(page).count(), 2);
+  } finally { await close(); }
+});
+
+test('該当がないときは、案内が出る', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.fill('#q', 'ありません');
+    assert.equal(await page.isVisible('#empty'), true);
+  } finally { await close(); }
+});
+
+// ---- スマホ表示 ----
+
+test('幅360pxで、横にはみ出さない', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 0, `横にはみ出している: ${overflow}px`);
+  } finally { await close(); }
+});
+
+// ---- 既知の問題（直すまで todo） ----
+
+test('状態ボタンは、押しやすい大きさ（44px 以上）', { todo: 'Issue #2' }, async () => {
+  const { page, close } = await openPage();
+  try {
+    // 状態ボタンは、折りたたまれた詳細の中にあるので、先に開く
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    const box = await page.locator('.status-buttons button').first().boundingBox();
+    assert.ok(box.height >= 44, `高さ ${box.height}px`);
+  } finally { await close(); }
+});
+
+test('絞り込みで0件のとき、解除のボタンが出る', { todo: 'Issue #7' }, async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.fill('#q', 'ありません');
+    assert.equal(await page.isVisible('#empty button'), true);
+  } finally { await close(); }
+});
+
+test('保存メッセージは14px以上', { todo: 'Issue #8' }, async () => {
+  const { page, close } = await openPage();
+  try {
+    const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.msg')).fontSize));
+    assert.ok(size >= 14, `文字の大きさ ${size}px`);
+  } finally { await close(); }
+});
