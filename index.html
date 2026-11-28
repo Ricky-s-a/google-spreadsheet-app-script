@@ -147,9 +147,43 @@
     return e;
   }
 
+  // 日付の文字列を 'YYYY-MM-DD' にそろえる（2026/9/26 なども読む）。読めなければ null。
+  function dateKey(text) {
+    const m = String(text || '').match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
+  }
+
+  function localDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // 学習記録：今週（月曜から）の完了数と、完了した日が何日続いているか（完了日から計算する）
+  function studyStats() {
+    const keys = rows.filter(r => r.status === '完了').map(r => dateKey(r.doneDate)).filter(Boolean);
+    const days = new Set(keys);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    const from = localDateKey(monday);
+    const to = localDateKey(today);
+    const week = keys.filter(k => k >= from && k <= to).length;
+
+    // 今日まだ完了していなくても、昨日まで続いていれば途切れていないものとして数える
+    const d = new Date(today);
+    if (!days.has(localDateKey(d))) d.setDate(d.getDate() - 1);
+    let streak = 0;
+    while (days.has(localDateKey(d))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return { week, streak };
+  }
+
   function renderProgress() {
     const done = rows.filter(r => r.status === '完了').length;
-    progressEl.textContent = `完了 ${done} / ${rows.length}`;
+    const { week, streak } = studyStats();
+    progressEl.textContent = `完了 ${done} / ${rows.length}　・　今週 ${week}問　・　連続 ${streak}日`;
   }
 
   // 続きから：「勉強中」の問題と、次の「未着手」（No. が一番小さいもの）
