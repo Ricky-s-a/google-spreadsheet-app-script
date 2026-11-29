@@ -142,6 +142,21 @@ test('幅360pxで、ステータスのチップが1行に収まる', async () =>
   } finally { await close(); }
 });
 
+// チップは作り直さず、選択中の印だけ付け替える（作り直すと、キーボードのフォーカスや
+// 横スクロールの位置が失われる）。
+test('ステータスのチップを選んでも、キーボードのフォーカスが外れない', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    await page.locator('#chips .chip', { hasText: '完了' }).focus();
+    await page.keyboard.press('Enter');
+    const active = await page.evaluate(() => {
+      const e = document.activeElement;
+      return { tag: e.tagName, text: e.textContent, isActiveChip: e.classList.contains('active') };
+    });
+    assert.deepEqual(active, { tag: 'BUTTON', text: '完了', isActiveChip: true });
+  } finally { await close(); }
+});
+
 test('幅360pxで、最初のカードが画面の上半分に出る', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {

@@ -257,17 +257,24 @@
     view.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function renderChips() {
-    const statuses = ['すべて', ...STATUSES];
-    chipsEl.innerHTML = '';
-    statuses.forEach(s => {
-      const b = el('button', 'chip' + (s === currentStatus ? ' active' : ''), s);
+  // ステータスのボタンは1回だけ作る（作り直すと横スクロールの位置が戻ってしまうため）
+  function buildStatusChips() {
+    ['すべて', ...STATUSES].forEach(s => {
+      const b = el('button', 'chip', s);
+      b.type = 'button';
+      b.dataset.status = s;
       b.addEventListener('click', () => { currentStatus = s; applyFilters(); });
       chipsEl.appendChild(b);
     });
   }
 
-  // カテゴリーのボタンは1回だけ作る（作り直すと横スクロールの位置が戻ってしまうため）
+  function updateStatusChips() {
+    chipsEl.querySelectorAll('.chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.status === currentStatus);
+    });
+  }
+
+  // カテゴリーのボタンも1回だけ作る（同じ理由）
   function buildCategories() {
     const categories = ['すべて', ...new Set(rows.map(r => r.category).filter(Boolean))];
     categories.forEach(c => {
@@ -589,7 +596,7 @@
 
   function applyFilters() {
     const keyword = qEl.value.trim().toLowerCase();
-    renderChips();
+    updateStatusChips();
     updateCategoryChips();
     let shown = 0;
     rows.forEach(r => {
@@ -604,6 +611,7 @@
   qEl.addEventListener('input', applyFilters);
   renderProgress();
   renderNext();
+  buildStatusChips();
   buildCategories();
   buildList();
   applyFilters();
