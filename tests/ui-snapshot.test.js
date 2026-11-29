@@ -1,5 +1,5 @@
 // 画面を撮る道具（scripts/ui-snapshot.js）が、どの状態でも動くことを確かめる。
-// 画面の作りを変えると黙って壊れることがあり、壊れるとUIのレビューで画面を見られなくなるため。
+// 画面の作りを変えると黙って壊れることがあり、壊れると UI のレビューで画面を見られなくなるため。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');

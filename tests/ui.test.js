@@ -265,7 +265,7 @@ test('幅360pxで、横にはみ出さない', async () => {
 
 // ---- ステータスが「完了」のときの自作日記メモ ----
 
-test('「完了」のカードでは、自作日記メモを折りたたむ', async () => {
+test('最初から「完了」のカードでは、自作日記メモを折りたたむ', async () => {
   const { page, close } = await openPage(); // サンプルの1枚目は「完了」
   try {
     await page.locator('#list .card > details').first().evaluate(d => { d.open = true; });
@@ -286,7 +286,7 @@ test('「完了」以外のカードでは、自作日記メモを開いたま�
   } finally { await close(); }
 });
 
-test('「完了」にすると、自作日記メモを折りたたむ', async () => {
+test('「完了」に変えると、自作日記メモを折りたたむ', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
