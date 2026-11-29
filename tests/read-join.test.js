@@ -163,3 +163,10 @@ test('doGet：成功したときは、画面（テンプレート）を返す', 
   const out = m.api.doGet();
   assert.equal(out.html, undefined);
 });
+
+test('完了日は、読み込みでは変換せず、記録シートに書かれた文字列のまま返す（日付の形を決めるのは書き込み側）', () => {
+  const { m } = setup([['zh-CN', '1', '完了', '2026-11-29'], ['zh-CN', '2', '完了', '2026/1/5']]);
+  const rows = m.api.getRows_();
+  assert.equal(rows[0].doneDate, '2026-11-29');
+  assert.equal(rows[1].doneDate, '2026/1/5');
+});
