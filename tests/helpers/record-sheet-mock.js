@@ -21,6 +21,7 @@ function parseRange(range) {
   if ((m = /^([A-Z]+)(\d+)$/.exec(a1))) return { col: colIndex(m[1]), row: Number(m[2]) - 1 };
   if ((m = /^(\d+):(\d+)$/.exec(a1))) return { wholeRow: Number(m[1]) - 1 };
   if ((m = /^([A-Z]+):([A-Z]+)$/.exec(a1))) return { wholeCol: colIndex(m[1]) };
+  if ((m = /^A(\d+):([A-Z]+)$/.exec(a1))) return { fromRow: Number(m[1]) - 1, toCol: colIndex(m[2]) }; // 'A2:G'
   throw new Error(`モック未対応の範囲: ${range}`);
 }
 
@@ -28,7 +29,8 @@ function colIndex(letters) {
   return [...letters].reduce((n, ch) => n * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
 }
 
-function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@example.com' } = {}) {
+// questions を渡すと、問題データ（src/Questions.gs の QUESTIONS）の代わりに、その架空の問題を使う
+function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@example.com', questions = [] } = {}) {
   const env = { activeUser };
   const log = [];                 // 呼ばれた順の記録（'lock'、'getProperty'、'create' など）
   const files = new Map();        // id → { trashed, deleted, grid }
@@ -112,6 +114,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
           },
           get(id, range) {
             log.push('valuesGet');
+            if (faults.valuesGet && range.includes('2:')) throw faults.valuesGet; // 全行の読み込みだけ失敗させる（見出し行は読める）
             return { values: readRange(fileOf(id), range) };
           },
           batchGet(id, opts) {
@@ -122,12 +125,26 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
         },
       },
     },
+    HtmlService: {
+      createHtmlOutput: html => ({ html }),
+      createTemplateFromFile: () => ({ evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) }),
+    },
     console: { error() {}, log() {} },
   };
 
   // 範囲の値を、Sheets API のように返す（行の終わりの空は、切り詰める。空の行は [] になる）
   function readRange(f, range) {
     const pos = parseRange(range);
+    if (pos.fromRow !== undefined) {
+      // 行の終わりの空は切り詰め、終わりの空の行は省く（途中の空の行は []）
+      const rows = f.grid.slice(pos.fromRow).map(r => {
+        const row = Array.from({ length: Math.min(r.length, pos.toCol + 1) }, (_, i) => (r[i] === undefined ? '' : r[i]));
+        while (row.length && row[row.length - 1] === '') row.pop();
+        return row;
+      });
+      while (rows.length && rows[rows.length - 1].length === 0) rows.pop();
+      return rows.length ? rows : undefined;
+    }
     if (pos.wholeRow !== undefined) {
       const row = (f.grid[pos.wholeRow] || []).map(v => (v === undefined ? '' : v));
       while (row.length && row[row.length - 1] === '') row.pop();
@@ -139,9 +156,11 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   }
 
   vm.createContext(sandbox);
+  // 問題データ（Apps Script では、別ファイルの定数がそのまま使える）
+  vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRecordSpreadsheetId_, getRecordColumns_, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, getRecordSpreadsheetId_, getRecordColumns_, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -150,6 +169,8 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
 
   return {
     api: {
+      getRows_: () => plain(api.getRows_()),
+      doGet: () => plain(api.doGet()),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
       getRecordColumns_: id => plain(api.getRecordColumns_(id)),
       findRecordRow_: (id, columns, lang, no) => api.findRecordRow_(id, columns, lang, no),
