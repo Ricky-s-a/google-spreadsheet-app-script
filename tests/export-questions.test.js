@@ -138,10 +138,30 @@ test('必須の項目が空・No. の重複・No. が数でない行は、一覧
   ]);
 });
 
-test('No. が空の行（空行・メモ行）は、問題にも一覧にも入れない', () => {
-  const { questions, problems } = api.buildQuestions_([row(1), row('', { question: 'メモ' })], 'zh-CN');
+test('全部の項目が空の行（空行）は、問題にも一覧にも入れない', () => {
+  const blank = { no: '', category: '', question: '', questionPinyin: '', answer: '', answerPinyin: '' };
+  const { questions, problems } = api.buildQuestions_([row(1), blank], 'zh-CN');
   assert.equal(questions.length, 1);
   assert.deepEqual(problems, []);
+});
+
+test('No. が空でも、ほかの項目に値がある行は、落とさずに一覧に出す（問題には入れない）', () => {
+  const { questions, problems } = api.buildQuestions_([row(1), row('', { question: 'メモ' })], 'zh-CN');
+  assert.equal(questions.length, 1);
+  assert.deepEqual(problems.map(p => [p.no, p.field]), [['（空）', 'no']]);
+});
+
+test('No. は、数字だけの正の整数だけを受け付ける（1e2、0x10、1.0、0、-1 は一覧に出す）', () => {
+  const rows = ['1e2', '0x10', '1.0', '0', '-1', '007'].map(n => row(n));
+  const { questions, problems } = api.buildQuestions_(rows, 'zh-CN');
+  assert.equal(questions.length, 0);
+  assert.equal(problems.length, 6);
+});
+
+test('No. が重複したときは、先に出た行を使い、2つ目を一覧に出す', () => {
+  const { questions, problems } = api.buildQuestions_([row(1, { question: '先' }), row(1, { question: '後' })], 'zh-CN');
+  assert.deepEqual(questions.map(q => q.question), ['先']);
+  assert.deepEqual(problems.map(p => [p.no, p.field]), [['1', 'no']]);
 });
 
 test('問題は No. の順に並ぶ', () => {

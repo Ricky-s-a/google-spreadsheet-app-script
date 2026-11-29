@@ -76,15 +76,21 @@ function buildQuestions_(rows, lang) {
   const seen = new Set();
   for (const row of rows) {
     const rawNo = String(row.no == null ? '' : row.no).trim();
-    if (rawNo === '') continue; // No. が空の行は、問題ではない（空行・メモ行）
-    const no = Number(rawNo);
-    const label = rawNo;
-    if (!Number.isInteger(no) || no <= 0) {
-      problems.push({ no: label, field: 'no', reason: 'No. が正の整数ではない' });
+    if (rawNo === '') {
+      // 全部の項目が空の行（空行）は飛ばす。ほかに値があるのに No. が無い行は、落とさずに一覧に出す
+      const hasContent = ['category', 'question', 'questionPinyin', 'answer', 'answerPinyin']
+        .some(f => String(row[f] == null ? '' : row[f]).trim() !== '');
+      if (hasContent) problems.push({ no: '（空）', field: 'no', reason: 'No. が空だが、ほかの項目に値がある（この行は入れない）' });
       continue;
     }
+    const label = rawNo;
+    if (!/^[1-9]\d*$/.test(rawNo)) {
+      problems.push({ no: label, field: 'no', reason: 'No. が正の整数ではない（この行は入れない）' });
+      continue;
+    }
+    const no = Number(rawNo);
     if (seen.has(no)) {
-      problems.push({ no: label, field: 'no', reason: 'No. が重複している' });
+      problems.push({ no: label, field: 'no', reason: 'No. が重複している（先に出た行を使い、この行は入れない）' });
       continue;
     }
     seen.add(no);
