@@ -194,15 +194,15 @@ test('下までスクロールしても、検索と絞り込みが画面の上�
       const r = document.getElementById('filters').getBoundingClientRect();
       return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
     });
-    assert.equal(box.top, 0, '画面の上に貼り付いている');
-    assert.ok(box.bottom > 0, '高さがある');
+    assert.equal(box.top, 0, '画面の上に固定されている');
+    assert.ok(box.bottom > 0, '絞り込みが表示されている（高さが0でない）');
     // 一番上に戻らなくても、絞り込みを切り替えられる
     await page.locator('#categories .chip', { hasText: '買い物' }).click();
     assert.equal(await page.locator('#categories .chip.active').textContent(), '買い物');
   } finally { await close(); }
 });
 
-test('「続きから」で移動したカードが、貼り付けた絞り込みの下に隠れない', async () => {
+test('「続きから」で移動したカードが、固定した絞り込みの下に隠れない', async () => {
   const { page, close } = await openWithRows(manyRows());
   try {
     await page.locator('#next .next-item').first().click();
@@ -211,11 +211,11 @@ test('「続きから」で移動したカードが、貼り付けた絞り込�
       return c && Math.abs(c.getBoundingClientRect().top - 148) < 40;
     }, null, { timeout: 5000 });
     const pos = await page.evaluate(() => ({
-      絞り込みの下端: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
-      カードの上端: Math.round(document.querySelector('#list .card[data-no="3"]').getBoundingClientRect().top),
+      filtersBottom: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
+      cardTop: Math.round(document.querySelector('#list .card[data-no="3"]').getBoundingClientRect().top),
     }));
-    assert.ok(pos.カードの上端 >= pos.絞り込みの下端,
-      `カードが隠れている（絞り込みの下端 ${pos.絞り込みの下端}px、カードの上端 ${pos.カードの上端}px）`);
+    assert.ok(pos.cardTop >= pos.filtersBottom,
+      `カードが隠れている（絞り込みの下端 ${pos.filtersBottom}px、カードの上端 ${pos.cardTop}px）`);
   } finally { await close(); }
 });
 

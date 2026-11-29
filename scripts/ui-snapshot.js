@@ -12,7 +12,7 @@
 //   --states  top,scrolled,detail,conflict,empty（既定は top。all で全部）
 //             既定は 2幅 × 2テーマ × 1状態 = 4枚。状態を増やすと、その分だけ枚数が増える。
 //               top      初期表示
-//               scrolled 下までスクロールした状態（上に貼り付けた絞り込みの見え方）
+//               scrolled 下までスクロールした状態（上に固定した絞り込みの見え方）
 //               detail   最初のカードの詳細を開いた状態
 //               conflict 保存が競合した状態
 //               empty    検索で0件になった状態
