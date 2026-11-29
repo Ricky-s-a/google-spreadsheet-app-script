@@ -29,7 +29,7 @@
   .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
   /* 数字と単位の間で折り返さない */
   .progress .stat { white-space:nowrap; }
-  /* 検索と絞り込みを画面の上に固定する。左右は画面の端まで広げ、中身は16pxの基準に戻す */
+  /* 検索と絞り込みを画面の上に固定する。左右は画面の端まで広げ、中身は padding で16pxの余白に戻す */
   .filters { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -16px;
              padding:8px 16px; border-bottom:1px solid var(--line); }
   /* 最後の行の下余白は消し、代わりに .filters の padding で余白を取る（固定したとき、下の内容との境目をはっきりさせる） */
@@ -46,7 +46,7 @@
   .chips.scroll::-webkit-scrollbar { display:none; }
   .chips.scroll .chip { flex:none; }
   #categories .chip.active { background:var(--text); border-color:var(--text); color:var(--card); }
-  /* 自動でスクロールする先が、固定した絞り込みの下に隠れないようにする（カードも入力欄も） */
+  /* 自動でスクロールする先が、固定した検索・絞り込みの下に隠れないようにする（カードも入力欄も） */
   html { scroll-padding-top:calc(var(--sticky-h, 0px) + 8px); }
   .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
@@ -230,7 +230,7 @@
   const MAX_NEXT_ITEMS = 3;
   let hasNextItems = false;
 
-  // 固定していないときの絞り込みの位置。固定されると offsetTop が今の位置を返すので、先頭にいるときだけ測る
+  // 固定していないときの検索・絞り込みの位置。固定されると offsetTop がずれた位置を返すので、ページの一番上にいるときだけ測る
   let filtersTop = 0;
   function updateStickyMetrics() {
     if (window.scrollY === 0) filtersTop = filtersEl.offsetTop;
@@ -239,7 +239,7 @@
   }
   window.addEventListener('resize', updateStickyMetrics);
 
-  // 下の方を見ているときに絞り込みを変えたら、結果の先頭から見えるように戻す
+  // 下の方を見ているときに検索や絞り込みを変えたら、結果の先頭から見えるように戻す
   function scrollToListStart() {
     if (window.scrollY > filtersTop) window.scrollTo(0, filtersTop);
   }
