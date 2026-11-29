@@ -106,6 +106,7 @@ async function measure(page) {
       続きから: box('#next'),
       最初のカード: box('#list .card:not([hidden])'),
       ステータスのボタン: box('.status-buttons button'),
+      自作日記メモの見出し: box('.memo-fold > summary'),
       保存ボタン: box('.save'),
       保存ボタンの文言: visible(save) ? save.textContent : null,
       メッセージの文字の大きさ: fontSize('.editor-foot .msg'),
