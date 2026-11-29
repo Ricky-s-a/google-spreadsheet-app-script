@@ -134,6 +134,192 @@ function findQuestion_(lang, no) {
   return QUESTIONS.find(q => q.lang === lang && String(q.no) === key) || null;
 }
 
+// ---- 記録シート（ユーザーごと） ----
+
+// 用語：「記録」は、ステータス、完了日、自作日記メモ、添削後、表現（学習の中身）。「記録シート」は、それを入れる、各ユーザーのドライブのスプレッドシート。
+// 記録は、記録シートに保存する。
+// 権限を drive.file だけにするため、標準のサービス（SpreadsheetApp、DriveApp）ではなく、
+// 高度なサービス（Sheets、Drive）を使う（事前に確かめた結果は、issues/multi-user-spike.md にある）。
+const RECORD_FILE_TITLE = '中国語3行日記の記録';
+const RECORD_SHEET_NAME = '記録';
+const RECORD_ID_KEY = 'RECORD_SHEET_ID'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
+
+// 記録シートの見出し行（この並びで作る）。列は、位置ではなく見出しの名前で探す。
+const RECORD_FIELDS = [
+  { field: 'lang', header: '言語' },
+  { field: 'no', header: 'No.' },
+  { field: 'status', header: 'ステータス' },
+  { field: 'doneDate', header: '完了日' },
+  { field: 'memo', header: '自作日記メモ' },
+  { field: 'corrected', header: '添削後' },
+  { field: 'expressions', header: '表現' },
+];
+
+// 利用者に見せるメッセージ。記録シートの ID や内部の詳細（権限の URL、エラーの本文）は含めない。
+const RECORD_MESSAGES = {
+  permission: 'アプリの許可が足りません。許可の画面で、すべての項目にチェックを入れて、もう一度開いてください。',
+  unavailable: '記録を読み込めませんでした。しばらくしてから、もう一度開いてください。',
+  busy: 'ただいま混み合っています。しばらくしてから、もう一度開いてください。',
+};
+
+// 記録シートの ID を返す。無ければ（初めて開いたとき、削除された・ゴミ箱に入っているとき）作る。
+// 許可の確認を先に行う（許可されていないユーザーには、何も作らない）。
+// ユーザーロックを取ってから確認・作成するので、同じユーザーが2つの画面で同時に開いても、シートは2つできない。
+function getRecordSpreadsheetId_() {
+  assertAllowed_();
+  return withUserLock_(() => withRecordErrors_(() => {
+    const props = PropertiesService.getUserProperties();
+    const saved = props.getProperty(RECORD_ID_KEY);
+    if (saved && recordFileExists_(saved)) return saved;
+
+    const created = Sheets.Spreadsheets.create({
+      properties: { title: RECORD_FILE_TITLE },
+      sheets: [{ properties: { title: RECORD_SHEET_NAME } }],
+    });
+    const id = created.spreadsheetId;
+    // 先に ID を保存する（見出しの書き込みに失敗しても、次に開いたときにシートを二重に作らない。見出しは getRecordColumns_ で補う）
+    props.setProperty(RECORD_ID_KEY, id);
+    writeRecordHeaders_(id);
+    return id;
+  }));
+}
+
+// 保存した ID のファイルが、まだ使えるか（削除されていない、ゴミ箱に入っていない）。
+// 「見つからない」ときだけ false にする。権限が足りない・一時的なエラーのときは、そのまま投げる（作り直さない）。
+function recordFileExists_(id) {
+  try {
+    return !Drive.Files.get(id, { fields: 'id,trashed' }).trashed;
+  } catch (err) {
+    if (isNotFoundError_(err)) return false;
+    throw err;
+  }
+}
+
+function writeRecordHeaders_(id) {
+  Sheets.Spreadsheets.Values.update(
+    { values: [RECORD_FIELDS.map(f => f.header)] },
+    id,
+    `'${RECORD_SHEET_NAME}'!A1`,
+    { valueInputOption: 'RAW' },
+  );
+}
+
+// 利用者に見せてよいエラー（メッセージだけを、そのまま見せる）
+function userError_(message) {
+  const err = new Error(message);
+  err.userFacing = true;
+  return err;
+}
+
+// 記録シートの処理のエラーを、利用者に見せてよい形に直す。元のエラー（ID や権限の URL などを含みうる）は見せない。
+function withRecordErrors_(fn) {
+  try {
+    return fn();
+  } catch (err) {
+    if (err && err.userFacing) throw err;
+    const permission = isPermissionError_(err);
+    console.error('記録シートの処理に失敗：' + (permission ? '権限' : 'そのほか')); // 詳細（ID など）は、ログにも書かない
+    throw userError_(permission ? RECORD_MESSAGES.permission : RECORD_MESSAGES.unavailable);
+  }
+}
+
+// エラーの分類は、HTTP のコード（err.details.code）があるときは、コードだけで決める。
+// コードが無いとき（権限の不足を Apps Script が投げるときなど）だけ、メッセージの文言で決める。
+function isNotFoundError_(err) {
+  const code = err && err.details && err.details.code;
+  if (typeof code === 'number') return code === 404;
+  return /not found|notFound|見つかりません/i.test(String((err && err.message) || ''));
+}
+
+// 混雑（利用回数の制限）は、権限の不足ではない（許可の画面を案内しても直らない）ので、権限のエラーにしない。
+function isPermissionError_(err) {
+  const message = String((err && err.message) || '');
+  if (/rateLimit|quota|too many|usage limit|利用制限|上限/i.test(message)) return false;
+  const code = err && err.details && err.details.code;
+  if (typeof code === 'number') return code === 401 || code === 403;
+  return /permission|not sufficient|insufficient|unauthori[sz]ed|権限|承認/i.test(message);
+}
+
+// 同じユーザーの処理を、1つずつ順番に行う（別のユーザーとは、ロックを共有しない）
+function withUserLock_(fn) {
+  const lock = LockService.getUserLock();
+  try {
+    lock.waitLock(10000); // 10秒待っても順番が来なければ、あきらめる
+  } catch (err) {
+    throw userError_(RECORD_MESSAGES.busy);
+  }
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 記録シートの列を、見出しの名前で探す。返す値は、フィールド名 → 列の位置（0始まり）。
+// 列の並びが変わっても動く。必要な見出しが無いときは、分かるエラーにする。
+// 見出し行が空のとき（作成の途中で失敗したときなど）は、見出しを書いて補う。
+function getRecordColumns_(id) {
+  return withRecordErrors_(() => {
+    let headers = readRecordHeaderRow_(id);
+    if (headers.every(h => h === '')) {
+      writeRecordHeaders_(id);
+      headers = readRecordHeaderRow_(id);
+    }
+    const columns = {};
+    for (const { field, header } of RECORD_FIELDS) {
+      const index = headers.indexOf(header);
+      // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
+      if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
+        throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
+      }
+      if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
+      columns[field] = index;
+    }
+    return columns;
+  });
+}
+
+function readRecordHeaderRow_(id) {
+  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!1:1`);
+  return ((res.values && res.values[0]) || []).map(v => String(v).trim());
+}
+
+// 記録の行を、「言語＋No.」で探して、行番号（1始まり。見出し行は1行目）を返す。無ければ 0。
+// 言語が違えば、同じ No. でも別の記録として扱う。同じ「言語＋No.」が複数あるときは、更新できないのでエラーにする。
+function findRecordRow_(id, columns, lang, no) {
+  const key = String(no === null || no === undefined ? '' : no).trim();
+  if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
+  // 言語が空だと、言語の列が空の行に一致してしまうので、受け付けない
+  if (typeof lang !== 'string' || lang.trim() === '') throw userError_('問題の言語が正しくありません。');
+  return withRecordErrors_(() => {
+    const langLetter = columnLetter_(columns.lang);
+    const noLetter = columnLetter_(columns.no);
+    const res = Sheets.Spreadsheets.Values.batchGet(id, {
+      ranges: [`'${RECORD_SHEET_NAME}'!${langLetter}:${langLetter}`, `'${RECORD_SHEET_NAME}'!${noLetter}:${noLetter}`],
+    });
+    const cells = i => ((res.valueRanges[i] && res.valueRanges[i].values) || []).map(r => String(r[0] === undefined ? '' : r[0]).trim());
+    const langs = cells(0);
+    const nos = cells(1);
+    const rows = [];
+    for (let i = 1; i < nos.length; i++) { // 0 行目は見出し
+      if (nos[i] === key && langs[i] === lang) rows.push(i + 1);
+    }
+    if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
+    return rows.length === 1 ? rows[0] : 0;
+  });
+}
+
+// 列の位置（0始まり）を、A1 形式の列の文字にする（0 → A、25 → Z、26 → AA）
+function columnLetter_(index) {
+  let n = index;
+  let s = '';
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
+}
+
 // ---- シートの読み書き ----
 
 function getSheet_() {
