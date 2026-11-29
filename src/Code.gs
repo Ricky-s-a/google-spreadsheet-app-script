@@ -436,7 +436,7 @@ function today_() {
 // 今のスプレッドシート（CONFIG の列の定義）にある、自分の記録を、実行したユーザーの記録シートに「言語（DEFAULT_LANG）＋No.」で移す。
 // 末尾が「_」なので、画面（google.script.run）からは呼べない。手順は docs/migration.md を見ること。
 // - 今のスプレッドシートは読むだけ（書き換えない）。
-// - 飛ばすもの：記録が空の問題、記録シートに既に行がある問題（上書きしない）、問題データに無い No.、今のスプレッドシートで No. が重複した2つ目以降。
+// - 飛ばすもの：記録が空の問題（空の行は、重複の判定に使わない）、記録シートに既に行がある問題（上書きしない）、問題データに無い No.、今のスプレッドシートで No. が重複した2つ目以降。
 //   2回実行しても、行は重複しない（2回目は、既にある行として飛ばす）。
 // - ログには、件数と No. だけを出す（メモなどの文章は出さない）。
 function migrateRecords_() {
@@ -451,7 +451,7 @@ function migrateRecords_() {
     : [];
 
   const id = getRecordSpreadsheetId_();
-  const result = { migrated: [], skippedEmpty: [], skippedExisting: [], skippedUnknown: [], skippedDuplicate: [] };
+  const result = { migrated: [], skippedEmpty: [], skippedExisting: [], skippedUnknown: [], skippedDuplicate: [], unknownStatus: [] };
   withUserLock_(() => withRecordErrors_(() => {
     const columns = getRecordColumns_(id);
     const existing = readRecords_(id);
@@ -463,12 +463,17 @@ function migrateRecords_() {
       const no = o.no.trim();
       if (no === '') continue;
       const key = recordKey_(DEFAULT_LANG, no);
+      if (!findQuestion_(DEFAULT_LANG, no)) { result.skippedUnknown.push(no); continue; }
+      const rawStatus = o.status.trim();
+      const known = rawStatus === '' || STATUSES.includes(rawStatus);
+      if (!known) result.unknownStatus.push(no); // 想定外のステータスは、空（未着手）として移し、No. をログに出す
+      const status = known ? rawStatus : '';
+      // 完了日は、表示されている文字列のまま移す（画面は「2026-11-20」「2026/11/20」などを読める）
+      const rec = { status: status === STATUSES[0] ? '' : status, doneDate: o.doneDate.trim(), memo: o.memo, corrected: o.corrected, expressions: o.expressions };
+      // 空の行は、重複の判定に使わない（1行目が空で、2行目に記録があるときは、2行目を移す）
+      if (Object.values(rec).every(v => v.trim() === '')) { result.skippedEmpty.push(no); continue; }
       if (seen.has(key)) { result.skippedDuplicate.push(no); continue; }
       seen.add(key);
-      if (!findQuestion_(DEFAULT_LANG, no)) { result.skippedUnknown.push(no); continue; }
-      const status = STATUSES.includes(o.status.trim()) ? o.status.trim() : '';
-      const rec = { status: status === STATUSES[0] ? '' : status, doneDate: o.doneDate.trim(), memo: o.memo, corrected: o.corrected, expressions: o.expressions };
-      if (Object.values(rec).every(v => v.trim() === '')) { result.skippedEmpty.push(no); continue; }
       if (existing.has(key)) { result.skippedExisting.push(no); continue; }
       const values = new Array(Math.max(...Object.values(columns)) + 1).fill('');
       values[columns.lang] = DEFAULT_LANG;
@@ -489,7 +494,7 @@ function migrateRecords_() {
   console.log([
     line('移した', result.migrated), line('記録が空で飛ばした', result.skippedEmpty),
     line('記録シートに既にあって飛ばした', result.skippedExisting), line('問題データに無くて飛ばした', result.skippedUnknown),
-    line('No. が重複して飛ばした', result.skippedDuplicate),
+    line('No. が重複して飛ばした', result.skippedDuplicate), line('想定外のステータスを空にして移した', result.unknownStatus),
   ].join('\n'));
   return result;
 }

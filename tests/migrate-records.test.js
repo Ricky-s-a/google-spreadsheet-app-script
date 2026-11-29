@@ -96,6 +96,25 @@ test('問題データに無い No. と、今のスプレッドシートで重複
   assert.deepEqual(r.migrated, ['1']);
 });
 
+test('同じ No. の1行目が空で、2行目に記録があるときは、2行目を移す', () => {
+  const { m, id } = setup([oldRow('1', ''), oldRow('1', '完了', '2026-11-20', 'メモ')]);
+  const r = m.api.migrateRecords_();
+  assert.deepEqual(r.skippedEmpty, ['1']);
+  assert.deepEqual(r.migrated, ['1']);
+  assert.deepEqual(dataRows(m, id), [['zh-CN', '1', '完了', '2026-11-20', 'メモ', '', '']]);
+});
+
+test('想定外のステータスは、空（未着手）として移し、No. をログに出す。完了日は表示のまま移す', () => {
+  const { m, id } = setup([oldRow('1', '???', '2025/01/05', 'メモ')]);
+  const r = m.api.migrateRecords_();
+  assert.deepEqual(r.unknownStatus, ['1']);
+  assert.deepEqual(dataRows(m, id), [['zh-CN', '1', '', '2025/01/05', 'メモ', '', '']]);
+  assert.match(m.consoleLogs.join('
+'), /想定外のステータスを空にして移した：1件（No. 1）/);
+  assert.ok(!m.consoleLogs.join('
+').includes('???'));
+});
+
 test('移した件数が表示される。ログに出すのは件数と No. だけで、記録の中身は出さない', () => {
   const { m } = setup([oldRow('1', '完了', '2026-11-20', '秘密のメモ', '秘密の添削', '秘密の表現'), oldRow('2', '未着手')]);
   m.api.migrateRecords_();
