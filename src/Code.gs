@@ -111,6 +111,29 @@ function assertAllowed_() {
   if (!isAllowed_()) throw new Error('アクセス権がありません。');
 }
 
+// ---- 問題データ ----
+
+// 問題データ（全員で共通）は、src/Questions.gs の QUESTIONS にある（同じプロジェクトのファイルは、1つの共通の空間で動くので、別ファイルの定数をそのまま使える）。
+// 形式は docs/questions-format.md を見ること。個人の記録は含まない（記録は、ユーザーごとの記録シート）。
+// 将来ほかの言語を足せるように、問題は言語コード（lang）を持つ。今は 'zh-CN' だけ。
+const DEFAULT_LANG = 'zh-CN';
+
+// 注意：返す問題は QUESTIONS の要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
+// QUESTIONS が無い（src/Questions.gs の貼り忘れ）と、下の関数を呼んだときに ReferenceError になる。
+
+// 指定した言語の問題の一覧（並びは QUESTIONS のまま）
+function getQuestions_(lang) {
+  return QUESTIONS.filter(q => q.lang === lang);
+}
+
+// 「言語＋No.」で、問題を1つ引く。見つからなければ null。
+// 言語が違えば、同じ No. でも別の問題として扱う。No. は、数値でも文字列でもよい。
+function findQuestion_(lang, no) {
+  const key = String(no === null || no === undefined ? '' : no).trim();
+  if (key === '') return null;
+  return QUESTIONS.find(q => q.lang === lang && String(q.no) === key) || null;
+}
+
 // ---- シートの読み書き ----
 
 function getSheet_() {
