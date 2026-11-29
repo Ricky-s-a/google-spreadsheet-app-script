@@ -27,6 +27,12 @@ async function openPage({ width = 390, height = 844 } = {}) {
   return { page, close: () => context.close() };
 }
 
+// 詳細と、自作日記メモの折りたたみを開く（ステータスが「完了」のカードでは畳まれているため）
+async function openCardDetails(page, index = 0) {
+  await page.locator('#list .card > details').nth(index).evaluate(d => { d.open = true; });
+  await page.locator('#list .card .memo-fold').nth(index).evaluate(d => { d.open = true; });
+}
+
 const cards = page => page.locator('#list .card:visible');
 
 // ---- 表示 ----
@@ -257,12 +263,62 @@ test('幅360pxで、横にはみ出さない', async () => {
   } finally { await close(); }
 });
 
+// ---- ステータスが「完了」のときの自作日記メモ ----
+
+test('完了のカードでは、自作日記メモを畳む', async () => {
+  const { page, close } = await openPage(); // サンプルの1枚目は「完了」
+  try {
+    await page.locator('#list .card > details').first().evaluate(d => { d.open = true; });
+    const fold = page.locator('#list .card').first().locator('.memo-fold');
+    assert.equal(await fold.evaluate(d => d.open), false, '完了では畳む');
+    assert.equal(await fold.locator('summary').textContent(), '自作日記メモ');
+    assert.equal(await fold.locator('textarea').isVisible(), false);
+  } finally { await close(); }
+});
+
+test('完了以外のカードでは、自作日記メモを開いたままにする', async () => {
+  const { page, close } = await openPage(); // 2枚目は「勉強中」、3枚目は「未着手」
+  try {
+    await page.locator('#list .card > details').nth(1).evaluate(d => { d.open = true; });
+    const fold = page.locator('#list .card').nth(1).locator('.memo-fold');
+    assert.equal(await fold.evaluate(d => d.open), true);
+    assert.equal(await fold.locator('textarea').isVisible(), true);
+  } finally { await close(); }
+});
+
+test('「完了」にすると、自作日記メモを畳む', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
+    const card = page.locator('#list .card').nth(2);
+    assert.equal(await card.locator('.memo-fold').evaluate(d => d.open), true);
+    await card.locator('.status-buttons button', { hasText: '完了' }).click();
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#list .card')[2].querySelector('.memo-fold').open === false,
+      null, { timeout: 5000 });
+  } finally { await close(); }
+});
+
+test('書きかけがあるときは、「完了」にしても自作日記メモを畳まない', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
+    const card = page.locator('#list .card').nth(2);
+    await card.locator('.memo-fold textarea').fill('書きかけの文章');
+    await card.locator('.status-buttons button', { hasText: '完了' }).click();
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#list .card')[2].querySelector('.status.完了') !== null,
+      null, { timeout: 5000 });
+    assert.equal(await card.locator('.memo-fold').evaluate(d => d.open), true, '書きかけは隠さない');
+  } finally { await close(); }
+});
+
 // ---- 詳細を開いたときの高さと保存の行 ----
 
 test('詳細を開いても、カード1枚が画面の高さに収まる', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     const height = await page.evaluate(() =>
       Math.round(document.querySelector('#list .card').getBoundingClientRect().height));
     assert.ok(height <= 700, `カードの高さ ${height}px（1画面に収まらない）`);
@@ -272,7 +328,7 @@ test('詳細を開いても、カード1枚が画面の高さに収まる', asyn
 test('書いていない欄は1行に畳み、保存の行を出さない', async () => {
   const { page, close } = await openPage();
   try {
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     const ta = page.locator('.editor textarea').first();
     const height = Math.round((await ta.boundingBox()).height);
     assert.ok(height <= 60, `空の入力欄の高さ ${height}px（畳まれていない）`);
@@ -287,7 +343,7 @@ test('すでに書いてある欄では、保存の行を出したままにす�
   const page = await context.newPage();
   try {
     await page.goto(srv.url);
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     assert.equal(await page.locator('.editor-foot').first().isVisible(), true);
     assert.match(await page.locator('.counter').first().textContent(), /18字・2文/);
   } finally {
@@ -299,7 +355,7 @@ test('すでに書いてある欄では、保存の行を出したままにす�
 test('タップすると入力欄が広がり、書くと保存できる', async () => {
   const { page, close } = await openPage();
   try {
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     const ta = page.locator('.editor textarea').first();
     const before = Math.round((await ta.boundingBox()).height);
     await ta.focus();
@@ -315,7 +371,7 @@ test('タップすると入力欄が広がり、書くと保存できる', async
 test('保存すると「保存しました」が出る', async () => {
   const { page, close } = await openPage();
   try {
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     await page.locator('.editor textarea').first().fill('今日は雨でした。');
     await page.locator('.save').first().click();
     await page.waitForFunction(() =>
@@ -330,7 +386,7 @@ test('ステータスのボタンは、押しやすい大きさ（44px 以上）
   const { page, close } = await openPage();
   try {
     // ステータスのボタンは、折りたたまれた詳細の中にあるので、先に開く
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     const box = await page.locator('.status-buttons button').first().boundingBox();
     assert.ok(box.height >= 44, `高さ ${box.height}px`);
   } finally { await close(); }
@@ -343,7 +399,7 @@ test('競合のとき、保存ボタンは「上書き保存」になり、メ�
     await page.evaluate(() => {
       window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: 'ほかの場所で変更された内容' } } });
     });
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     await page.fill('.editor textarea', '画面で書いた内容');
     await page.locator('.save').first().click();
     await page.waitForSelector('.msg.conflict');
@@ -365,7 +421,7 @@ test('競合のとき、最新の内容が空なら「（空欄）」を日本�
     await page.evaluate(() => {
       window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: '' } } });
     });
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     await page.fill('.editor textarea', '画面で書いた内容');
     await page.locator('.save').first().click();
     await page.waitForSelector('.msg.conflict');
@@ -382,7 +438,7 @@ test('競合のあと、入力を最新の内容に戻すと、競合の表示�
     await page.evaluate(latest => {
       window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: latest } } });
     }, LATEST);
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     await page.fill('.editor textarea', '画面で書いた内容');
     await page.locator('.save').first().click();
     await page.waitForSelector('.msg.conflict');
@@ -402,7 +458,7 @@ test('完了以外のステータスでは、完了日を表示しない（日�
   const page = await context.newPage();
   try {
     await page.goto(srv.url);
-    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await openCardDetails(page);
     assert.equal(await page.locator('.done-date').isVisible(), false);
   } finally {
     await context.close();
