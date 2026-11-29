@@ -248,6 +248,65 @@ function withUserLock_(fn) {
   }
 }
 
+// 記録シートの列を、見出しの名前で探す。返す値は、フィールド名 → 列の位置（0始まり）。
+// 列の並びが変わっても動く。必要な見出しが無いときは、分かるエラーにする。
+// 見出し行が空のとき（作成の途中で失敗したときなど）は、見出しを書いて補う。
+function getRecordColumns_(id) {
+  return withRecordErrors_(() => {
+    let headers = readRecordHeaderRow_(id);
+    if (headers.every(h => h === '')) {
+      writeRecordHeaders_(id);
+      headers = readRecordHeaderRow_(id);
+    }
+    const columns = {};
+    for (const { field, header } of RECORD_FIELDS) {
+      const index = headers.indexOf(header);
+      if (index === -1) throw userError_(`記録シートの見出し「${header}」が見つかりません。`);
+      columns[field] = index;
+    }
+    return columns;
+  });
+}
+
+function readRecordHeaderRow_(id) {
+  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!1:1`);
+  return ((res.values && res.values[0]) || []).map(v => String(v).trim());
+}
+
+// 記録の行を、「言語＋No.」で探して、行番号（1始まり。見出し行は1行目）を返す。無ければ 0。
+// 言語が違えば、同じ No. でも別の記録として扱う。同じ「言語＋No.」が複数あるときは、更新できないのでエラーにする。
+function findRecordRow_(id, columns, lang, no) {
+  const key = String(no === null || no === undefined ? '' : no).trim();
+  if (key === '' || key.length > 20) throw userError_('No. が正しくありません。');
+  return withRecordErrors_(() => {
+    const langLetter = columnLetter_(columns.lang);
+    const noLetter = columnLetter_(columns.no);
+    const res = Sheets.Spreadsheets.Values.batchGet(id, {
+      ranges: [`'${RECORD_SHEET_NAME}'!${langLetter}:${langLetter}`, `'${RECORD_SHEET_NAME}'!${noLetter}:${noLetter}`],
+    });
+    const cells = i => ((res.valueRanges[i] && res.valueRanges[i].values) || []).map(r => String(r[0] === undefined ? '' : r[0]).trim());
+    const langs = cells(0);
+    const nos = cells(1);
+    const rows = [];
+    for (let i = 1; i < nos.length; i++) { // 0 行目は見出し
+      if (nos[i] === key && langs[i] === lang) rows.push(i + 1);
+    }
+    if (rows.length > 1) throw userError_(`記録シートに、同じ言語の No.${key} の行が複数あります。`);
+    return rows.length === 1 ? rows[0] : 0;
+  });
+}
+
+// 列の位置（0始まり）を、A1 形式の列の文字にする（0 → A、25 → Z、26 → AA）
+function columnLetter_(index) {
+  let n = index;
+  let s = '';
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
+}
+
 // ---- シートの読み書き ----
 
 function getSheet_() {
