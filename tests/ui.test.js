@@ -200,6 +200,23 @@ test('少し下にスクロールすると「一番上へ戻る」が出て、�
   } finally { await close(); }
 });
 
+test('入力中は「一番上へ戻る」を隠す（保存ボタンと押し間違えないため）', async () => {
+  const { page, close } = await openWithRows(manyRows(30));
+  try {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForSelector('#to-top:not([hidden])');
+    // カードの詳細（`.answer-fold` ではなく、カード直下の details）を開く
+    await page.locator('#list .card > details').last().evaluate(d => { d.open = true; });
+    await page.locator('#list .card > details').last().locator('.editor textarea').first().focus();
+    await page.waitForSelector('#to-top', { state: 'hidden' });
+    assert.equal(await page.locator('#to-top').isVisible(), false, '入力中は隠す');
+    // 欄から出る（画面の位置は変えない）
+    await page.locator('#list .card > details').last().locator('.editor textarea').first().evaluate(e => e.blur());
+    await page.waitForSelector('#to-top:not([hidden])', { timeout: 5000 });
+    assert.equal(await page.locator('#to-top').isVisible(), true, '欄から出たら戻す');
+  } finally { await close(); }
+});
+
 test('下までスクロールすると、検索と絞り込みは画面から外れる', async () => {
   const { page, close } = await openWithRows(manyRows(30));
   try {
