@@ -9,9 +9,10 @@
 //
 //   --widths  画面の幅（既定 360,390）
 //   --themes  light,dark（既定は両方）
-//   --states  top,detail,conflict,empty（既定は top。all で全部）
+//   --states  top,scrolled,detail,conflict,empty（既定は top。all で全部）
 //             既定は 2幅 × 2テーマ × 1状態 = 4枚。状態を増やすと、その分だけ枚数が増える。
 //               top      初期表示
+//               scrolled 下までスクロールした状態（上に固定した検索・絞り込みの見え方）
 //               detail   最初のカードの詳細を開いた状態
 //               conflict 保存が競合した状態
 //               empty    検索で0件になった状態
@@ -25,7 +26,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { startServer } = require('../tests/helpers/app-server');
 
-const ALL_STATES = ['top', 'detail', 'conflict', 'empty'];
+const ALL_STATES = ['top', 'scrolled', 'detail', 'conflict', 'empty'];
 const ALL_THEMES = ['light', 'dark'];
 const VIEWPORT_HEIGHT = 740;
 
@@ -50,6 +51,11 @@ function parseArgs(argv) {
 // 画面をその状態にする
 async function setupState(page, state) {
   if (state === 'top') return;
+  if (state === 'scrolled') {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(100);
+    return;
+  }
   if (state === 'empty') {
     await page.fill('#q', 'ありません');
     return;
