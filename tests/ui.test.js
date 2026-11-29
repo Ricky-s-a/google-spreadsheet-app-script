@@ -202,6 +202,32 @@ test('下までスクロールしても、検索と絞り込みが画面の上�
   } finally { await close(); }
 });
 
+test('下までスクロールしてから絞り込むと、結果の先頭から見える', async () => {
+  // 40件のうち、後ろの20件が「買い物」。絞り込んだあとも一覧は画面より長いので、
+  // 位置を戻さないと結果の先頭が画面の上に外れる
+  const rows = Array.from({ length: 40 }, (_, i) => ({
+    ...SAMPLE_ROWS[0], no: String(i + 1), category: i < 20 ? '挨拶' : '買い物', status: '未着手', doneDate: '',
+    question: `質問${i + 1}`, questionPinyin: '', answer: '', answerPinyin: '',
+  }));
+  const { page, close } = await openWithRows(rows);
+  try {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    const pos = await page.evaluate(() => {
+      const first = document.querySelector('#list .card:not([hidden])');
+      return {
+        filtersBottom: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
+        firstCardTop: Math.round(first.getBoundingClientRect().top),
+        firstCardNo: first.dataset.no,
+      };
+    });
+    assert.equal(pos.firstCardNo, '21', '該当の先頭が出ている');
+    assert.ok(pos.firstCardTop >= pos.filtersBottom,
+      `先頭のカードは絞り込みの下端より下にある（絞り込みの下端 ${pos.filtersBottom}px、カードの上端 ${pos.firstCardTop}px）`);
+    assert.ok(pos.firstCardTop < 740, '先頭のカードが画面に入っている');
+  } finally { await close(); }
+});
+
 test('「続きから」で移動したカードが、固定した検索・絞り込みの下に隠れない', async () => {
   const { page, close } = await openWithRows(manyRows());
   try {
