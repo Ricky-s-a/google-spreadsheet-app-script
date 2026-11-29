@@ -1,0 +1,15 @@
+# 改行コードは LF にそろえる。
+# Windows の環境や、ツールが CRLF で書き出した場合も、コミットするときに LF へ直す。
+# 作業中のファイル（ワーキングツリー）も LF にする。各自の core.autocrlf の設定より、こちらが優先される。
+* text=auto eol=lf
+
+# 画像・書類などは変換しない（中身が壊れるため）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.xlsx binary
+*.xls binary
