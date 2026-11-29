@@ -15,7 +15,7 @@ function q(lang, no, question) {
   };
 }
 
-// Apps Script では、全ファイルが同じ場所で動く。QUESTIONS を定義してから、src/Code.gs を読み込む。
+// 同じプロジェクトのファイルは、1つの共通の空間で動く（別ファイルの定数をそのまま使える）。QUESTIONS を定義してから、src/Code.gs を読み込む。
 function load(questions) {
   const sandbox = {};
   vm.createContext(sandbox);
@@ -51,7 +51,7 @@ test('getQuestions_：指定した言語の問題だけを、並びのまま返�
   assert.deepEqual(api.getQuestions_('en').map(x => x.no), [1, 3]);
 });
 
-test('getQuestions_：知らない言語は、空の配列', () => {
+test('getQuestions_：未対応の言語は、空の配列', () => {
   assert.deepEqual(load(DATA).getQuestions_('ja'), []);
   assert.deepEqual(load(DATA).getQuestions_(undefined), []);
 });

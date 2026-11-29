@@ -33,24 +33,24 @@ test('QUESTIONS は、1問以上の配列', () => {
   assert.ok(questions.length > 0);
 });
 
-test('すべての問が、決めた9項目だけを持つ（個人の記録の項目は無い）', () => {
+test('すべての問題が、形式の9項目だけを持つ（個人の記録の項目は無い）', () => {
   const bad = questions
     .filter(x => JSON.stringify(Object.keys(x).sort()) !== JSON.stringify([...FIELDS].sort()))
     .map(x => `No.${x.no}`);
-  assert.deepEqual(bad, [], `項目が合わない問：${bad.join(', ')}`);
+  assert.deepEqual(bad, [], `項目が合わない問題：${bad.join(', ')}`);
   for (const x of questions) {
     for (const f of PERSONAL_FIELDS) assert.ok(!(f in x), `No.${x.no} に個人の記録の項目 ${f} がある`);
   }
 });
 
-test('すべての問に言語コード（lang）があり、今は zh-CN だけ', () => {
+test('すべての問題に言語コード（lang）があり、今は zh-CN だけ', () => {
   const bad = questions.filter(x => !KNOWN_LANGS.includes(x.lang)).map(x => `No.${x.no}`);
-  assert.deepEqual(bad, [], `言語コードが正しくない問：${bad.join(', ')}`);
+  assert.deepEqual(bad, [], `言語コードが正しくない問題：${bad.join(', ')}`);
 });
 
 test('No. は正の整数で、同じ言語の中で重複しない', () => {
   const bad = questions.filter(x => !Number.isInteger(x.no) || x.no <= 0).map(x => String(x.no));
-  assert.deepEqual(bad, [], `No. が正の整数でない問：${bad.join(', ')}`);
+  assert.deepEqual(bad, [], `No. が正の整数でない問題：${bad.join(', ')}`);
   const seen = new Set();
   const dup = [];
   for (const x of questions) {
@@ -82,7 +82,7 @@ test('すべての項目の値は、文字列（No. は整数）', () => {
   assert.deepEqual(bad, [], `文字列でない項目：${bad.join(', ')}`);
 });
 
-test('読みと和訳に、分けそこないの括弧が残っていない', () => {
+test('読み（ピンイン）に、分けられなかった括弧が残っていない', () => {
   const bad = [];
   for (const x of questions) {
     for (const f of ['questionPinyin', 'answerPinyin']) {
