@@ -67,6 +67,8 @@ async function setupState(page, state) {
   }
   await page.locator('details').first().evaluate(d => { d.open = true; });
   if (state === 'detail') return;
+  // 競合を起こすには入力欄が要る。「完了」のカードでは自作日記メモが折りたたまれているので開く
+  await page.locator('.memo-fold').first().evaluate(d => { d.open = true; });
   // conflict: ほかの場所で変更された、という応答を返して保存する
   await page.evaluate(() => {
     window.__serverReply = () => ({
@@ -104,6 +106,7 @@ async function measure(page) {
       続きから: box('#next'),
       最初のカード: box('#list .card:not([hidden])'),
       ステータスのボタン: box('.status-buttons button'),
+      自作日記メモの見出し: box('.memo-fold > summary'),
       保存ボタン: box('.save'),
       保存ボタンの文言: visible(save) ? save.textContent : null,
       メッセージの文字の大きさ: fontSize('.editor-foot .msg'),
