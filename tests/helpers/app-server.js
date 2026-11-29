@@ -22,7 +22,22 @@ const SAMPLE_ROWS = [
 const FAKE_GOOGLE = `
 (function () {
   window.__calls = [];
-  window.__serverReply = null; // null のときは成功として、行を返す
+  window.__serverReply = null; // null のときは、本物のサーバーと同じように更新後の行を返す
+  // 本物の updateText / updateStatus は、保存した値が入った行を返す。それに合わせる。
+  function defaultReply(name, args) {
+    if (name === 'updateText') {
+      const [no, field, text] = args;
+      return { ok: true, row: { no: String(no), [field]: text } };
+    }
+    if (name === 'updateStatus') {
+      const [no, status] = args;
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      const today = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      return { ok: true, row: { no: String(no), status, doneDate: status === '完了' ? today : '' } };
+    }
+    return { ok: true, row: null };
+  }
   function makeRunner(handlers) {
     return new Proxy({}, {
       get(_, prop) {
@@ -33,7 +48,7 @@ const FAKE_GOOGLE = `
           const reply = window.__serverReply ? window.__serverReply(prop, args) : null;
           setTimeout(() => {
             if (reply && reply.fail) { handlers.failure && handlers.failure(new Error(reply.fail)); }
-            else { handlers.success && handlers.success(reply && reply.value !== undefined ? reply.value : { ok: true, row: null }); }
+            else { handlers.success && handlers.success(reply && reply.value !== undefined ? reply.value : defaultReply(prop, args)); }
           }, 0);
         };
       },
