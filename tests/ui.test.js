@@ -34,7 +34,17 @@ const cards = page => page.locator('#list .card:visible');
 test('進捗（完了数・件数）が表示される', async () => {
   const { page, close } = await openPage();
   try {
-    assert.match(await page.textContent('#progress'), /完了 1 \/ 3/);
+    const stats = await page.locator('#progress .stat').allTextContents();
+    assert.deepEqual(stats, ['完了 1/3', '今週 0問', '連続 0日']);
+  } finally { await close(); }
+});
+
+test('幅360pxで、見出しと進捗が1行に収まる', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    // 1行なら、見出し（20px）の行の高さに収まる
+    const height = await page.evaluate(() => Math.round(document.querySelector('.head').getBoundingClientRect().height));
+    assert.ok(height <= 32, `見出しの行の高さ ${height}px（折り返している）`);
   } finally { await close(); }
 });
 

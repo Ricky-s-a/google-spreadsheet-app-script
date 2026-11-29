@@ -23,8 +23,12 @@
          background:var(--bg); color:var(--text); }
   /* 中国語（lang="zh-CN"）は簡体字のフォントで表示する。日本語のフォントだと字形が日本式になるため */
   :lang(zh), .editor textarea:lang(zh) { font-family:var(--font-zh); }
-  h1 { font-size:20px; margin:0 0 4px; }
-  .progress { color:var(--sub); font-size:14px; margin-bottom:12px; }
+  /* 見出しと進捗は、横に並べて1行に収める（画面が狭いときだけ折り返す） */
+  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin-bottom:10px; }
+  h1 { font-size:20px; margin:0; }
+  .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
+  /* 数字と単位の間で折り返さない */
+  .progress .stat { white-space:nowrap; }
   input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
                          border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
@@ -104,8 +108,10 @@
 </style>
 </head>
 <body>
-<h1>中国語3行日記</h1>
-<div class="progress" id="progress"></div>
+<header class="head">
+  <h1>中国語3行日記</h1>
+  <div class="progress" id="progress"></div>
+</header>
 <div class="next" id="next" hidden></div>
 <input id="q" type="search" placeholder="質問・回答・メモを検索">
 <div class="chips" id="chips"></div>
@@ -194,7 +200,12 @@
   function renderProgress() {
     const done = rows.filter(r => r.status === '完了').length;
     const { week, streak } = studyStats();
-    progressEl.textContent = `完了 ${done} / ${rows.length}　・　今週 ${week}問　・　連続 ${streak}日`;
+    // 項目の間の空白は、読み上げのための区切り（横に並べる指定のため、画面の見た目には出ない）
+    progressEl.replaceChildren(
+      el('span', 'stat', `完了 ${done}/${rows.length}`), ' ',
+      el('span', 'stat', `今週 ${week}問`), ' ',
+      el('span', 'stat', `連続 ${streak}日`),
+    );
   }
 
   // 続きから：「勉強中」の問題と、次の「未着手」（No. が一番小さいもの）
