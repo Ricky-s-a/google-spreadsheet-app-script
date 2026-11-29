@@ -31,10 +31,20 @@ const cards = page => page.locator('#list .card:visible');
 
 // ---- 表示 ----
 
-test('進捗（完了数・件数）が表示される', async () => {
+test('進捗（完了数・今週・連続）が表示される', async () => {
   const { page, close } = await openPage();
   try {
-    assert.match(await page.textContent('#progress'), /完了 1 \/ 3/);
+    const stats = await page.locator('#progress .stat').allTextContents();
+    assert.deepEqual(stats, ['完了 1/3', '今週 0問', '連続 0日']);
+  } finally { await close(); }
+});
+
+test('幅360pxで、見出しと進捗が1行に収まる', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    // 1行なら、見出し（20px）の行の高さに収まる
+    const height = await page.evaluate(() => Math.round(document.querySelector('.head').getBoundingClientRect().height));
+    assert.ok(height <= 32, `見出しの行の高さ ${height}px（折り返している）`);
   } finally { await close(); }
 });
 
@@ -55,6 +65,50 @@ test('続きから：勉強中の問題と、次の未着手の問題が出る',
   } finally { await close(); }
 });
 
+test('絞り込み中は「続きから」を隠し、解除すると戻る', async () => {
+  const { page, close } = await openPage();
+  try {
+    assert.equal(await page.locator('#next').isVisible(), true);
+    await page.fill('#q', '多少钱');
+    assert.equal(await page.locator('#next').isVisible(), false, '検索中は隠す');
+    await page.fill('#q', '');
+    assert.equal(await page.locator('#next').isVisible(), true, '検索を消したら戻る');
+    await page.locator('#chips .chip', { hasText: '未着手' }).click();
+    assert.equal(await page.locator('#next').isVisible(), false, 'ステータスで絞り込み中は隠す');
+    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    assert.equal(await page.locator('#next').isVisible(), false, 'カテゴリーで絞り込み中は隠す');
+  } finally { await close(); }
+});
+
+test('絞り込みを始めても、検索欄とチップの位置が動かない', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const tops = () => page.evaluate(() =>
+      ['#q', '#chips', '#categories'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+    const before = await tops();
+    await page.fill('#q', '多少钱'); // 「続きから」が隠れる
+    assert.deepEqual(await tops(), before, '「続きから」の出し入れで上の部品が動かない');
+  } finally { await close(); }
+});
+
+test('「続きから」は3件までで、次の「未着手」は必ず出る', async () => {
+  // 勉強中が5件ある状態（実データで増えても、画面の上を占めすぎないこと）
+  const rows = [1, 2, 3, 4, 5].map(n => ({ ...SAMPLE_ROWS[1], no: String(n), status: '勉強中' }));
+  rows.push({ ...SAMPLE_ROWS[2], no: '9', status: '未着手' });
+  const srv = await startServer({ rows });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  try {
+    await page.goto(srv.url);
+    const items = page.locator('#next .next-item');
+    assert.equal(await items.count(), 3);
+    assert.match(await items.nth(2).textContent(), /No\.9/, '最後は次の「未着手」');
+  } finally {
+    await context.close();
+    await srv.close();
+  }
+});
+
 // ---- 絞り込み ----
 
 test('検索語で絞り込める', async () => {
@@ -65,7 +119,7 @@ test('検索語で絞り込める', async () => {
   } finally { await close(); }
 });
 
-test('状態のチップで絞り込める', async () => {
+test('ステータスのチップで絞り込める', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('#chips .chip', { hasText: '未着手' }).click();
@@ -91,6 +145,37 @@ test('該当がないときは、案内が出る', async () => {
 
 // ---- スマホ表示 ----
 
+test('幅360pxで、ステータスのチップが1行に収まる', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const height = await page.evaluate(() => Math.round(document.getElementById('chips').getBoundingClientRect().height));
+    assert.ok(height <= 40, `ステータスのチップの高さ ${height}px（2行になっている）`);
+  } finally { await close(); }
+});
+
+// チップは作り直さず、選択中の印だけ付け替える（作り直すと、キーボードのフォーカスや
+// 横スクロールの位置が失われる）。
+test('ステータスのチップを選んでも、キーボードのフォーカスが外れない', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    await page.locator('#chips .chip', { hasText: '完了' }).focus();
+    await page.keyboard.press('Enter');
+    const active = await page.evaluate(() => {
+      const e = document.activeElement;
+      return { tag: e.tagName, text: e.textContent, isActiveChip: e.classList.contains('active') };
+    });
+    assert.deepEqual(active, { tag: 'BUTTON', text: '完了', isActiveChip: true });
+  } finally { await close(); }
+});
+
+test('幅360pxで、最初のカードが画面の上半分に出る', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const top = await page.evaluate(() => Math.round(document.querySelector('#list .card').getBoundingClientRect().top));
+    assert.ok(top <= 370, `最初のカードの位置 ${top}px（画面の下の方に押し出されている）`);
+  } finally { await close(); }
+});
+
 test('幅360pxで、横にはみ出さない', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
@@ -101,10 +186,10 @@ test('幅360pxで、横にはみ出さない', async () => {
 
 // ---- 既知の問題（直すまで todo） ----
 
-test('状態ボタンは、押しやすい大きさ（44px 以上）', async () => {
+test('ステータスのボタンは、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage();
   try {
-    // 状態ボタンは、折りたたまれた詳細の中にあるので、先に開く
+    // ステータスのボタンは、折りたたまれた詳細の中にあるので、先に開く
     await page.locator('details').first().evaluate(d => { d.open = true; });
     const box = await page.locator('.status-buttons button').first().boundingBox();
     assert.ok(box.height >= 44, `高さ ${box.height}px`);
@@ -170,7 +255,7 @@ test('競合のあと、入力を最新の内容に戻すと、競合の表示�
   } finally { await close(); }
 });
 
-test('完了以外の状態では、完了日を表示しない（日付はシートに残る）', async () => {
+test('完了以外のステータスでは、完了日を表示しない（日付はシートに残る）', async () => {
   const rows = [{ ...SAMPLE_ROWS[0], status: '復習中', doneDate: '2026-01-01' }];
   const srv = await startServer({ rows });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
