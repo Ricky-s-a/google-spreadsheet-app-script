@@ -56,7 +56,7 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
 
 ### B. 次の Issue を決める
 4. `issue-manager` を呼び、priority ラベルを整える。
-5. `project-manager` を呼ぶ。結果が「選んだ」なら C へ進む。「無し」なら F（起票）へ進む。それ以外（待機・停止・上限）は、報告して終了する。
+5. `project-manager` を呼ぶ。結果が「選んだ」なら C へ進む。「無し」なら F（起票）へ進む。それ以外（待機・停止）は、報告して終了する。
 
 ### C. 開発する
 6. その Issue の `issue-<番号>-*` ブランチが既にあるか（`git branch --list "issue-<番号>-*"`、または `git ls-remote --heads origin "issue-<番号>-*"`）を確認する。
