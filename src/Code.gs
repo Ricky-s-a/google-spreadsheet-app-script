@@ -118,6 +118,9 @@ function assertAllowed_() {
 // 将来ほかの言語を足せるように、問題は言語コード（lang）を持つ。今は 'zh-CN' だけ。
 const DEFAULT_LANG = 'zh-CN';
 
+// 注意：返す問題は QUESTIONS の要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
+// QUESTIONS が無い（src/Questions.gs の貼り忘れ）と、下の関数を呼んだときに ReferenceError になる。
+
 // 指定した言語の問題の一覧（並びは QUESTIONS のまま）
 function getQuestions_(lang) {
   return QUESTIONS.filter(q => q.lang === lang);
