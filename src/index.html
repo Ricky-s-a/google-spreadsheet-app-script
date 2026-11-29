@@ -73,11 +73,16 @@
   .msg.conflict { font-size:14px; }
   .editor { margin-top:12px; }
   .editor .label { display:block; }
-  .editor textarea { display:block; width:100%; min-height:4.5em; max-height:60vh; padding:10px; font:inherit;
+  /* 高さは中身に合わせる（autosize()）。空のときは rows=1 で1行に畳み、詳細が1画面に収まるようにする */
+  .editor textarea { display:block; width:100%; max-height:60vh; padding:10px; font:inherit;
                      font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
                      background:var(--bg); color:var(--text); resize:vertical; }
-  .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  /* タップして欄に入ったら（:focus）、3行日記を書ける高さ（本文3行ぶん）まで広げる。
+     box-sizing:border-box なので、余白10px×2と枠線1px×2の22pxを足す */
+  .editor textarea:focus { min-height:calc(4.8em + 22px); outline:2px solid var(--accent); outline-offset:-1px; }
   .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
+  /* 保存の行（文字数と保存ボタン）は、空のまま触っていない欄では隠す（詳細を1画面に収めるため） */
+  .editor:not(.editing) .editor-foot { display:none; }
   .editor-foot .msg { flex:1; margin-top:0; }
   /* 競合や保存の失敗のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
   .editor-foot .msg.error { flex:1 0 100%; order:-1; }
@@ -319,7 +324,11 @@
     clearTimeout(msgTimers.get(msgEl));
     msgEl.textContent = text;
     msgEl.className = 'msg' + (kind ? ' ' + kind : '');
-    if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => { msgEl.textContent = ''; }, 2500));
+    // メッセージが消えたことを知らせる（保存の行を出すかどうかの判断に使う）
+    if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => {
+      msgEl.textContent = '';
+      msgEl.dispatchEvent(new CustomEvent('msgcleared', { bubbles: true }));
+    }, 2500));
   }
 
   // サーバーから返ってきた行のうち、保存した項目（fields）だけをデータと画面に反映する。
@@ -405,7 +414,7 @@
     try { localStorage.removeItem(draftKey(r, field)); } catch (e) { /* 何もしない */ }
   }
 
-  // 文字数（空白・改行を除く）と、文の数（。！？で区切る）
+  // 文字数（空白・改行を除く）と、文の数（。！？と半角の ! ? で区切る）
   function countText(text) {
     const chars = Array.from(text.replace(/\s/g, '')).length;
     const sentences = text.split(/[。！？!?]+/).filter(s => s.trim()).length;
@@ -419,7 +428,7 @@
     wrap.dataset.field = field;
     const ta = zh(el('textarea'));
     ta.id = `edit-${++uid}`;
-    ta.rows = 3;
+    ta.rows = 1; // 高さは autosize が中身に合わせる。空のときは1行に畳む
     ta.value = r[field];
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
@@ -446,7 +455,18 @@
       if (!isDirty() && !latest.hidden) resetConflict();
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
+      // 保存の行は、中身があるときと書いている間だけ出す。
+      // 空のまま触っていない欄だけを畳んで、詳細を1画面に収める。
+      wrap.classList.toggle('editing',
+        saving || isDirty() || ta.value !== '' || msg.textContent !== '' || wrap.contains(document.activeElement));
     };
+    wrap.addEventListener('focusin', update);
+    wrap.addEventListener('msgcleared', update);
+    wrap.addEventListener('focusout', () => {
+      update();
+      // 欄から出ると広げる指定が外れるので、そのあとで高さを測り直す
+      setTimeout(autosize, 0);
+    });
     const changed = () => { update(); onChange(); };
 
     // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の内容に合わせたとき）
