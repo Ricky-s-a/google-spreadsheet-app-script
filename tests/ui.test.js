@@ -184,6 +184,57 @@ test('幅360pxで、横にはみ出さない', async () => {
   } finally { await close(); }
 });
 
+// ---- 詳細を開いたときの高さ ----
+
+test('詳細を開いても、カード1枚が画面の高さに収まる', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    const height = await page.evaluate(() =>
+      Math.round(document.querySelector('#list .card').getBoundingClientRect().height));
+    assert.ok(height <= 700, `カードの高さ ${height}px（1画面に収まらない）`);
+  } finally { await close(); }
+});
+
+test('書いていない欄は1行に畳み、保存の行を出さない', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    const ta = page.locator('.editor textarea').first();
+    const height = Math.round((await ta.boundingBox()).height);
+    assert.ok(height <= 60, `空の入力欄の高さ ${height}px（畳まれていない）`);
+    assert.equal(await page.locator('.editor-foot').first().isVisible(), false);
+  } finally { await close(); }
+});
+
+test('書き始めると、入力欄が広がって保存の行が出る', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    const ta = page.locator('.editor textarea').first();
+    const before = Math.round((await ta.boundingBox()).height);
+    await ta.focus();
+    const after = Math.round((await ta.boundingBox()).height);
+    assert.ok(after > before, `フォーカスしても広がらない（${before}px → ${after}px）`);
+    assert.equal(await page.locator('.editor-foot').first().isVisible(), true);
+    assert.equal(await page.locator('.save').first().isDisabled(), true, '書く前は保存できない');
+    await ta.fill('今日は雨でした。');
+    assert.equal(await page.locator('.save').first().isDisabled(), false, '書いたら保存できる');
+  } finally { await close(); }
+});
+
+test('保存すると「保存しました」が出る', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('details').first().evaluate(d => { d.open = true; });
+    await page.locator('.editor textarea').first().fill('今日は雨でした。');
+    await page.locator('.save').first().click();
+    await page.waitForFunction(() =>
+      document.querySelector('.editor-foot .msg').textContent === '保存しました');
+    assert.equal(await page.locator('.save').first().isDisabled(), true, '保存後は押せない');
+  } finally { await close(); }
+});
+
 // ---- 既知の問題（直すまで todo） ----
 
 test('ステータスのボタンは、押しやすい大きさ（44px 以上）', async () => {
