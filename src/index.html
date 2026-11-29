@@ -29,6 +29,10 @@
   .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
   /* 数字と単位の間で折り返さない */
   .progress .stat { white-space:nowrap; }
+  /* 検索と絞り込みを画面の上に貼り付ける。左右は画面の端まで広げ、中身は16pxの基準に戻す */
+  .filters { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -16px; padding:0 16px 8px; }
+  /* 下の余白は .filters の内側に入れる（貼り付けたとき、下の内容との境目をはっきりさせる） */
+  .filters .chips.scroll:last-child { margin-bottom:0; }
   input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
                          border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
@@ -41,7 +45,9 @@
   .chips.scroll::-webkit-scrollbar { display:none; }
   .chips.scroll .chip { flex:none; }
   #categories .chip.active { background:var(--text); border-color:var(--text); color:var(--card); }
-  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
+  /* 「続きから」で移動したとき、貼り付けた絞り込みの下に隠れないようにする */
+  .card { scroll-margin-top:calc(var(--sticky-h, 0px) + 8px);
+          background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .meta { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--sub); margin-bottom:6px; }
   .meta-right { display:flex; align-items:center; gap:6px; }
@@ -117,9 +123,12 @@
   <h1>中国語3行日記</h1>
   <div class="progress" id="progress"></div>
 </header>
-<input id="q" type="search" placeholder="質問・回答・メモを検索">
-<div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
-<div class="chips scroll" id="categories" role="group" aria-label="カテゴリーで絞り込み"></div>
+<!-- 検索と絞り込みは画面の上に貼り付ける（下までスクロールしても切り替えられるようにする） -->
+<div class="filters" id="filters">
+  <input id="q" type="search" placeholder="質問・回答・メモを検索">
+  <div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
+  <div class="chips scroll" id="categories" role="group" aria-label="カテゴリーで絞り込み"></div>
+</div>
 <!-- 「続きから」は検索・チップより下に置く（出し入れしても、上の部品の位置が動かないようにする） -->
 <div class="next" id="next" hidden></div>
 <div id="list"></div>
@@ -143,6 +152,7 @@
   const emptyEl = document.getElementById('empty');
   const nextEl = document.getElementById('next');
   const categoriesEl = document.getElementById('categories');
+  const filtersEl = document.getElementById('filters');
   const views = new Map(); // 行のデータ → { card, details, refresh }（カードの要素と、表示を更新する関数）
   const msgTimers = new WeakMap();
   let currentStatus = 'すべて';
@@ -260,6 +270,8 @@
       applyFilters();
     }
     view.details.open = true;
+    // 貼り付けた絞り込みの高さは、表示している内容で変わるので、移動の直前に測る
+    document.documentElement.style.setProperty('--sticky-h', filtersEl.offsetHeight + 'px');
     view.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
