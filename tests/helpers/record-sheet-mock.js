@@ -30,7 +30,8 @@ function colIndex(letters) {
 }
 
 // questions を渡すと、問題データ（src/Questions.gs の QUESTIONS）の代わりに、その架空の問題を使う
-function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@example.com', questions = [] } = {}) {
+// oldGrid を渡すと、「今のスプレッドシート」（SpreadsheetApp.getActive()）を、その架空の表（行の配列。A列から）で用意する。読むメソッドだけを持ち、書くメソッドは無い。
+function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@example.com', questions = [], oldGrid = null, oldSheetName = '3行日記質問リスト100' } = {}) {
   const env = { activeUser };
   const log = [];                 // 呼ばれた順の記録（'lock'、'getProperty'、'create' など）
   const files = new Map();        // id → { trashed, deleted, grid }
@@ -41,6 +42,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const clock = { zone: 'Asia/Tokyo', dates: { 'Asia/Tokyo': '2026-11-29' }, zones: [] }; // 今日の日付と、使われたタイムゾーン
   const faults = {};              // { create: Error, get: Error, update: Error } を入れると、その呼び出しで投げる
   const hooks = {};               // { beforeCreate: fn, afterGetProperty: fn } を入れると、その呼び出しの途中で動かす（別の画面が同時に開いた場面を作る）
+  const consoleLogs = [];
   let nextId = 1;
   let lockHeld = false;
 
@@ -54,8 +56,27 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     get() { counters.standardServices++; throw new Error(`${name} は使えません（drive.file の権限では動かない）`); },
   });
 
+  const oldCalls = [];            // 今のスプレッドシートに対して呼ばれたメソッド名
+  const oldSheet = oldGrid && {
+    getLastRow: () => { oldCalls.push('getLastRow'); return oldGrid.length; },
+    getRange: (row, col, numRows, numCols) => {
+      oldCalls.push('getRange');
+      return {
+        getDisplayValues: () => {
+          oldCalls.push('getDisplayValues');
+          return Array.from({ length: numRows }, (_, i) => Array.from({ length: numCols }, (_, j) => {
+            const v = (oldGrid[row - 1 + i] || [])[col - 1 + j];
+            return v === undefined || v === null ? '' : String(v);
+          }));
+        },
+      };
+    },
+  };
+
   const sandbox = {
-    SpreadsheetApp: forbidden('SpreadsheetApp'),
+    SpreadsheetApp: oldGrid
+      ? { getActive: () => ({ getSheetByName: name => { oldCalls.push('getSheetByName'); return name === oldSheetName ? oldSheet : null; } }) }
+      : forbidden('SpreadsheetApp'),
     DriveApp: forbidden('DriveApp'),
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: k => (scriptProps.has(k) ? scriptProps.get(k) : null) }),
@@ -159,7 +180,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       createHtmlOutput: html => ({ html }),
       createTemplateFromFile: () => ({ evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) }),
     },
-    console: { error() {}, log() {} },
+    console: { error() {}, log(...a) { consoleLogs.push(a.join(' ')); } },
   };
 
   // 'シート名'!B3 を左上として、値を書く
@@ -200,7 +221,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -213,6 +234,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       updateStatus: (no, status) => plain(api.updateStatus(no, status)),
       updateText: (no, field, text, base) => plain(api.updateText(no, field, text, base)),
       doGet: () => plain(api.doGet()),
+      migrateRecords_: () => plain(api.migrateRecords_()),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
       getRecordColumns_: id => plain(api.getRecordColumns_(id)),
       findRecordRow_: (id, columns, lang, no) => api.findRecordRow_(id, columns, lang, no),
@@ -222,7 +244,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       RECORD_MESSAGES: plain(api.RECORD_MESSAGES),
     },
     questions: () => vm.runInContext('QUESTIONS', sandbox),
-    env, log, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
+    env, log, consoleLogs, oldCalls, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
     isLockHeld: () => lockHeld,
     // 記録シートの中身を、テストから直接置く・読む
     setGrid: (id, grid) => { files.get(id).grid = grid.map(r => r.slice()); },

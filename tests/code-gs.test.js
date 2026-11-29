@@ -375,8 +375,9 @@ test('問題データ（QUESTIONS）は、書き込みで変わらない', () =>
   assert.equal(JSON.stringify(m.questions()), before);
 });
 
-test('src/Code.gs に、SpreadsheetApp.getActive() の呼び出しが残っていない（書き出しの設定 CONFIG は、旧シートの定義として残る）', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'Code.gs'), 'utf8');
+test('src/Code.gs に、SpreadsheetApp.getActive() の呼び出しが残っていない（書き出しの設定 CONFIG は、旧シートの定義として残る。例外は、記録の移行の節だけ）', () => {
+  // 記録の移行（#28）は、今のスプレッドシートを読むので、この節だけは除いて確かめる
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'Code.gs'), 'utf8').split('// ---- 記録の移行')[0];
   const code = source.split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
   assert.doesNotMatch(code, /getActive\(\)/);
   assert.doesNotMatch(code, /SpreadsheetApp\./);
