@@ -99,7 +99,7 @@
   /* 「上書き保存」は、ほかの場所の変更を消すので、通常の保存と色で区別する */
   .save.danger { background:var(--danger); }
   .save:disabled { opacity:.35; cursor:default; }
-  /* ステータスが「完了」のとき、自作日記メモを畳む（添削後と表現をすぐ見られるようにする） */
+  /* 自作日記メモの折りたたみ。見出しは項目名を兼ねる（開閉の条件は renderCard 側） */
   .memo-fold { margin-top:12px; border-top:none; }
   .memo-fold > summary { cursor:pointer; font-size:12px; color:var(--sub); padding:4px 0; }
   /* 見出し（summary）が項目名を兼ねるので、中のラベルは出さない */
@@ -622,13 +622,13 @@
     const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag));
     // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
-    // 自作日記メモは畳めるようにする（ステータスが「完了」なら閉じた状態で出す）
+    // 自作日記メモは折りたためるようにする（ステータスが「完了」なら閉じた状態で出す）
     let memoFold = null;
     const memoEditor = editors.find(e => e.el.dataset.field === 'memo');
     editors.forEach(e => {
       if (e.el.dataset.field === 'memo') {
         memoFold = el('details', 'memo-fold');
-        memoFold.appendChild(el('summary', '', TEXT_FIELDS[0].label));
+        memoFold.appendChild(el('summary', '', TEXT_FIELDS.find(f => f.field === 'memo').label));
         memoFold.appendChild(e.el);
         details.appendChild(memoFold);
         if (hasAnswer) details.appendChild(answerFold);
@@ -637,17 +637,18 @@
       }
     });
     // 開いたときに高さを測り直す（閉じた中では測れないため）
-    memoFold.addEventListener('toggle', () => { if (memoFold.open) memoEditor.autosize(); });
+    if (memoFold) memoFold.addEventListener('toggle', () => { if (memoFold.open) memoEditor.autosize(); });
     details.addEventListener('toggle', () => {
       if (details.open) editors.forEach(e => e.autosize());
     });
     card.appendChild(details);
 
-    // 完了したら自作日記メモを畳む。ステータスが変わったときだけ切り替え、
-    // 手で開いたものを閉じない。書きかけがあるときは、隠れて気づかなくなるので畳まない。
+    // 「完了」のときは自作日記メモを折りたたみ、添削後と表現をすぐ見られるようにする。
+    // ステータスが変わったときだけ切り替える（手で開いたものを閉じないため）。
+    // 書きかけがあるときは折りたたまない（隠れて気づかなくなるため）。
     let foldedFor = null;
     function updateMemoFold() {
-      if (r.status === foldedFor) return;
+      if (!memoFold || r.status === foldedFor) return;
       foldedFor = r.status;
       if (!memoEditor.isDirty()) memoFold.open = r.status !== '完了';
     }

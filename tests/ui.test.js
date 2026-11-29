@@ -27,7 +27,7 @@ async function openPage({ width = 390, height = 844 } = {}) {
   return { page, close: () => context.close() };
 }
 
-// 詳細と、自作日記メモの折りたたみを開く（ステータスが「完了」のカードでは畳まれているため）
+// 詳細と、自作日記メモの折りたたみを開く（ステータスが「完了」のカードでは折りたたまれているため）
 async function openCardDetails(page, index = 0) {
   await page.locator('#list .card > details').nth(index).evaluate(d => { d.open = true; });
   await page.locator('#list .card .memo-fold').nth(index).evaluate(d => { d.open = true; });
@@ -265,18 +265,18 @@ test('幅360pxで、横にはみ出さない', async () => {
 
 // ---- ステータスが「完了」のときの自作日記メモ ----
 
-test('完了のカードでは、自作日記メモを畳む', async () => {
+test('「完了」のカードでは、自作日記メモを折りたたむ', async () => {
   const { page, close } = await openPage(); // サンプルの1枚目は「完了」
   try {
     await page.locator('#list .card > details').first().evaluate(d => { d.open = true; });
     const fold = page.locator('#list .card').first().locator('.memo-fold');
-    assert.equal(await fold.evaluate(d => d.open), false, '完了では畳む');
+    assert.equal(await fold.evaluate(d => d.open), false, '「完了」では折りたたむ');
     assert.equal(await fold.locator('summary').textContent(), '自作日記メモ');
     assert.equal(await fold.locator('textarea').isVisible(), false);
   } finally { await close(); }
 });
 
-test('完了以外のカードでは、自作日記メモを開いたままにする', async () => {
+test('「完了」以外のカードでは、自作日記メモを開いたままにする', async () => {
   const { page, close } = await openPage(); // 2枚目は「勉強中」、3枚目は「未着手」
   try {
     await page.locator('#list .card > details').nth(1).evaluate(d => { d.open = true; });
@@ -286,7 +286,7 @@ test('完了以外のカードでは、自作日記メモを開いたままに�
   } finally { await close(); }
 });
 
-test('「完了」にすると、自作日記メモを畳む', async () => {
+test('「完了」にすると、自作日記メモを折りたたむ', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
@@ -299,7 +299,7 @@ test('「完了」にすると、自作日記メモを畳む', async () => {
   } finally { await close(); }
 });
 
-test('書きかけがあるときは、「完了」にしても自作日記メモを畳まない', async () => {
+test('書きかけがあるときは、「完了」にしても自作日記メモを折りたたまない', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
@@ -309,7 +309,7 @@ test('書きかけがあるときは、「完了」にしても自作日記メ�
     await page.waitForFunction(() =>
       document.querySelectorAll('#list .card')[2].querySelector('.status.完了') !== null,
       null, { timeout: 5000 });
-    assert.equal(await card.locator('.memo-fold').evaluate(d => d.open), true, '書きかけは隠さない');
+    assert.equal(await card.locator('.memo-fold').evaluate(d => d.open), true, '書きかけは折りたたまない');
   } finally { await close(); }
 });
 
