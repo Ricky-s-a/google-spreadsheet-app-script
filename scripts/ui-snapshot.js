@@ -24,7 +24,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { startServer } = require('../tests/helpers/app-server');
+const { startServer, SAMPLE_ROWS } = require('../tests/helpers/app-server');
+
+// 一覧が画面より長くなるように、架空のサンプルを繰り返して使う（スクロールの様子を見るため）
+function snapshotRows(count = 21) {
+  return Array.from({ length: count }, (_, i) => ({ ...SAMPLE_ROWS[i % SAMPLE_ROWS.length], no: String(i + 1) }));
+}
 
 const ALL_STATES = ['top', 'scrolled', 'detail', 'conflict', 'empty'];
 const ALL_THEMES = ['light', 'dark'];
@@ -114,7 +119,7 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   const browser = await chromium.launch({ headless: true });
-  const server = await startServer();
+  const server = await startServer({ rows: snapshotRows() });
   const result = { 出力先: path.resolve(outDir), 画面: [] };
   try {
     for (const width of args.widths) {
