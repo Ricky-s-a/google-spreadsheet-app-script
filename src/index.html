@@ -234,10 +234,15 @@
   // 少し下にスクロールしたときだけ「一番上へ戻る」を出す
   const TO_TOP_SHOW_Y = 200;
   function updateToTop() {
-    toTopEl.hidden = window.scrollY < TO_TOP_SHOW_Y;
+    // 入力中は隠す（右下の保存ボタンと重なり、押し間違えるため）
+    const editing = document.activeElement && document.activeElement.closest('.editor');
+    toTopEl.hidden = !!editing || window.scrollY < TO_TOP_SHOW_Y;
   }
   window.addEventListener('scroll', updateToTop, { passive: true });
   window.addEventListener('resize', updateToTop);
+  document.addEventListener('focusin', updateToTop);
+  // 欄から出た直後は、まだ次の行き先が決まっていないので、決まってから見直す
+  document.addEventListener('focusout', () => setTimeout(updateToTop, 0));
   toTopEl.addEventListener('click', () => {
     // 動きを減らす設定のときは、スムーズスクロールをやめてすぐ戻す
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
