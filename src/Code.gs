@@ -31,7 +31,15 @@ function doGet() {
   }
   const tpl = HtmlService.createTemplateFromFile('index');
   // </script> などで画面が壊れないように < をエスケープする
-  tpl.dataJson = JSON.stringify(getRows_()).replace(/</g, '\\u003c');
+  let rows;
+  try {
+    rows = getRows_();
+  } catch (err) {
+    // 利用者に見せてよいメッセージ（権限の不足など）だけを画面に出す。それ以外は、内部の詳細を見せずに、そのまま投げる
+    if (err && err.userFacing) return HtmlService.createHtmlOutput(String(err.message).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'));
+    throw err;
+  }
+  tpl.dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   return tpl.evaluate()
     .setTitle('中国語3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -328,18 +336,60 @@ function getSheet_() {
   return sheet;
 }
 
+// 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
+// 画面に渡す形（項目名と型）は、スプレッドシート1枚だった頃と同じ。和訳などの新しい項目は、まだ渡さない。
+// 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
 function getRows_() {
-  const sheet = getSheet_();
-  const firstRow = CONFIG.HEADER_ROW + 1;
-  const lastRow = sheet.getLastRow();
-  if (lastRow < firstRow) return [];
+  assertAllowed_();
+  const records = readRecords_(getRecordSpreadsheetId_());
+  return getQuestions_(DEFAULT_LANG).map(q => {
+    const rec = records.get(recordKey_(q.lang, q.no)) || {};
+    return {
+      no: String(q.no),
+      category: q.category,
+      question: q.question,
+      questionPinyin: q.questionPinyin,
+      answer: q.answer,
+      answerPinyin: q.answerPinyin,
+      status: STATUSES.includes(rec.status) ? rec.status : STATUSES[0],
+      doneDate: rec.doneDate || '',
+      memo: rec.memo || '',
+      corrected: rec.corrected || '',
+      expressions: rec.expressions || '',
+    };
+  });
+}
 
-  const width = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
-  return sheet
-    .getRange(firstRow, CONFIG.FIRST_COL, lastRow - firstRow + 1, width)
-    .getDisplayValues()
-    .filter(r => r.some(v => v !== ''))
-    .map(toRowObject_);
+function recordKey_(lang, no) {
+  return `${lang}\u0000${String(no).trim()}`;
+}
+
+// 記録シートの全行を読み、「言語＋No.」→ 記録（フィールド名 → 表示される値の文字列）にして返す。
+// 同じ「言語＋No.」が複数あるときは、先にある行を使う（書き込みのときは、別にエラーにする）。
+function readRecords_(id) {
+  const columns = getRecordColumns_(id);
+  return withRecordErrors_(() => {
+    const last = columnLetter_(Math.max(...Object.values(columns)));
+    // 既定の「表示される値」で読む（完了日は、書き込んだときの文字列のまま）
+    const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A2:${last}`);
+    const map = new Map();
+    for (const row of res.values || []) {
+      const cell = field => {
+        const v = row[columns[field]];
+        return v === undefined || v === null ? '' : String(v);
+      };
+      const lang = cell('lang').trim();
+      const no = cell('no').trim();
+      if (lang === '' || no === '') continue;
+      const key = recordKey_(lang, no);
+      if (map.has(key)) continue;
+      map.set(key, {
+        status: cell('status').trim(), doneDate: cell('doneDate'),
+        memo: cell('memo'), corrected: cell('corrected'), expressions: cell('expressions'),
+      });
+    }
+    return map;
+  });
 }
 
 function toRowObject_(values) {

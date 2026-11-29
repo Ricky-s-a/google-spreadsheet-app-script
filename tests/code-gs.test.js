@@ -191,25 +191,4 @@ test('数式として解釈されそうな文字（= や +）も、文字とし�
   assert.equal(cells(sheet, 7).expressions, '=1+1');
 });
 
-// ---- 読み取り ----
-
-test('getRows_ は、空の行を除き、フィールド名のオブジェクトを返す', () => {
-  const rows = buildRows([question(1), question(2)]);
-  rows.push([]); // 空の行
-  rows.push(['', '', '', '', '', '', '', '', '', '', '', '']);
-  const { api } = loadCodeGs({ sheetRows: rows, allowedUsers: ME });
-  const result = api.getRows_();
-  assert.equal(result.length, 2);
-  assert.equal(result[0].no, '1');
-  assert.equal(result[0].question, '質問1');
-  assert.equal(result[1].answer, '回答2');
-  assert.deepEqual(Object.keys(result[0]).sort(), [
-    'answer', 'answerPinyin', 'category', 'corrected', 'doneDate', 'expressions', 'memo', 'no', 'question', 'questionPinyin', 'status',
-  ]);
-});
-
-test('データが無いと、getRows_ は空の配列を返す', () => {
-  const { api } = setup([]);
-  // vm の中で作られた配列は、テスト側の配列と型が違うので、長さで確認する
-  assert.equal(api.getRows_().length, 0);
-});
+// 読み取り（getRows_）のテストは、tests/read-join.test.js に移した（問題データと記録シートをつなぐ形になったため）。
