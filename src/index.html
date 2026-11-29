@@ -24,13 +24,14 @@
   /* 中国語（lang="zh-CN"）は簡体字のフォントで表示する。日本語のフォントだと字形が日本式になるため */
   :lang(zh), .editor textarea:lang(zh) { font-family:var(--font-zh); }
   /* 見出しと進捗は、横に並べて1行に収める（画面が狭いときだけ折り返す） */
-  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin-bottom:10px; }
+  .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin-bottom:2px; }
   h1 { font-size:20px; margin:0; }
   .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
   /* 数字と単位の間で折り返さない */
   .progress .stat { white-space:nowrap; }
   /* 検索と絞り込みを画面の上に固定する。左右は画面の端まで広げ、中身は16pxの基準に戻す */
-  .filters { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -16px; padding:0 16px 8px; }
+  .filters { position:sticky; top:0; z-index:5; background:var(--bg); margin:0 -16px;
+             padding:8px 16px; border-bottom:1px solid var(--line); }
   /* 最後の行の下余白は消し、代わりに .filters の padding で余白を取る（固定したとき、下の内容との境目をはっきりさせる） */
   .filters .chips.scroll:last-child { margin-bottom:0; }
   input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
@@ -45,9 +46,9 @@
   .chips.scroll::-webkit-scrollbar { display:none; }
   .chips.scroll .chip { flex:none; }
   #categories .chip.active { background:var(--text); border-color:var(--text); color:var(--card); }
-  /* 「続きから」で移動したとき、固定した絞り込みの下に隠れないようにする */
-  .card { scroll-margin-top:calc(var(--sticky-h, 0px) + 8px);
-          background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
+  /* 自動でスクロールする先が、固定した絞り込みの下に隠れないようにする（カードも入力欄も） */
+  html { scroll-padding-top:calc(var(--sticky-h, 0px) + 8px); }
+  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .meta { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--sub); margin-bottom:6px; }
   .meta-right { display:flex; align-items:center; gap:6px; }
@@ -229,6 +230,20 @@
   const MAX_NEXT_ITEMS = 3;
   let hasNextItems = false;
 
+  // 固定していないときの絞り込みの位置。固定されると offsetTop が今の位置を返すので、先頭にいるときだけ測る
+  let filtersTop = 0;
+  function updateStickyMetrics() {
+    if (window.scrollY === 0) filtersTop = filtersEl.offsetTop;
+    // 自動でスクロールする先の余白（scroll-padding-top）に使う
+    document.documentElement.style.setProperty('--sticky-h', filtersEl.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', updateStickyMetrics);
+
+  // 下の方を見ているときに絞り込みを変えたら、結果の先頭から見えるように戻す
+  function scrollToListStart() {
+    if (window.scrollY > filtersTop) window.scrollTo(0, filtersTop);
+  }
+
   // 絞り込み中（検索・ステータス・カテゴリーのどれかが指定されている）かどうか
   function isFiltering() {
     return qEl.value.trim() !== '' || currentStatus !== 'すべて' || currentCategory !== 'すべて';
@@ -270,8 +285,6 @@
       applyFilters();
     }
     view.details.open = true;
-    // 固定した絞り込みの高さは、表示している内容で変わるので、移動の直前に測る
-    document.documentElement.style.setProperty('--sticky-h', filtersEl.offsetHeight + 'px');
     view.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -281,7 +294,7 @@
       const b = el('button', 'chip', s);
       b.type = 'button';
       b.dataset.status = s;
-      b.addEventListener('click', () => { currentStatus = s; applyFilters(); });
+      b.addEventListener('click', () => { currentStatus = s; applyFilters(); scrollToListStart(); });
       chipsEl.appendChild(b);
     });
   }
@@ -299,7 +312,7 @@
       const b = el('button', 'chip', c);
       b.type = 'button';
       b.dataset.category = c;
-      b.addEventListener('click', () => { currentCategory = c; applyFilters(); });
+      b.addEventListener('click', () => { currentCategory = c; applyFilters(); scrollToListStart(); });
       categoriesEl.appendChild(b);
     });
   }
@@ -641,13 +654,14 @@
     updateNextVisibility();
   }
 
-  qEl.addEventListener('input', applyFilters);
+  qEl.addEventListener('input', () => { applyFilters(); scrollToListStart(); });
   renderProgress();
   renderNext();
   buildStatusChips();
   buildCategories();
   buildList();
   applyFilters();
+  updateStickyMetrics(); // チップを作ったあとに測る
 </script>
 </body>
 </html>
