@@ -1,0 +1,184 @@
+// src/Code.gs の「記録シート」の節（作成・ID の保存・作り直し・許可・ロック・エラー）のテスト。
+// データは、すべて架空のもの。実際の Google のサービスには触れない。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createMock, apiError } = require('./helpers/record-sheet-mock');
+
+const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現'];
+
+// ---- 作成と ID の保存 ----
+
+test('ID が保存されていないとき：記録シートが作られ、見出しが書かれ、ID が保存される', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  assert.equal(m.counters.create, 1);
+  assert.deepEqual(m.getGrid(id)[0], HEADERS);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
+});
+
+test('ID はユーザーのプロパティに保存し、スクリプト プロパティには保存しない', () => {
+  const m = createMock();
+  m.api.getRecordSpreadsheetId_();
+  assert.deepEqual([...m.scriptProps.keys()], ['ALLOWED_USERS']);
+  assert.ok(m.userProps.has(m.api.RECORD_ID_KEY));
+});
+
+test('ID が保存されていて、シートがあるときは、新しく作らない', () => {
+  const m = createMock();
+  const first = m.api.getRecordSpreadsheetId_();
+  const second = m.api.getRecordSpreadsheetId_();
+  assert.equal(second, first);
+  assert.equal(m.counters.create, 1);
+});
+
+test('シートがゴミ箱に入っているときは、作り直して ID を保存し直す', () => {
+  const m = createMock();
+  const first = m.api.getRecordSpreadsheetId_();
+  m.trash(first);
+  const second = m.api.getRecordSpreadsheetId_();
+  assert.notEqual(second, first);
+  assert.equal(m.counters.create, 2);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), second);
+  assert.deepEqual(m.getGrid(second)[0], HEADERS);
+});
+
+test('シートが削除されている（見つからない）ときは、作り直して ID を保存し直す', () => {
+  const m = createMock();
+  const first = m.api.getRecordSpreadsheetId_();
+  m.remove(first);
+  const second = m.api.getRecordSpreadsheetId_();
+  assert.notEqual(second, first);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), second);
+});
+
+test('標準のサービス（SpreadsheetApp、DriveApp）を使っていない', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.trash(id);
+  m.api.getRecordSpreadsheetId_();
+  m.api.getRecordColumns_(m.userProps.get(m.api.RECORD_ID_KEY));
+  assert.equal(m.counters.standardServices, 0);
+});
+
+// ---- 許可の確認が先 ----
+
+test('ALLOWED_USERS に無いユーザーは、シートを作れない（何も呼ばれない）', () => {
+  const m = createMock({ activeUser: 'other@example.com' });
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
+  assert.deepEqual(m.log, []); // ロックも、プロパティも、Drive も、触っていない
+  assert.equal(m.userProps.size, 0);
+});
+
+test('メールアドレスが空のときは、拒否する（シートを作らない）', () => {
+  const m = createMock({ activeUser: '' });
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
+});
+
+test('ALLOWED_USERS が未設定のときは、全員拒否する', () => {
+  const m = createMock({ allowedUsers: '' });
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
+});
+
+// ---- 同時に開いたとき ----
+
+test('ロックを取ってから ID を確認し、作ったあとにロックを放す', () => {
+  const m = createMock();
+  m.api.getRecordSpreadsheetId_();
+  assert.deepEqual(m.log, ['lock', 'getProperty', 'create', 'setProperty', 'update', 'unlock']);
+  assert.equal(m.isLockHeld(), false);
+});
+
+test('作っている間に、同じユーザーの別の画面が開いても、シートは2つできない', () => {
+  const m = createMock();
+  let second;
+  // 1つ目の画面が、シートを作る直前（ロックを持っている間）に、2つ目の画面が開いた場面
+  m.hooks.beforeCreate = () => {
+    m.hooks.beforeCreate = undefined;
+    try { m.api.getRecordSpreadsheetId_(); } catch (err) { second = err; }
+  };
+  m.api.getRecordSpreadsheetId_();
+  assert.equal(m.counters.create, 1);
+  assert.match(second.message, /混み合っています/); // 2つ目の画面は、ロックが取れず、作らずにあきらめた
+});
+
+test('別の画面の処理中でロックが取れなかったとき：分かるメッセージで、何も作らない', () => {
+  const m = createMock();
+  m.api.getRecordSpreadsheetId_(); // 先に作っておく
+  m.counters.create = 0;
+  let second;
+  // 1つ目の画面が ID を確認している間（ロックを持っている間）に、2つ目の画面が開いた場面
+  m.hooks.afterGetProperty = () => {
+    m.hooks.afterGetProperty = undefined;
+    try { m.api.getRecordSpreadsheetId_(); } catch (err) { second = err; }
+  };
+  m.api.getRecordSpreadsheetId_();
+  assert.equal(second.message, m.api.RECORD_MESSAGES.busy);
+  assert.equal(m.counters.create, 0);
+  assert.equal(m.isLockHeld(), false); // 1つ目の画面が終わったら、ロックは放されている
+});
+
+// ---- 権限が足りない・一時的なエラー ----
+
+const PERMISSION_URL = 'https://www.googleapis.com/auth/drive.file';
+
+test('権限が足りないとき（作成）：分かるメッセージを出し、シートも ID も作らない。URL などの内部の詳細は含めない', () => {
+  const m = createMock();
+  m.faults.create = new Error(`Specified permissions are not sufficient to call Sheets.Spreadsheets.create. Required permissions: ${PERMISSION_URL}`);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), err => {
+    assert.equal(err.message, m.api.RECORD_MESSAGES.permission);
+    assert.doesNotMatch(err.message, /https?:|Sheets\.|drive\.file/);
+    return true;
+  });
+  assert.equal(m.counters.create, 0);
+  assert.equal(m.userProps.size, 0);
+  assert.equal(m.isLockHeld(), false);
+});
+
+test('権限が足りないとき（日本語のエラー）も、同じ分かるメッセージになる', () => {
+  const m = createMock();
+  m.faults.create = new Error(`Sheets.Spreadsheets.create を呼び出す権限がありません。必要な権限: ${PERMISSION_URL}`);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.permission });
+});
+
+test('権限が足りないとき（保存済みの ID の確認）：作り直さず、ID も変えず、ID をメッセージに含めない', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.counters.create = 0;
+  m.faults.get = apiError(403, `Insufficient Permission for ${id}`);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), err => {
+    assert.equal(err.message, m.api.RECORD_MESSAGES.permission);
+    assert.ok(!err.message.includes(id));
+    return true;
+  });
+  assert.equal(m.counters.create, 0);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
+});
+
+test('一時的なエラー（500）のときは、作り直さず（二重に作らず）、分かるメッセージを出す', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.counters.create = 0;
+  m.faults.get = apiError(500, `Backend Error while reading ${id}`);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), err => {
+    assert.equal(err.message, m.api.RECORD_MESSAGES.unavailable);
+    assert.ok(!err.message.includes(id));
+    return true;
+  });
+  assert.equal(m.counters.create, 0);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
+});
+
+test('見出しの書き込みに失敗しても、ID は保存済みなので、次に開いたときにシートを二重に作らない', () => {
+  const m = createMock();
+  m.faults.update = apiError(500, 'Backend Error');
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.unavailable });
+  assert.equal(m.counters.create, 1);
+  assert.ok(m.userProps.has(m.api.RECORD_ID_KEY));
+  m.faults.update = undefined;
+  const id = m.api.getRecordSpreadsheetId_();
+  assert.equal(m.counters.create, 1); // 新しく作っていない
+  assert.equal(id, m.userProps.get(m.api.RECORD_ID_KEY));
+});

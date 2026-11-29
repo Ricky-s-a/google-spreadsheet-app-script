@@ -36,6 +36,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const scriptProps = new Map([['ALLOWED_USERS', allowedUsers]]);
   const counters = { create: 0, standardServices: 0 };
   const faults = {};              // { create: Error, get: Error, update: Error } を入れると、その呼び出しで投げる
+  const hooks = {};               // { beforeCreate: fn, afterGetProperty: fn } を入れると、その呼び出しの途中で動かす（別の画面が同時に開いた場面を作る）
   let nextId = 1;
   let lockHeld = false;
 
@@ -56,7 +57,12 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: k => (scriptProps.has(k) ? scriptProps.get(k) : null) }),
       getUserProperties: () => ({
-        getProperty(k) { log.push('getProperty'); return userProps.has(k) ? userProps.get(k) : null; },
+        getProperty(k) {
+          log.push('getProperty');
+          const value = userProps.has(k) ? userProps.get(k) : null;
+          if (hooks.afterGetProperty) hooks.afterGetProperty();
+          return value;
+        },
         setProperty(k, v) { log.push('setProperty'); userProps.set(k, v); },
       }),
     },
@@ -84,6 +90,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       Spreadsheets: {
         create(resource) {
           log.push('create');
+          if (hooks.beforeCreate) hooks.beforeCreate();
           if (faults.create) throw faults.create;
           counters.create++;
           const id = `file-${nextId++}`;
@@ -151,7 +158,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       RECORD_ID_KEY: api.RECORD_ID_KEY,
       RECORD_MESSAGES: plain(api.RECORD_MESSAGES),
     },
-    env, log, files, userProps, scriptProps, counters, faults,
+    env, log, files, userProps, scriptProps, counters, faults, hooks,
     isLockHeld: () => lockHeld,
     // 記録シートの中身を、テストから直接置く・読む
     setGrid: (id, grid) => { files.get(id).grid = grid.map(r => r.slice()); },
