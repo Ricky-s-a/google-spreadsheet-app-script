@@ -209,14 +209,29 @@
   }
 
   // 続きから：「勉強中」の問題と、次の「未着手」（No. が一番小さいもの）
+  // 画面の上の方を占めすぎないように、出すのはこの件数まで（次の「未着手」は必ず残す）
+  const MAX_NEXT_ITEMS = 3;
+  let hasNextItems = false;
+
+  // 絞り込み中（検索・ステータス・カテゴリーのどれかが指定されている）かどうか
+  function isFiltering() {
+    return qEl.value.trim() !== '' || currentStatus !== 'すべて' || currentCategory !== 'すべて';
+  }
+
+  // 「続きから」は、項目があって、絞り込み中でないときだけ出す（探している最中は邪魔になるため）
+  function updateNextVisibility() {
+    nextEl.hidden = !hasNextItems || isFiltering();
+  }
+
   function renderNext() {
     const noValue = r => (Number.isFinite(Number(r.no)) ? Number(r.no) : Infinity);
     const studying = rows.filter(r => r.status === '勉強中');
     const todo = rows.filter(r => r.status === '未着手').sort((a, b) => noValue(a) - noValue(b))[0];
-    const items = todo ? [...studying, todo] : studying;
+    const items = todo ? [...studying.slice(0, MAX_NEXT_ITEMS - 1), todo] : studying.slice(0, MAX_NEXT_ITEMS);
     nextEl.innerHTML = '';
-    nextEl.hidden = items.length === 0;
-    if (!items.length) return;
+    hasNextItems = items.length > 0;
+    updateNextVisibility();
+    if (!hasNextItems) return;
     nextEl.appendChild(el('div', 'next-title', '続きから'));
     items.forEach(r => {
       const b = el('button', 'next-item');
@@ -583,6 +598,7 @@
       if (show) shown++;
     });
     emptyEl.hidden = shown > 0;
+    updateNextVisibility();
   }
 
   qEl.addEventListener('input', applyFilters);

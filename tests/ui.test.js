@@ -65,6 +65,39 @@ test('続きから：勉強中の問題と、次の未着手の問題が出る',
   } finally { await close(); }
 });
 
+test('絞り込み中は「続きから」を隠し、解除すると戻る', async () => {
+  const { page, close } = await openPage();
+  try {
+    assert.equal(await page.locator('#next').isVisible(), true);
+    await page.fill('#q', '多少钱');
+    assert.equal(await page.locator('#next').isVisible(), false, '検索中は隠す');
+    await page.fill('#q', '');
+    assert.equal(await page.locator('#next').isVisible(), true, '検索を消したら戻る');
+    await page.locator('#chips .chip', { hasText: '未着手' }).click();
+    assert.equal(await page.locator('#next').isVisible(), false, 'ステータスで絞り込み中は隠す');
+    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    assert.equal(await page.locator('#next').isVisible(), false, 'カテゴリーで絞り込み中は隠す');
+  } finally { await close(); }
+});
+
+test('「続きから」は3件までで、次の「未着手」は必ず出る', async () => {
+  // 勉強中が5件ある状態（実データで増えても、画面の上を占めすぎないこと）
+  const rows = [1, 2, 3, 4, 5].map(n => ({ ...SAMPLE_ROWS[1], no: String(n), status: '勉強中' }));
+  rows.push({ ...SAMPLE_ROWS[2], no: '9', status: '未着手' });
+  const srv = await startServer({ rows });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  try {
+    await page.goto(srv.url);
+    const items = page.locator('#next .next-item');
+    assert.equal(await items.count(), 3);
+    assert.match(await items.nth(2).textContent(), /No\.9/, '最後は次の「未着手」');
+  } finally {
+    await context.close();
+    await srv.close();
+  }
+});
+
 // ---- 絞り込み ----
 
 test('検索語で絞り込める', async () => {
