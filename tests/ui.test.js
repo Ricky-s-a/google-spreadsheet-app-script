@@ -31,7 +31,7 @@ const cards = page => page.locator('#list .card:visible');
 
 // ---- 表示 ----
 
-test('進捗（完了数・件数）が表示される', async () => {
+test('進捗（完了数・今週・連続）が表示される', async () => {
   const { page, close } = await openPage();
   try {
     const stats = await page.locator('#progress .stat').allTextContents();
@@ -119,7 +119,7 @@ test('検索語で絞り込める', async () => {
   } finally { await close(); }
 });
 
-test('状態のチップで絞り込める', async () => {
+test('ステータスのチップで絞り込める', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('#chips .chip', { hasText: '未着手' }).click();
@@ -186,7 +186,7 @@ test('幅360pxで、横にはみ出さない', async () => {
 
 // ---- 既知の問題（直すまで todo） ----
 
-test('状態ボタンは、押しやすい大きさ（44px 以上）', async () => {
+test('ステータスのボタンは、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage();
   try {
     // 状態ボタンは、折りたたまれた詳細の中にあるので、先に開く
