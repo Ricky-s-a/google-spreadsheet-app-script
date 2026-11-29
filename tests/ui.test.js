@@ -276,6 +276,18 @@ test('最初から「完了」のカードでは、自作日記メモを折り�
   } finally { await close(); }
 });
 
+test('自作日記メモの見出しは、押しやすい大きさ（44px 以上）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.locator('#list .card > details').first().evaluate(d => { d.open = true; });
+    const summary = page.locator('.memo-fold > summary').first();
+    const box = await summary.boundingBox();
+    assert.ok(box.height >= 44, `見出しの高さ ${Math.round(box.height)}px`);
+    // 折りたたみの三角が出ていること（display:flex にすると消える）
+    assert.notEqual(await summary.evaluate(e => getComputedStyle(e).display), 'flex');
+  } finally { await close(); }
+});
+
 test('「完了」以外のカードでは、自作日記メモを開いたままにする', async () => {
   const { page, close } = await openPage(); // 2枚目は「勉強中」、3枚目は「未着手」
   try {
