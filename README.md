@@ -8,9 +8,12 @@ Googleスプレッドシートの「3行日記質問リスト100」を、スマ�
 |---|---|
 | `src/Code.gs` | シートのデータを読み込み、ウェブアプリを返す。画面からの保存（ステータス、メモなど）を受け付ける（サーバー側） |
 | `src/index.html` | スマホ向けの画面（カード表示、検索、絞り込み、編集） |
-| `reference/` | 元になったスプレッドシート（参照用。編集しない） |
+| `tests/` | テスト（`npm test` で実行。Node.js と Playwright） |
+| `scripts/` | 開発を自動で進めるための判定（停止の確認、マージの判定など） |
+| `reference/` | 元になったスプレッドシート（参照用。Git の管理外で、手元にだけ置く。編集しない） |
 | `issues/` | 設計で決めたことの記録 |
 | `CLAUDE.md` | 開発時のルール（Claude Code用） |
+| `.claude/` | Claude Code の agent と skill の定義 |
 
 ## 導入手順
 
@@ -102,6 +105,19 @@ const CONFIG = {
 - Gmail、Drive全体、連絡先などの権限を求められた場合は、許可せずに中止してください。
 
 このアプリは「自分のみ」で使う前提です。第三者に共有する場合は、Googleの確認（OAuth検証）が必要になることがあります。
+
+## テスト
+
+初回だけ、必要なものを入れます。
+
+```
+npm install
+npx playwright install chromium
+```
+
+あとは `npm test` で実行します。`src/Code.gs` は Apps Script の機能（`SpreadsheetApp` など）を偽物に置き換えて動かし、`src/index.html` は実際のブラウザ（Chromium）に架空のデータを表示して確認します。実際のスプレッドシートには触れません。
+
+シートの中身、使える人の設定、公開範囲、デプロイ済み Web App の動きは、テストでは確かめられません。これらは Apps Script の画面と Web App で確認してください。
 
 ## 注意点
 
