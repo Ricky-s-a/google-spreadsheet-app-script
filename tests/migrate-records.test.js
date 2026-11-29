@@ -109,10 +109,8 @@ test('想定外のステータスは、空（未着手）として移し、No. �
   const r = m.api.migrateRecords_();
   assert.deepEqual(r.unknownStatus, ['1']);
   assert.deepEqual(dataRows(m, id), [['zh-CN', '1', '', '2025/01/05', 'メモ', '', '']]);
-  assert.match(m.consoleLogs.join('
-'), /想定外のステータスを空にして移した：1件（No. 1）/);
-  assert.ok(!m.consoleLogs.join('
-').includes('???'));
+  assert.match(m.consoleLogs.join('\n'), /想定外のステータスを空にして移した：1件（No. 1）/);
+  assert.ok(!m.consoleLogs.join('\n').includes('???'));
 });
 
 test('移した件数が表示される。ログに出すのは件数と No. だけで、記録の中身は出さない', () => {
