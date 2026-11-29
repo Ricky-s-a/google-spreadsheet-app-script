@@ -1,0 +1,140 @@
+// 問題データの書き出し（ユーザーが手動で行う。リポジトリのコードとしては動かさない）。
+//
+// 今のスプレッドシートから、問題データ（全員で共通）を読み、`src/Questions.gs` の本文を作る。
+// 使い方は docs/questions-format.md を見ること。
+//
+// 前提：同じ Apps Script プロジェクトに src/Code.gs が入っていること（CONFIG を使う）。
+// このファイルはスプレッドシートの Apps Script に一時的に貼って実行し、終わったら消す。
+// 個人の記録（状態、完了日、自作日記メモ、添削後、表現）は読まない。
+// 問題データの実際の中身は、このファイルにも、ログにも、書かない。
+
+const EXPORT_LANG = 'zh-CN';
+
+// 形式で必須の項目（空だと問題として一覧に出す）
+const EXPORT_REQUIRED_FIELDS = ['no', 'category', 'question', 'answer'];
+
+// 「読み（和訳）」の1行を、読みと和訳に分ける。全角（）と半角()の両方を受け付ける。
+const READING_WITH_TRANSLATION = /^([^（(]*?)\s*[（(]([\s\S]*)[）)]\s*$/;
+
+// セル1つ（「読み（和訳）」の形）を、読みと和訳に分ける。
+// 複数行のセルは、1行ずつ分けて、行ごとに読みと和訳をそろえる（行の数は変えない）。
+// 分けられないときは、ok: false にして、元の文字を reading に入れる（和訳は空）。
+function splitReadingAndTranslation_(cell) {
+  const text = String(cell == null ? '' : cell).replace(/\r\n?/g, '\n').trim();
+  if (text === '') return { ok: true, reading: '', translation: '' };
+
+  const tryParts = parts => {
+    const readings = [];
+    const translations = [];
+    for (const part of parts) {
+      const m = READING_WITH_TRANSLATION.exec(part);
+      if (!m || m[1].trim() === '' || m[2].trim() === '') return null;
+      readings.push(m[1].trim());
+      translations.push(m[2].trim());
+    }
+    return { ok: true, reading: readings.join('\n'), translation: translations.join('\n') };
+  };
+
+  // 1行ずつ分ける（読みと和訳が行ごとに並んでいる場合）
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l !== '');
+  const byLine = tryParts(lines);
+  if (byLine) return byLine;
+  // セル全体で1組の「読み（和訳）」の場合（和訳の中で改行されているなど）
+  const whole = tryParts([text]);
+  if (whole) return whole;
+  return { ok: false, reading: text, translation: '' };
+}
+
+// 行（項目名のオブジェクト）の一覧から、問題の一覧と、要確認の一覧（分けられない・必須が空・No. の重複）を作る。
+// rows の各要素：{ no, category, question, questionPinyin, answer, answerPinyin }
+function buildQuestions_(rows, lang) {
+  const questions = [];
+  const problems = [];
+  const seen = new Set();
+  for (const row of rows) {
+    const rawNo = String(row.no == null ? '' : row.no).trim();
+    if (rawNo === '') continue; // No. が空の行は、問題ではない（空行・メモ行）
+    const no = Number(rawNo);
+    const label = rawNo;
+    if (!Number.isInteger(no) || no <= 0) {
+      problems.push({ no: label, field: 'no', reason: 'No. が正の整数ではない' });
+      continue;
+    }
+    if (seen.has(no)) {
+      problems.push({ no: label, field: 'no', reason: 'No. が重複している' });
+      continue;
+    }
+    seen.add(no);
+    for (const field of EXPORT_REQUIRED_FIELDS) {
+      if (String(row[field] == null ? '' : row[field]).trim() === '') {
+        problems.push({ no: label, field, reason: '必須の項目が空' });
+      }
+    }
+    const q = splitReadingAndTranslation_(row.questionPinyin);
+    if (!q.ok) problems.push({ no: label, field: 'questionPinyin', reason: '読みと和訳を分けられない' });
+    const a = splitReadingAndTranslation_(row.answerPinyin);
+    if (!a.ok) problems.push({ no: label, field: 'answerPinyin', reason: '読みと和訳を分けられない' });
+    questions.push({
+      lang,
+      no,
+      category: String(row.category == null ? '' : row.category).trim(),
+      question: String(row.question == null ? '' : row.question).trim(),
+      questionPinyin: q.reading,
+      questionTranslation: q.translation,
+      answer: String(row.answer == null ? '' : row.answer).trim(),
+      answerPinyin: a.reading,
+      answerTranslation: a.translation,
+    });
+  }
+  questions.sort((x, y) => x.no - y.no);
+  return { questions, problems };
+}
+
+// src/Questions.gs の本文を作る
+function formatQuestionsSource_(questions) {
+  return [
+    '// 問題データ（全員で共通）。形式は docs/questions-format.md を見ること。',
+    '// 個人の記録（状態、完了日、自作日記メモ、添削後、表現）は入れない。',
+    'const QUESTIONS = ' + JSON.stringify(questions, null, 2) + ';',
+    '',
+  ].join('\n');
+}
+
+function escapeHtml_(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// 手動で実行する。結果は、ダイアログに出す（ログには、件数だけを書く）。
+function exportQuestions() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet) throw new Error('シートが見つかりません: ' + CONFIG.SHEET_NAME);
+  const lastRow = sheet.getLastRow();
+  const numRows = lastRow - CONFIG.HEADER_ROW;
+  if (numRows < 1) throw new Error('データの行がありません');
+  const numCols = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
+  const values = sheet.getRange(CONFIG.HEADER_ROW + 1, CONFIG.FIRST_COL, numRows, numCols).getDisplayValues();
+  const rows = values.map(v => {
+    const row = {};
+    CONFIG.FIELDS.forEach((field, i) => { row[field] = v[i]; });
+    return row;
+  });
+
+  const result = buildQuestions_(rows, EXPORT_LANG);
+  const source = formatQuestionsSource_(result.questions);
+  console.log('書き出した問題：' + result.questions.length + '件、要確認：' + result.problems.length + '件');
+
+  const problemList = result.problems.length === 0
+    ? '<p>要確認の行はありません。</p>'
+    : '<p>要確認の行（手で直す）：</p><ul>' +
+      result.problems.map(p =>
+        '<li>No.' + escapeHtml_(p.no) + '：' + escapeHtml_(p.field) + '（' + escapeHtml_(p.reason) + '）</li>').join('') +
+      '</ul>';
+  const html = HtmlService.createHtmlOutput(
+    '<p>' + result.questions.length + '件の問題を書き出しました。下の文を、src/Questions.gs として保存してください。</p>' +
+    problemList +
+    '<textarea readonly style="width:100%;height:320px" onfocus="this.select()">' + escapeHtml_(source) + '</textarea>',
+  ).setWidth(800).setHeight(600);
+  SpreadsheetApp.getUi().showModalDialog(html, '問題データの書き出し');
+}
