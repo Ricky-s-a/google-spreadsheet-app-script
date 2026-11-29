@@ -80,7 +80,7 @@
   /* 書き始めたら、書きやすい高さまで広げる */
   .editor textarea:focus { min-height:4.5em; outline:2px solid var(--accent); outline-offset:-1px; }
   .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
-  /* 書いていない欄では、文字数と保存ボタンの行を畳む（詳細を1画面に収めるため） */
+  /* 書いていない欄では、文字数と保存ボタンの行を隠す（詳細を1画面に収めるため） */
   .editor:not(.editing) .editor-foot { display:none; }
   .editor-foot .msg { flex:1; margin-top:0; }
   /* 競合や保存の失敗のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
@@ -323,7 +323,11 @@
     clearTimeout(msgTimers.get(msgEl));
     msgEl.textContent = text;
     msgEl.className = 'msg' + (kind ? ' ' + kind : '');
-    if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => { msgEl.textContent = ''; }, 2500));
+    // 消えたことを知らせる（保存の行を出すかどうかの判断に使う）
+    if (kind === 'ok') msgTimers.set(msgEl, setTimeout(() => {
+      msgEl.textContent = '';
+      msgEl.dispatchEvent(new CustomEvent('msgcleared', { bubbles: true }));
+    }, 2500));
   }
 
   // サーバーから返ってきた行のうち、保存した項目（fields）だけをデータと画面に反映する。
@@ -450,12 +454,17 @@
       if (!isDirty() && !latest.hidden) resetConflict();
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
-      // 書いている間（入力中・保存中・知らせがあるとき）だけ、下の行を出す
+      // 書いている間（入力中・保存中・メッセージがあるとき）だけ、保存の行を出す
       wrap.classList.toggle('editing',
         saving || isDirty() || msg.textContent !== '' || wrap.contains(document.activeElement));
     };
     wrap.addEventListener('focusin', update);
-    wrap.addEventListener('focusout', update);
+    wrap.addEventListener('msgcleared', update);
+    wrap.addEventListener('focusout', () => {
+      update();
+      // 欄から出ると広げる指定が外れるので、そのあとで高さを測り直す
+      setTimeout(autosize, 0);
+    });
     const changed = () => { update(); onChange(); };
 
     // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の内容に合わせたとき）
