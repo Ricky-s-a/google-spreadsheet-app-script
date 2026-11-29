@@ -19,7 +19,8 @@
                              --error:#ff6961; }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; padding:16px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  /* 下の余白は、右下の「一番上へ戻る」ボタンと最後のカードが重ならないようにするため */
+  body { margin:0; padding:16px 16px 72px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
          background:var(--bg); color:var(--text); }
   /* 中国語（lang="zh-CN"）は簡体字のフォントで表示する。日本語のフォントだと字形が日本式になるため */
   :lang(zh), .editor textarea:lang(zh) { font-family:var(--font-zh); }
@@ -31,8 +32,8 @@
   .progress .stat { white-space:nowrap; }
   /* 検索と絞り込みは固定せず、画面を広く使う。代わりに「一番上へ戻る」ボタンを右下に出す（少し下にスクロールしたときだけ） */
   .to-top { position:fixed; right:16px; bottom:16px; z-index:5; width:48px; height:48px; border-radius:50%;
-            border:1px solid var(--line); background:var(--card); color:var(--text); font-size:20px;
-            box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; }
+            border:1px solid var(--sub); background:var(--card); color:var(--text); font-size:20px;
+            box-shadow:0 2px 10px rgba(0,0,0,.28); cursor:pointer; }
   input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
                          border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
@@ -230,12 +231,16 @@
   let hasNextItems = false;
 
   // 少し下にスクロールしたときだけ「一番上へ戻る」を出す
-  const TO_TOP_SHOW_Y = 400;
+  const TO_TOP_SHOW_Y = 200;
   function updateToTop() {
     toTopEl.hidden = window.scrollY < TO_TOP_SHOW_Y;
   }
   window.addEventListener('scroll', updateToTop, { passive: true });
-  toTopEl.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  window.addEventListener('resize', updateToTop);
+  toTopEl.addEventListener('click', () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
 
   // 絞り込み中（検索・ステータス・カテゴリーのどれかが指定されている）かどうか
   function isFiltering() {
