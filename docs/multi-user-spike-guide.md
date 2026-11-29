@@ -139,7 +139,8 @@ function safe_(lines, label, fn) {
 }
 
 function render_(lines, showLinks) {
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   let html = '<div style="font:16px sans-serif;line-height:1.6">' + lines.map(esc).join('<br>');
   if (showLinks) {
     const url = ScriptApp.getService().getUrl();
