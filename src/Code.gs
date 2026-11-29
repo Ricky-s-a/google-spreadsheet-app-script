@@ -268,6 +268,10 @@ function getRecordColumns_(id) {
     const columns = {};
     for (const { field, header } of RECORD_FIELDS) {
       const index = headers.indexOf(header);
+      // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
+      if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
+        throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
+      }
       if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
       columns[field] = index;
     }
@@ -285,6 +289,8 @@ function readRecordHeaderRow_(id) {
 function findRecordRow_(id, columns, lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
+  // 言語が空だと、言語の列が空の行に一致してしまうので、受け付けない
+  if (typeof lang !== 'string' || lang.trim() === '') throw userError_('問題の言語が正しくありません。');
   return withRecordErrors_(() => {
     const langLetter = columnLetter_(columns.lang);
     const noLetter = columnLetter_(columns.no);

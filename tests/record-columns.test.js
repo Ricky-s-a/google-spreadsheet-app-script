@@ -48,6 +48,14 @@ test('必要な見出しが無いとき：どの見出しかが分かるエラ�
   }
 });
 
+test('同じ見出しが2つ以上あるときは、どの列か決められないので、エラーになる', () => {
+  const { m, id } = setup();
+  m.setGrid(id, [[...HEADERS, 'ステータス']]);
+  assert.throws(() => m.api.getRecordColumns_(id), {
+    message: '記録の表に、列「ステータス」が複数あります。1つだけ残してください。',
+  });
+});
+
 test('見出し行が空のとき（作成の途中で失敗した場合）は、見出しを書いて補う', () => {
   const { m, id } = setup();
   m.setGrid(id, []);
@@ -115,6 +123,13 @@ test('空・null・長すぎる No. は、エラーになる', () => {
   const { m, id, columns } = withRecords([['zh-CN', '1', '完了']]);
   for (const no of ['', '  ', null, undefined, '1'.repeat(21)]) {
     assert.throws(() => m.api.findRecordRow_(id, columns, 'zh-CN', no), /問題の No\. が正しくありません/);
+  }
+});
+
+test('言語が空・未指定のときは、言語の列が空の行に一致させず、エラーにする', () => {
+  const { m, id, columns } = withRecords([['', '1', '完了'], ['zh-CN', '2', '勉強中']]);
+  for (const lang of ['', '  ', null, undefined, 1]) {
+    assert.throws(() => m.api.findRecordRow_(id, columns, lang, 1), /問題の言語が正しくありません/);
   }
 });
 
