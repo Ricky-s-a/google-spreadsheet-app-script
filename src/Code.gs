@@ -223,15 +223,21 @@ function withRecordErrors_(fn) {
   }
 }
 
+// エラーの分類は、HTTP のコード（err.details.code）があるときは、コードだけで決める。
+// コードが無いとき（権限の不足を Apps Script が投げるときなど）だけ、メッセージの文言で決める。
 function isNotFoundError_(err) {
   const code = err && err.details && err.details.code;
-  return code === 404 || /not found|notFound|見つかりません/i.test(String((err && err.message) || ''));
+  if (typeof code === 'number') return code === 404;
+  return /not found|notFound|見つかりません/i.test(String((err && err.message) || ''));
 }
 
+// 混雑（利用回数の制限）は、権限の不足ではない（許可の画面を案内しても直らない）ので、権限のエラーにしない。
 function isPermissionError_(err) {
+  const message = String((err && err.message) || '');
+  if (/rateLimit|quota|too many|usage limit|利用制限|上限/i.test(message)) return false;
   const code = err && err.details && err.details.code;
-  return code === 401 || code === 403 ||
-    /permission|not sufficient|insufficient|unauthori[sz]ed|権限|承認/i.test(String((err && err.message) || ''));
+  if (typeof code === 'number') return code === 401 || code === 403;
+  return /permission|not sufficient|insufficient|unauthori[sz]ed|権限|承認/i.test(message);
 }
 
 // 同じユーザーの処理を、1つずつ順番に行う（別のユーザーとは、ロックを共有しない）

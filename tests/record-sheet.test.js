@@ -157,6 +157,36 @@ test('権限が足りないとき（保存済みの ID の確認）：作り直�
   assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
 });
 
+test('混雑（利用回数の制限、403 や 429）は、権限の不足ではなく、一時的なエラーとして扱う（作り直さない）', () => {
+  for (const fault of [apiError(403, 'User Rate Limit Exceeded. userRateLimitExceeded'), apiError(429, 'Too Many Requests')]) {
+    const m = createMock();
+    const id = m.api.getRecordSpreadsheetId_();
+    m.counters.create = 0;
+    m.faults.get = fault;
+    assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.unavailable });
+    assert.equal(m.counters.create, 0);
+    assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
+  }
+});
+
+test('HTTP のコードがあるときは、コードだけで決める（コードが 500 なら、文言に「not found」があっても作り直さない）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.counters.create = 0;
+  m.faults.get = apiError(500, 'Backend Error: related file not found');
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.unavailable });
+  assert.equal(m.counters.create, 0);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), id);
+});
+
+test('コードが無い「見つからない」エラー（文言だけ）でも、削除済みとして作り直す', () => {
+  const m = createMock();
+  const first = m.api.getRecordSpreadsheetId_();
+  m.faults.get = new Error('File not found: abc');
+  const second = m.api.getRecordSpreadsheetId_();
+  assert.notEqual(second, first);
+});
+
 test('一時的なエラー（500）のときは、作り直さず（二重に作らず）、分かるメッセージを出す', () => {
   const m = createMock();
   const id = m.api.getRecordSpreadsheetId_();
