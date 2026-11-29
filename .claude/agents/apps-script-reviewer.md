@@ -1,6 +1,6 @@
 ---
 name: apps-script-reviewer
-description: src/Code.gs（Apps Script のサーバー側コード）の変更を確認する読み取り専用のレビュー担当。権限チェック、入力の検証、シートの列の対応、日付の扱い、Apps Script の制限、画面との連携（google.script.run）を見る。src/Code.gs を変更した後に使う。
+description: src/Code.gs（Apps Script のサーバー側コード）の変更を確認する読み取り専用のレビュー担当。権限チェック、入力の検証、問題データと記録シートの対応（見出しの名前、言語コード＋No.）、日付の扱い、権限（スコープ）、Apps Script の制限、画面との連携（google.script.run）を見る。src/Code.gs を変更した後に使う。
 tools: Read, Glob, Grep, Bash
 ---
 
@@ -10,7 +10,7 @@ tools: Read, Glob, Grep, Bash
 ## 最初に読むもの
 
 1. `CLAUDE.md`（作業ルール、セキュリティ方針、開発メモ）
-2. `src/Code.gs`（全体）
+2. `src/Code.gs`（全体）。`src/Questions.gs` や `appsscript.json` があれば、変更された部分と、`src/Code.gs` との対応
 3. `src/index.html`（`google.script.run` の呼び出し、`STATUSES`、`TEXT_FIELDS` の列の定義と対応しているか確認する）
 4. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 
@@ -27,14 +27,28 @@ tools: Read, Glob, Grep, Bash
 - 行番号は、シートの範囲内か、ヘッダー行を書き換えないか
 - 空の値や、想定外の型（数値のはずが文字列など）の扱いは決まっているか
 
-### 3. シートの列の対応
-- `src/Code.gs` の列の番号と、`src/index.html` の `TEXT_FIELDS` や表示の対応が一致しているか
-- 列の順番を変えたとき、読み書きの両方が一緒に変わるか（片方だけの変更がないか）
-- 列の番号を直接書いている箇所（例：`getRange(row, 10)`）に、理由を示すコメントがあるか
+### 3. 問題データと記録シートの対応
+- 問題データ（`src/Questions.gs` の `QUESTIONS`、全員で共通）と、記録（ユーザーごとの記録シート）が、「言語コード＋No.」でつながっているか。言語が違えば、同じ No. でも別の記録として扱っているか
+- 記録シートの列を、位置ではなく見出しの名前で探しているか。見出しが見つからないときに、分かるエラーになるか
+- 書き込みは記録シートだけで、問題データを書き換えていないか
+- 画面（`src/index.html`）に渡すデータの形（項目名・型）が、変更の前と同じか。`TEXT_FIELDS` や表示の対応と一致しているか
+- 列の番号を直接書いている箇所（例：`getRange(row, 10)`）が残っていれば、理由を示すコメントがあるか（見出しの名前で探せないか）
+
+### 3-2. 記録シートの作成と ID の保存
+- 記録シートの ID を `PropertiesService.getUserProperties()` に保存しているか（スクリプト プロパティには保存しない）
+- 保存した ID のシートが削除されている・ゴミ箱に入っているときに、作り直しているか
+- 許可の確認（`ALLOWED_USERS`）が、シートの作成より先か
+- 同じユーザーが2つの画面で同時に初めて開いても、シートが2つできないか（`LockService.getUserLock()` など）
 
 ### 4. 日付と時刻
 - 日付の書式は、タイムゾーンを指定して整えているか（`Utilities.formatDate` など）
+- タイムゾーンは、スクリプトのタイムゾーン（`Session.getScriptTimeZone()`）を使っているか。`SpreadsheetApp.getActive()` など、オーナーのスプレッドシートが開けることを前提にしていないか（利用者の権限では開けない）
 - 日付の比較（今日、今週の判定など）が、時刻のずれで崩れないか
+
+### 4-2. 権限（スコープ）と実行方法
+- `@OnlyCurrentDoc` を前提にしていないか（記録シートを各ユーザーのドライブに作るため、「このスプレッドシートだけ」の権限では動かない）
+- `appsscript.json` があれば、`oauthScopes` が必要な最小のものか。`webapp` の設定が `executeAs: USER_ACCESSING`、`access: ANYONE`（`ANYONE_ANONYMOUS` ではない）か
+- 利用者の権限で動くため、`SpreadsheetApp.getActive()` など、オーナーのスプレッドシートを前提にした呼び出し（移行用の関数を除く）が残っていないか
 
 ### 5. Apps Script の制限
 - 1回の処理で、シートの読み書きを行ごとに繰り返していないか（まとめて読み書きできないか）
