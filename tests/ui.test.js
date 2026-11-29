@@ -168,6 +168,57 @@ test('ステータスのチップを選んでも、キーボードのフォー�
   } finally { await close(); }
 });
 
+// 一覧が画面より長くなるように、架空の行をたくさん作る
+function manyRows(count = 20) {
+  return Array.from({ length: count }, (_, i) => ({
+    ...SAMPLE_ROWS[i % SAMPLE_ROWS.length],
+    no: String(i + 1),
+    status: i === 2 ? '勉強中' : '未着手',
+    doneDate: '',
+  }));
+}
+
+async function openWithRows(rows) {
+  const srv = await startServer({ rows });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  await page.goto(srv.url);
+  return { page, close: async () => { await context.close(); await srv.close(); } };
+}
+
+test('下までスクロールしても、検索と絞り込みが画面の上に残る', async () => {
+  const { page, close } = await openWithRows(manyRows());
+  try {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const box = await page.evaluate(() => {
+      const r = document.getElementById('filters').getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
+    });
+    assert.equal(box.top, 0, '画面の上に貼り付いている');
+    assert.ok(box.bottom > 0, '高さがある');
+    // 一番上に戻らなくても、絞り込みを切り替えられる
+    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    assert.equal(await page.locator('#categories .chip.active').textContent(), '買い物');
+  } finally { await close(); }
+});
+
+test('「続きから」で移動したカードが、貼り付けた絞り込みの下に隠れない', async () => {
+  const { page, close } = await openWithRows(manyRows());
+  try {
+    await page.locator('#next .next-item').first().click();
+    await page.waitForFunction(() => {
+      const c = document.querySelector('#list .card[data-no="3"]');
+      return c && Math.abs(c.getBoundingClientRect().top - 148) < 40;
+    }, null, { timeout: 5000 });
+    const pos = await page.evaluate(() => ({
+      絞り込みの下端: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
+      カードの上端: Math.round(document.querySelector('#list .card[data-no="3"]').getBoundingClientRect().top),
+    }));
+    assert.ok(pos.カードの上端 >= pos.絞り込みの下端,
+      `カードが隠れている（絞り込みの下端 ${pos.絞り込みの下端}px、カードの上端 ${pos.カードの上端}px）`);
+  } finally { await close(); }
+});
+
 test('幅360pxで、最初のカードが画面の上半分に出る', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
