@@ -113,18 +113,18 @@ function assertAllowed_() {
 
 // ---- 問題データ ----
 
-// 問題データ（全員で共通）は、src/Questions.gs の QUESTIONS にある（Apps Script では、全ファイルが同じ場所で動く）。
+// 問題データ（全員で共通）は、src/Questions.gs の QUESTIONS にある（同じプロジェクトのファイルは、1つの共通の空間で動くので、別ファイルの定数をそのまま使える）。
 // 形式は docs/questions-format.md を見ること。個人の記録は含まない（記録は、ユーザーごとの記録シート）。
 // 将来ほかの言語を足せるように、問題は言語コード（lang）を持つ。今は 'zh-CN' だけ。
 const DEFAULT_LANG = 'zh-CN';
 
-// 指定した言語の問題の一覧（No. の順は、QUESTIONS の並びのまま）
+// 指定した言語の問題の一覧（並びは QUESTIONS のまま）
 function getQuestions_(lang) {
   return QUESTIONS.filter(q => q.lang === lang);
 }
 
 // 「言語＋No.」で、問題を1つ引く。見つからなければ null。
-// 言語が違えば、同じ No. でも別の問題として扱う。No. は、数でも文字列でもよい。
+// 言語が違えば、同じ No. でも別の問題として扱う。No. は、数値でも文字列でもよい。
 function findQuestion_(lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '') return null;
