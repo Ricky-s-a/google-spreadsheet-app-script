@@ -136,9 +136,10 @@ function findQuestion_(lang, no) {
 
 // ---- 記録シート（ユーザーごと） ----
 
-// 記録（ステータス、完了日、自作日記メモ、添削後、表現）は、各ユーザーのドライブの「記録」用スプレッドシートに保存する。
+// 用語：「記録」は、ステータス、完了日、自作日記メモ、添削後、表現（学習の中身）。「記録シート」は、それを入れる、各ユーザーのドライブのスプレッドシート。
+// 記録は、記録シートに保存する。
 // 権限を drive.file だけにするため、標準のサービス（SpreadsheetApp、DriveApp）ではなく、
-// 高度なサービス（Sheets、Drive）を使う（事前の確認の結果：issues/multi-user-spike.md）。
+// 高度なサービス（Sheets、Drive）を使う（事前に確かめた結果は、issues/multi-user-spike.md にある）。
 const RECORD_FILE_TITLE = '中国語3行日記の記録';
 const RECORD_SHEET_NAME = '記録';
 const RECORD_ID_KEY = 'RECORD_SHEET_ID'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
@@ -156,14 +157,14 @@ const RECORD_FIELDS = [
 
 // 利用者に見せるメッセージ。記録シートの ID や内部の詳細（権限の URL、エラーの本文）は含めない。
 const RECORD_MESSAGES = {
-  permission: '権限が足りません。許可の画面で、すべての項目にチェックを入れてから、もう一度開いてください。',
-  unavailable: '記録シートを確認できませんでした。しばらくしてから、もう一度開いてください。',
-  busy: '混み合っています。しばらくしてから、もう一度開いてください。',
+  permission: 'アプリの許可が足りません。許可の画面で、すべての項目にチェックを入れて、もう一度開いてください。',
+  unavailable: '記録を読み込めませんでした。しばらくしてから、もう一度開いてください。',
+  busy: 'ただいま混み合っています。しばらくしてから、もう一度開いてください。',
 };
 
 // 記録シートの ID を返す。無ければ（初めて開いたとき、削除された・ゴミ箱に入っているとき）作る。
-// 許可の確認を、最初に行う（許可されていないユーザーのドライブには、何も作らない）。
-// 同じユーザーが2つの画面で同時に開いても、シートが2つできないように、ユーザーロックを取ってから確認・作成する。
+// 許可の確認を先に行う（許可されていないユーザーには、何も作らない）。
+// ユーザーロックを取ってから確認・作成するので、同じユーザーが2つの画面で同時に開いても、シートは2つできない。
 function getRecordSpreadsheetId_() {
   assertAllowed_();
   return withUserLock_(() => withRecordErrors_(() => {
@@ -261,7 +262,7 @@ function getRecordColumns_(id) {
     const columns = {};
     for (const { field, header } of RECORD_FIELDS) {
       const index = headers.indexOf(header);
-      if (index === -1) throw userError_(`記録シートの見出し「${header}」が見つかりません。`);
+      if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
       columns[field] = index;
     }
     return columns;
@@ -277,7 +278,7 @@ function readRecordHeaderRow_(id) {
 // 言語が違えば、同じ No. でも別の記録として扱う。同じ「言語＋No.」が複数あるときは、更新できないのでエラーにする。
 function findRecordRow_(id, columns, lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
-  if (key === '' || key.length > 20) throw userError_('No. が正しくありません。');
+  if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
   return withRecordErrors_(() => {
     const langLetter = columnLetter_(columns.lang);
     const noLetter = columnLetter_(columns.no);
@@ -291,7 +292,7 @@ function findRecordRow_(id, columns, lang, no) {
     for (let i = 1; i < nos.length; i++) { // 0 行目は見出し
       if (nos[i] === key && langs[i] === lang) rows.push(i + 1);
     }
-    if (rows.length > 1) throw userError_(`記録シートに、同じ言語の No.${key} の行が複数あります。`);
+    if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
     return rows.length === 1 ? rows[0] : 0;
   });
 }

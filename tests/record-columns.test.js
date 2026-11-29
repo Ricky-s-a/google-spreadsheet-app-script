@@ -41,7 +41,7 @@ test('必要な見出しが無いとき：どの見出しかが分かるエラ�
     const { m, id } = setup();
     m.setGrid(id, [HEADERS.filter(h => h !== missing)]);
     assert.throws(() => m.api.getRecordColumns_(id), err => {
-      assert.equal(err.message, `記録シートの見出し「${missing}」が見つかりません。`);
+      assert.equal(err.message, `記録の表に、列「${missing}」が見つかりません。記録を保存した表の1行目を確認してください。`);
       assert.ok(!err.message.includes(id), 'ID を含めない');
       return true;
     }, missing);
@@ -114,7 +114,7 @@ test('No. は文字列でも、前後の空白があっても探せる。1.0 や
 test('空・null・長すぎる No. は、エラーになる', () => {
   const { m, id, columns } = withRecords([['zh-CN', '1', '完了']]);
   for (const no of ['', '  ', null, undefined, '1'.repeat(21)]) {
-    assert.throws(() => m.api.findRecordRow_(id, columns, 'zh-CN', no), /No\. が正しくありません/);
+    assert.throws(() => m.api.findRecordRow_(id, columns, 'zh-CN', no), /問題の No\. が正しくありません/);
   }
 });
 
@@ -123,7 +123,7 @@ test('同じ「言語＋No.」の行が複数あるときは、エラーにな�
     ['zh-CN', '1', '完了'],
     ['zh-CN', '1', '勉強中'],
   ]);
-  assert.throws(() => m.api.findRecordRow_(id, columns, 'zh-CN', 1), /複数あります/);
+  assert.throws(() => m.api.findRecordRow_(id, columns, 'zh-CN', 1), /同じ問題（No\.1）の行が複数あります/);
 });
 
 test('途中に空の行があっても、行番号がずれない', () => {

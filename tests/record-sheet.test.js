@@ -51,7 +51,7 @@ test('シートが削除されている（見つからない）ときは、作�
   assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), second);
 });
 
-test('標準のサービス（SpreadsheetApp、DriveApp）を使っていない', () => {
+test('標準のサービス（SpreadsheetApp、DriveApp）は使わない', () => {
   const m = createMock();
   const id = m.api.getRecordSpreadsheetId_();
   m.trash(id);
