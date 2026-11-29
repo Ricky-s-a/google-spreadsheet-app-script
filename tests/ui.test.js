@@ -207,7 +207,7 @@ test('書いていない欄は1行に畳み、保存の行を出さない', asyn
   } finally { await close(); }
 });
 
-test('すでに書いてある欄では、文字数の行を出したままにする', async () => {
+test('すでに書いてある欄では、保存の行を出したままにする', async () => {
   const rows = [{ ...SAMPLE_ROWS[0], memo: '今日は雨でした。だから家にいました。' }];
   const srv = await startServer({ rows });
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP' });
@@ -223,7 +223,7 @@ test('すでに書いてある欄では、文字数の行を出したままに�
   }
 });
 
-test('書き始めると、入力欄が広がって保存の行が出る', async () => {
+test('タップすると入力欄が広がり、書くと保存できる', async () => {
   const { page, close } = await openPage();
   try {
     await page.locator('details').first().evaluate(d => { d.open = true; });
