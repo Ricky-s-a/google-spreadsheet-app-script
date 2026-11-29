@@ -23,7 +23,8 @@ Googleスプレッドシートに紐づくApps Scriptのプロジェクト。目
 - 優先度は `issue-manager` が判断し、ラベルで付ける。順番と同時に進める件数（1件）は `project-manager` が決める。
 - 作業は Issue ごとに、ブランチ `issue-<番号>-<短い説明>` で行う。1 Issue = 1 PR を基本とし、1変更1コミットを守る。
 - PR の本文に `Closes #<番号>` を書き、マージで Issue が閉じるようにする。
-- PR の作成前に、変更内容に応じたレビュー agent（`security-reviewer`、`apps-script-reviewer`、`ui-reviewer`、`copy-reviewer`、`test-plan-writer`）で確認する。
+- PR の作成前に、変更内容に応じたレビュー agent（`security-reviewer`、`apps-script-reviewer`、`ui-reviewer`、`copy-reviewer`）で確認する。
+- `test-plan-writer` は、この流れには入れない（自動テストがあるので、PR ごとの手順書は作らない）。Apps Script に貼り付ける前に、手で確かめる手順が欲しいときだけ呼ぶ。
 - 自動マージの判定は `scripts/gate.js` が行う（マージの可否を、agent の感覚で決めない）。次をすべて満たしたときだけ、`gh pr merge --merge --delete-branch` でマージする。
   1. テストがすべて通る（`npm test`）。
   2. 止める条件に当たらない（下の「停止の方法」）。
