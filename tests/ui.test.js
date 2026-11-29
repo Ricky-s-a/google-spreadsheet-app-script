@@ -186,7 +186,7 @@ async function openWithRows(rows) {
   return { page, close: async () => { await context.close(); await srv.close(); } };
 }
 
-test('下までスクロールすると「一番上へ戻る」が出て、押すと戻る', async () => {
+test('少し下にスクロールすると「一番上へ戻る」が出て、押すと戻る', async () => {
   const { page, close } = await openWithRows(manyRows(30));
   try {
     assert.equal(await page.locator('#to-top').isVisible(), false, '一番上では出さない');
@@ -200,13 +200,13 @@ test('下までスクロールすると「一番上へ戻る」が出て、押�
   } finally { await close(); }
 });
 
-test('下までスクロールしても、検索と絞り込みは画面を占有しない', async () => {
+test('下までスクロールすると、検索と絞り込みは画面から外れる', async () => {
   const { page, close } = await openWithRows(manyRows(30));
   try {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const filtersBottom = await page.evaluate(() =>
       Math.round(document.querySelector('.filters').getBoundingClientRect().bottom));
-    assert.ok(filtersBottom <= 0, `検索と絞り込みが画面に残っている（下端 ${filtersBottom}px）`);
+    assert.ok(filtersBottom <= 0, `検索と絞り込みは画面から外れる（下端 ${filtersBottom}px）`);
   } finally { await close(); }
 });
 

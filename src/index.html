@@ -29,8 +29,7 @@
   .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
   /* 数字と単位の間で折り返さない */
   .progress .stat { white-space:nowrap; }
-  /* 下までスクロールしたときに画面を広く使えるよう、検索と絞り込みは固定しない（一番上へ戻るボタンで戻る） */
-  /* 一番上へ戻るボタン。下までスクロールしたときだけ出す */
+  /* 検索と絞り込みは固定せず、画面を広く使う。代わりに「一番上へ戻る」ボタンを右下に出す（少し下にスクロールしたときだけ） */
   .to-top { position:fixed; right:16px; bottom:16px; z-index:5; width:48px; height:48px; border-radius:50%;
             border:1px solid var(--line); background:var(--card); color:var(--text); font-size:20px;
             box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; }
@@ -132,8 +131,8 @@
 <!-- 「続きから」は検索・チップより下に置く（出し入れしても、上の部品の位置が動かないようにする） -->
 <div class="next" id="next" hidden></div>
 <div id="list"></div>
-<button class="to-top" id="to-top" type="button" hidden aria-label="一番上へ戻る">↑</button>
 <div class="empty" id="empty" hidden>該当する質問がありません</div>
+<button class="to-top" id="to-top" type="button" hidden aria-label="一番上へ戻る">↑</button>
 
 <script>
   // シートの入力規則（H列）と同じ順番
@@ -230,10 +229,10 @@
   const MAX_NEXT_ITEMS = 3;
   let hasNextItems = false;
 
-  // 下までスクロールしたときだけ「一番上へ戻る」を出す
-  const TO_TOP_FROM = 400;
+  // 少し下にスクロールしたときだけ「一番上へ戻る」を出す
+  const TO_TOP_SHOW_Y = 400;
   function updateToTop() {
-    toTopEl.hidden = window.scrollY < TO_TOP_FROM;
+    toTopEl.hidden = window.scrollY < TO_TOP_SHOW_Y;
   }
   window.addEventListener('scroll', updateToTop, { passive: true });
   toTopEl.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
