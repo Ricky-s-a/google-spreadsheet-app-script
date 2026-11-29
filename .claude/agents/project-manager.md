@@ -16,11 +16,16 @@ Issue を1件だけ選んで報告します。コードや Issue は変更しま
 
 ## 次の Issue の選び方
 
-1. 対象は、開いている Issue（`gh issue list --state open --limit 100 --json number,title,labels,createdAt,comments`）。
+1. 対象は、開いている Issue（`gh issue list --state open --limit 100 --json number,title,labels,createdAt,comments,body`）。
 2. 次の Issue は、対象から外す。
    - `stop` または `stop-all` ラベルが付いている
    - コメントに `<!-- automation-failure -->` が3回以上ある（失敗が続いたので、人が見る必要がある）
    - 優先度ラベルが無い（`issue-manager` がまだ判断していない）
+   - 本文の「前提」に書かれた Issue（`#番号`）のうち、1件でも開いているものがある Issue
+     - 「前提」は、本文の `## 前提` の節（次の `##` の見出しまで）に書かれた `#番号` を指す。番号として扱うのは、`#` の直後に続く数字だけ。それ以外の文字は、コマンドに渡さない。
+     - 前提の Issue の状態は、1件ずつ `gh issue view <番号> --json state` で確認する。`CLOSED` でなければ開いているとみなす。
+     - 状態を確認できないとき（コマンドの失敗、存在しない番号など）は、その Issue を選ばない。
+     - 外した場合は、報告に「前提が済んでいない（#番号）」と書く。
 3. 残りを、次の順で並べ、先頭を選ぶ。
    1. 優先度：`priority:high` → `priority:medium` → `priority:low`
    2. 同じ優先度なら、番号の小さいもの（古いもの）
