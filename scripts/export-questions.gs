@@ -5,10 +5,13 @@
 //
 // 前提：同じ Apps Script プロジェクトに src/Code.gs が入っていること（CONFIG を使う）。
 // このファイルはスプレッドシートの Apps Script に一時的に貼って実行し、終わったら消す。
-// 個人の記録（状態、完了日、自作日記メモ、添削後、表現）は読まない。
+// 個人の記録（状態、完了日、自作日記メモ、添削後、表現。H列以降）は読まない（読む範囲は B〜G列だけ）。
 // 問題データの実際の中身は、このファイルにも、ログにも、書かない。
 
 const EXPORT_LANG = 'zh-CN';
+
+// 読む列の数（CONFIG.FIELDS の先頭から：no、category、question、questionPinyin、answer、answerPinyin）
+const EXPORT_QUESTION_COLUMNS = 6;
 
 // 形式で必須の項目（空だと問題として一覧に出す）
 const EXPORT_REQUIRED_FIELDS = ['no', 'category', 'question', 'answer'];
@@ -142,11 +145,12 @@ function exportQuestions() {
   const lastRow = sheet.getLastRow();
   const numRows = lastRow - CONFIG.HEADER_ROW;
   if (numRows < 1) throw new Error('データの行がありません');
-  const numCols = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
-  const values = sheet.getRange(CONFIG.HEADER_ROW + 1, CONFIG.FIRST_COL, numRows, numCols).getDisplayValues();
+  // 読むのは、問題データの列だけ（B列の No. から、G列の回答の読みまで）。H列以降の個人の記録は読まない。
+  const questionFields = CONFIG.FIELDS.slice(0, EXPORT_QUESTION_COLUMNS);
+  const values = sheet.getRange(CONFIG.HEADER_ROW + 1, CONFIG.FIRST_COL, numRows, questionFields.length).getDisplayValues();
   const rows = values.map(v => {
     const row = {};
-    CONFIG.FIELDS.forEach((field, i) => { row[field] = v[i]; });
+    questionFields.forEach((field, i) => { row[field] = v[i]; });
     return row;
   });
 

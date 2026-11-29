@@ -187,10 +187,12 @@ function sheetFrom(dataRows) {
   for (let i = 0; i < 5; i++) grid.push([]);
   grid.push(['', 'No.', 'カテゴリー', '質問', 'ピンイン', '回答', 'ピンイン', '状態', '完了日', '自作日記メモ', '添削後', '表現']);
   for (const d of dataRows) grid.push(['', ...d]);
+  const requested = [];
   return {
+    requested,
     getLastRow: () => grid.length,
     getRange: (r, c, nr, nc) => ({
-      getDisplayValues: () =>
+      getDisplayValues: () => requested.push({ r, c, nr, nc }) &&
         Array.from({ length: nr }, (_, i) =>
           Array.from({ length: nc }, (_, j) => String((grid[r - 1 + i] || [])[c - 1 + j] ?? ''))),
     }),
@@ -233,6 +235,15 @@ test('exportQuestions：ダイアログに、書き出した文と、要確認�
   // ログには、件数だけを書く（問題の中身は書かない）
   assert.equal(logs.length, 1);
   assert.doesNotMatch(logs[0], /質問|回答/);
+});
+
+test('exportQuestions：読む範囲は B〜G列の6列だけ（個人の記録の列は読まない）', () => {
+  const sheet = sheetFrom([
+    ['1', 'テスト', '質問1', 'ni hao (こんにちは)', '回答1', 'xie xie (ありがとう)', 'a', 'b', 'c', 'd', 'e'],
+  ]);
+  const { api: a } = loadWithSheet(sheet);
+  a.exportQuestions();
+  assert.deepEqual(sheet.requested, [{ r: 7, c: 2, nr: 1, nc: 6 }]);
 });
 
 test('exportQuestions：ダイアログに出す文は、HTML として解釈されない', () => {
