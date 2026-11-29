@@ -134,6 +134,22 @@ test('該当がないときは、案内が出る', async () => {
 
 // ---- スマホ表示 ----
 
+test('幅360pxで、ステータスのチップが1行に収まる', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const height = await page.evaluate(() => Math.round(document.getElementById('chips').getBoundingClientRect().height));
+    assert.ok(height <= 40, `ステータスのチップの高さ ${height}px（2行になっている）`);
+  } finally { await close(); }
+});
+
+test('幅360pxで、最初のカードが画面の上半分に出る', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const top = await page.evaluate(() => Math.round(document.querySelector('#list .card').getBoundingClientRect().top));
+    assert.ok(top <= 370, `最初のカードの位置 ${top}px（画面の下の方に押し出されている）`);
+  } finally { await close(); }
+});
+
 test('幅360pxで、横にはみ出さない', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
