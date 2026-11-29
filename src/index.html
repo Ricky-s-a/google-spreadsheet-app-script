@@ -112,10 +112,11 @@
   <h1>中国語3行日記</h1>
   <div class="progress" id="progress"></div>
 </header>
-<div class="next" id="next" hidden></div>
 <input id="q" type="search" placeholder="質問・回答・メモを検索">
 <div class="chips scroll" id="chips" role="group" aria-label="ステータス"></div>
 <div class="chips scroll" id="categories" role="group" aria-label="カテゴリー"></div>
+<!-- 「続きから」は検索・チップより下に置く（出し入れしても、上の部品の位置が動かないようにする） -->
+<div class="next" id="next" hidden></div>
 <div id="list"></div>
 <div class="empty" id="empty" hidden>該当する質問がありません</div>
 

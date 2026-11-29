@@ -80,6 +80,17 @@ test('絞り込み中は「続きから」を隠し、解除すると戻る', as
   } finally { await close(); }
 });
 
+test('絞り込みを始めても、検索欄とチップの位置が動かない', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const tops = () => page.evaluate(() =>
+      ['#q', '#chips', '#categories'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+    const before = await tops();
+    await page.fill('#q', '多少钱'); // 「続きから」が隠れる
+    assert.deepEqual(await tops(), before, '「続きから」の出し入れで上の部品が動かない');
+  } finally { await close(); }
+});
+
 test('「続きから」は3件までで、次の「未着手」は必ず出る', async () => {
   // 勉強中が5件ある状態（実データで増えても、画面の上を占めすぎないこと）
   const rows = [1, 2, 3, 4, 5].map(n => ({ ...SAMPLE_ROWS[1], no: String(n), status: '勉強中' }));
