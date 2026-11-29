@@ -21,7 +21,7 @@ function parseRange(range) {
   if ((m = /^([A-Z]+)(\d+)$/.exec(a1))) return { col: colIndex(m[1]), row: Number(m[2]) - 1 };
   if ((m = /^(\d+):(\d+)$/.exec(a1))) return { wholeRow: Number(m[1]) - 1 };
   if ((m = /^([A-Z]+):([A-Z]+)$/.exec(a1))) return { wholeCol: colIndex(m[1]) };
-  if ((m = /^A(\d+):([A-Z]+)$/.exec(a1))) return { fromRow: Number(m[1]) - 1, toCol: colIndex(m[2]) }; // 'A2:G'
+  if ((m = /^A(\d+):([A-Z]+)(\d*)$/.exec(a1))) return { fromRow: Number(m[1]) - 1, toCol: colIndex(m[2]), toRow: m[3] ? Number(m[3]) : undefined }; // 'A2:G'、'A5:G5'
   throw new Error(`モック未対応の範囲: ${range}`);
 }
 
@@ -37,6 +37,8 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const userProps = new Map();
   const scriptProps = new Map([['ALLOWED_USERS', allowedUsers]]);
   const counters = { create: 0, standardServices: 0 };
+  const writes = [];              // 書き込みの記録（kind、range、valueInputOption、values）
+  const clock = { zone: 'Asia/Tokyo', dates: { 'Asia/Tokyo': '2026-11-29' }, zones: [] }; // 今日の日付と、使われたタイムゾーン
   const faults = {};              // { create: Error, get: Error, update: Error } を入れると、その呼び出しで投げる
   const hooks = {};               // { beforeCreate: fn, afterGetProperty: fn } を入れると、その呼び出しの途中で動かす（別の画面が同時に開いた場面を作る）
   let nextId = 1;
@@ -55,7 +57,6 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const sandbox = {
     SpreadsheetApp: forbidden('SpreadsheetApp'),
     DriveApp: forbidden('DriveApp'),
-    Session: { getActiveUser: () => ({ getEmail: () => env.activeUser }) },
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: k => (scriptProps.has(k) ? scriptProps.get(k) : null) }),
       getUserProperties: () => ({
@@ -100,16 +101,36 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
           return { spreadsheetId: id };
         },
         Values: {
-          update(resource, id, range) {
+          update(resource, id, range, opts) {
             log.push('update');
             if (faults.update) throw faults.update;
+            writes.push({ kind: 'update', range, valueInputOption: opts && opts.valueInputOption, values: resource.values });
+            putValues(fileOf(id), range, resource.values);
+            return {};
+          },
+          // 複数の範囲を、まとめて書く（どれかが失敗すれば、何も書かない）
+          batchUpdate(resource, id) {
+            log.push('batchUpdate');
+            if (hooks.beforeWrite) hooks.beforeWrite();
+            if (faults.batchUpdate) throw faults.batchUpdate;
             const f = fileOf(id);
-            const pos = parseRange(range);
-            resource.values.forEach((row, i) => {
-              const r = pos.row + i;
-              while (f.grid.length <= r) f.grid.push([]);
-              row.forEach((v, j) => { f.grid[r][pos.col + j] = v; });
-            });
+            for (const d of resource.data) {
+              writes.push({ kind: 'batchUpdate', range: d.range, valueInputOption: resource.valueInputOption, values: d.values });
+              putValues(f, d.range, d.values);
+            }
+            return {};
+          },
+          // 表の最後の行の次に、行を追加する
+          append(resource, id, range, opts) {
+            log.push('append');
+            if (hooks.beforeWrite) hooks.beforeWrite();
+            if (faults.append) throw faults.append;
+            const f = fileOf(id);
+            writes.push({ kind: 'append', range, valueInputOption: opts && opts.valueInputOption, values: resource.values });
+            let end = f.grid.length;
+            while (end > 0 && f.grid[end - 1].every(v => v === undefined || v === '')) end--;
+            f.grid.length = end;
+            for (const row of resource.values) f.grid.push(row.slice());
             return {};
           },
           get(id, range) {
@@ -125,6 +146,15 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
         },
       },
     },
+    // 今日の日付は、テストが決める（clock.now）。どのタイムゾーンで文字列にしたかを、clock.zones に残す
+    Session: { getActiveUser: () => ({ getEmail: () => env.activeUser }), getScriptTimeZone: () => clock.zone },
+    Utilities: {
+      formatDate(date, zone, fmt) {
+        clock.zones.push(zone);
+        if (fmt !== 'yyyy-MM-dd') throw new Error(`モック未対応の書式: ${fmt}`);
+        return clock.dates[zone] || '0000-00-00';
+      },
+    },
     HtmlService: {
       createHtmlOutput: html => ({ html }),
       createTemplateFromFile: () => ({ evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) }),
@@ -132,12 +162,22 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     console: { error() {}, log() {} },
   };
 
+  // 'シート名'!B3 を左上として、値を書く
+  function putValues(f, range, values) {
+    const pos = parseRange(range);
+    values.forEach((row, i) => {
+      const r = pos.row + i;
+      while (f.grid.length <= r) f.grid.push([]);
+      row.forEach((v, j) => { f.grid[r][pos.col + j] = v; });
+    });
+  }
+
   // 範囲の値を、Sheets API のように返す（行の終わりの空は、切り詰める。空の行は [] になる）
   function readRange(f, range) {
     const pos = parseRange(range);
     if (pos.fromRow !== undefined) {
       // 行の終わりの空は切り詰め、終わりの空の行は省く（途中の空の行は []）
-      const rows = f.grid.slice(pos.fromRow).map(r => {
+      const rows = f.grid.slice(pos.fromRow, pos.toRow).map(r => {
         const row = Array.from({ length: Math.min(r.length, pos.toCol + 1) }, (_, i) => (r[i] === undefined ? '' : r[i]));
         while (row.length && row[row.length - 1] === '') row.pop();
         return row;
@@ -160,7 +200,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, getRecordSpreadsheetId_, getRecordColumns_, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -170,6 +210,8 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   return {
     api: {
       getRows_: () => plain(api.getRows_()),
+      updateStatus: (no, status) => plain(api.updateStatus(no, status)),
+      updateText: (no, field, text, base) => plain(api.updateText(no, field, text, base)),
       doGet: () => plain(api.doGet()),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
       getRecordColumns_: id => plain(api.getRecordColumns_(id)),
@@ -179,7 +221,8 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       RECORD_ID_KEY: api.RECORD_ID_KEY,
       RECORD_MESSAGES: plain(api.RECORD_MESSAGES),
     },
-    env, log, files, userProps, scriptProps, counters, faults, hooks,
+    questions: () => vm.runInContext('QUESTIONS', sandbox),
+    env, log, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
     isLockHeld: () => lockHeld,
     // 記録シートの中身を、テストから直接置く・読む
     setGrid: (id, grid) => { files.get(id).grid = grid.map(r => r.slice()); },
