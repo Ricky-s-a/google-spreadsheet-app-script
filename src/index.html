@@ -124,6 +124,7 @@
   <h1>中国語3行日記</h1>
   <div class="progress" id="progress"></div>
 </header>
+<!-- 検索と絞り込みのまとまり（固定はしない。tests/ui.test.js がこのクラスを手がかりにしている） -->
 <div class="filters">
   <input id="q" type="search" placeholder="質問・回答・メモを検索">
   <div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
@@ -238,6 +239,7 @@
   window.addEventListener('scroll', updateToTop, { passive: true });
   window.addEventListener('resize', updateToTop);
   toTopEl.addEventListener('click', () => {
+    // 動きを減らす設定のときは、スムーズスクロールをやめてすぐ戻す
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
