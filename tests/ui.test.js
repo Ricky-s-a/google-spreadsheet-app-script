@@ -184,7 +184,7 @@ test('幅360pxで、横にはみ出さない', async () => {
   } finally { await close(); }
 });
 
-// ---- 詳細を開いたときの高さ ----
+// ---- 詳細を開いたときの高さと保存の行 ----
 
 test('詳細を開いても、カード1枚が画面の高さに収まる', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
@@ -231,7 +231,7 @@ test('保存すると「保存しました」が出る', async () => {
     await page.locator('.save').first().click();
     await page.waitForFunction(() =>
       document.querySelector('.editor-foot .msg').textContent === '保存しました');
-    assert.equal(await page.locator('.save').first().isDisabled(), true, '保存後は押せない');
+    assert.equal(await page.locator('.save').first().isDisabled(), true, '保存後は保存できない');
   } finally { await close(); }
 });
 
