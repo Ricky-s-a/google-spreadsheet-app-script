@@ -369,7 +369,7 @@
 
     function refresh() {
       buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === r.status)));
-      // 完了日は、状態が「完了」のときだけ表示する（戻したあとも日付はシートに残る）
+      // 完了日は、ステータスが「完了」のときだけ表示する（戻したあとも日付はシートに残る）
       const showDone = r.status === '完了' && !!r.doneDate;
       doneDate.textContent = showDone ? `完了日：${r.doneDate}` : '';
       doneDate.hidden = !showDone;

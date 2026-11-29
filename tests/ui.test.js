@@ -189,7 +189,7 @@ test('幅360pxで、横にはみ出さない', async () => {
 test('ステータスのボタンは、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage();
   try {
-    // 状態ボタンは、折りたたまれた詳細の中にあるので、先に開く
+    // ステータスのボタンは、折りたたまれた詳細の中にあるので、先に開く
     await page.locator('details').first().evaluate(d => { d.open = true; });
     const box = await page.locator('.status-buttons button').first().boundingBox();
     assert.ok(box.height >= 44, `高さ ${box.height}px`);
@@ -255,7 +255,7 @@ test('競合のあと、入力を最新の内容に戻すと、競合の表示�
   } finally { await close(); }
 });
 
-test('完了以外の状態では、完了日を表示しない（日付はシートに残る）', async () => {
+test('完了以外のステータスでは、完了日を表示しない（日付はシートに残る）', async () => {
   const rows = [{ ...SAMPLE_ROWS[0], status: '復習中', doneDate: '2026-01-01' }];
   const srv = await startServer({ rows });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
