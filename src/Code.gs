@@ -134,6 +134,120 @@ function findQuestion_(lang, no) {
   return QUESTIONS.find(q => q.lang === lang && String(q.no) === key) || null;
 }
 
+// ---- 記録シート（ユーザーごと） ----
+
+// 記録（ステータス、完了日、自作日記メモ、添削後、表現）は、各ユーザーのドライブの「記録」用スプレッドシートに保存する。
+// 権限を drive.file だけにするため、標準のサービス（SpreadsheetApp、DriveApp）ではなく、
+// 高度なサービス（Sheets、Drive）を使う（事前の確認の結果：issues/multi-user-spike.md）。
+const RECORD_FILE_TITLE = '中国語3行日記の記録';
+const RECORD_SHEET_NAME = '記録';
+const RECORD_ID_KEY = 'RECORD_SHEET_ID'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
+
+// 記録シートの見出し行（この並びで作る）。列は、位置ではなく見出しの名前で探す。
+const RECORD_FIELDS = [
+  { field: 'lang', header: '言語' },
+  { field: 'no', header: 'No.' },
+  { field: 'status', header: 'ステータス' },
+  { field: 'doneDate', header: '完了日' },
+  { field: 'memo', header: '自作日記メモ' },
+  { field: 'corrected', header: '添削後' },
+  { field: 'expressions', header: '表現' },
+];
+
+// 利用者に見せるメッセージ。記録シートの ID や内部の詳細（権限の URL、エラーの本文）は含めない。
+const RECORD_MESSAGES = {
+  permission: '権限が足りません。許可の画面で、すべての項目にチェックを入れてから、もう一度開いてください。',
+  unavailable: '記録シートを確認できませんでした。しばらくしてから、もう一度開いてください。',
+  busy: '混み合っています。しばらくしてから、もう一度開いてください。',
+};
+
+// 記録シートの ID を返す。無ければ（初めて開いたとき、削除された・ゴミ箱に入っているとき）作る。
+// 許可の確認を、最初に行う（許可されていないユーザーのドライブには、何も作らない）。
+// 同じユーザーが2つの画面で同時に開いても、シートが2つできないように、ユーザーロックを取ってから確認・作成する。
+function getRecordSpreadsheetId_() {
+  assertAllowed_();
+  return withUserLock_(() => withRecordErrors_(() => {
+    const props = PropertiesService.getUserProperties();
+    const saved = props.getProperty(RECORD_ID_KEY);
+    if (saved && recordFileExists_(saved)) return saved;
+
+    const created = Sheets.Spreadsheets.create({
+      properties: { title: RECORD_FILE_TITLE },
+      sheets: [{ properties: { title: RECORD_SHEET_NAME } }],
+    });
+    const id = created.spreadsheetId;
+    // 先に ID を保存する（見出しの書き込みに失敗しても、次に開いたときにシートを二重に作らない。見出しは getRecordColumns_ で補う）
+    props.setProperty(RECORD_ID_KEY, id);
+    writeRecordHeaders_(id);
+    return id;
+  }));
+}
+
+// 保存した ID のファイルが、まだ使えるか（削除されていない、ゴミ箱に入っていない）。
+// 「見つからない」ときだけ false にする。権限が足りない・一時的なエラーのときは、そのまま投げる（作り直さない）。
+function recordFileExists_(id) {
+  try {
+    return !Drive.Files.get(id, { fields: 'id,trashed' }).trashed;
+  } catch (err) {
+    if (isNotFoundError_(err)) return false;
+    throw err;
+  }
+}
+
+function writeRecordHeaders_(id) {
+  Sheets.Spreadsheets.Values.update(
+    { values: [RECORD_FIELDS.map(f => f.header)] },
+    id,
+    `'${RECORD_SHEET_NAME}'!A1`,
+    { valueInputOption: 'RAW' },
+  );
+}
+
+// 利用者に見せてよいエラー（メッセージだけを、そのまま見せる）
+function userError_(message) {
+  const err = new Error(message);
+  err.userFacing = true;
+  return err;
+}
+
+// 記録シートの処理のエラーを、利用者に見せてよい形に直す。元のエラー（ID や権限の URL などを含みうる）は見せない。
+function withRecordErrors_(fn) {
+  try {
+    return fn();
+  } catch (err) {
+    if (err && err.userFacing) throw err;
+    const permission = isPermissionError_(err);
+    console.error('記録シートの処理に失敗：' + (permission ? '権限' : 'そのほか')); // 詳細（ID など）は、ログにも書かない
+    throw userError_(permission ? RECORD_MESSAGES.permission : RECORD_MESSAGES.unavailable);
+  }
+}
+
+function isNotFoundError_(err) {
+  const code = err && err.details && err.details.code;
+  return code === 404 || /not found|notFound|見つかりません/i.test(String((err && err.message) || ''));
+}
+
+function isPermissionError_(err) {
+  const code = err && err.details && err.details.code;
+  return code === 401 || code === 403 ||
+    /permission|not sufficient|insufficient|unauthori[sz]ed|権限|承認/i.test(String((err && err.message) || ''));
+}
+
+// 同じユーザーの処理を、1つずつ順番に行う（別のユーザーとは、ロックを共有しない）
+function withUserLock_(fn) {
+  const lock = LockService.getUserLock();
+  try {
+    lock.waitLock(10000); // 10秒待っても順番が来なければ、あきらめる
+  } catch (err) {
+    throw userError_(RECORD_MESSAGES.busy);
+  }
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // ---- シートの読み書き ----
 
 function getSheet_() {
