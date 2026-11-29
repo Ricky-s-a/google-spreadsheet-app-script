@@ -1,194 +1,384 @@
+// 書き込み（src/Code.gs の updateStatus、updateText）のテスト：書き込みの先は、ユーザーごとの記録シート。
+// データは、すべて架空のもの。実際の Google のサービスには触れない。
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadCodeGs, buildRows } = require('./helpers/apps-script-mock');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createMock, apiError } = require('./helpers/record-sheet-mock');
 
-const ME = 'tester@example.com';
 const OTHER = 'someone-else@example.com';
+const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現'];
+const TODAY = '2026-11-29'; // モックの今日（Asia/Tokyo）
 
-// 質問1行: [no, category, question, questionPinyin, answer, answerPinyin, status, doneDate, memo, corrected, expressions]
-// overrides は添字（0始まり）で指定する: 6=状態, 7=完了日, 8=メモ, 9=添削後, 10=表現
-function question(no, overrides = {}) {
-  const base = [String(no), '挨拶', `質問${no}`, 'pinyin', `回答${no}`, 'pinyin', '未着手', '', '', '', ''];
-  return base.map((v, i) => overrides[i] ?? v);
-}
-
-function setup(dataRows, opts = {}) {
-  return loadCodeGs({ sheetRows: buildRows(dataRows), allowedUsers: ME, ...opts });
-}
-
-// シート上の1行を、フィールド名のオブジェクトで読む（B〜L列）
-function cells(sheet, row) {
-  const values = sheet.grid[row - 1] || [];
+function q(no, lang = 'zh-CN') {
   return {
-    no: values[1], status: values[7], doneDate: values[8],
-    memo: values[9], corrected: values[10], expressions: values[11],
+    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionPinyin: `qp${no}`, questionTranslation: `和訳${no}`,
+    answer: `回答${no}`, answerPinyin: `ap${no}`, answerTranslation: `回答の和訳${no}`,
   };
 }
 
-const TODAY = (() => {
-  const d = new Date();
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-})();
+// 記録の1行: [言語, No., ステータス, 完了日, メモ, 添削後, 表現]
+function setup(records = [], opts = {}) {
+  const m = createMock({ questions: [q(1), q(2), q(3), q(1, 'en')], ...opts });
+  const id = m.api.getRecordSpreadsheetId_();
+  m.setGrid(id, [HEADERS, ...records]);
+  m.writes.length = 0; // 準備の書き込みは数えない
+  return { m, id };
+}
+
+// 記録シートの行（1始まり。見出し行は1）を、フィールド名のオブジェクトで読む
+function rec(m, id, row) {
+  const v = m.getGrid(id)[row - 1] || [];
+  return { lang: v[0], no: v[1], status: v[2], doneDate: v[3], memo: v[4], corrected: v[5], expressions: v[6] };
+}
 
 // ---- 権限 ----
 
-test('許可されていないユーザーは、状態を変更できない', () => {
-  const { api, env, sheet } = setup([question(1)]);
-  env.activeUser = OTHER;
-  assert.throws(() => api.updateStatus('1', '完了'), /アクセス権がありません/);
-  assert.equal(cells(sheet, 7).status, '未着手');
+test('許可されていないユーザーは、状態を変更できない（何も呼ばれない）', () => {
+  const m = createMock({ activeUser: OTHER, questions: [q(1)] });
+  assert.throws(() => m.api.updateStatus('1', '完了'), /アクセス権がありません/);
+  assert.deepEqual(m.log, []);
+  assert.equal(m.counters.create, 0);
 });
 
-test('許可されていないユーザーは、本文を更新できない', () => {
-  const { api, env, sheet } = setup([question(1)]);
-  env.activeUser = OTHER;
-  assert.throws(() => api.updateText('1', 'memo', 'x', ''), /アクセス権がありません/);
-  assert.equal(cells(sheet, 7).memo, '');
+test('許可されていないユーザーは、本文を更新できない（何も呼ばれない）', () => {
+  const m = createMock({ activeUser: OTHER, questions: [q(1)] });
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', ''), /アクセス権がありません/);
+  assert.deepEqual(m.log, []);
+  assert.equal(m.counters.create, 0);
 });
 
-test('ALLOWED_USERS が未設定なら、全員が閲覧・編集できない', () => {
-  const { api, sheet } = setup([question(1)], { allowedUsers: '' });
-  assert.throws(() => api.updateStatus('1', '完了'), /アクセス権がありません/);
-  assert.equal(cells(sheet, 7).status, '未着手');
+test('ALLOWED_USERS が未設定なら、全員が編集できない', () => {
+  const m = createMock({ allowedUsers: '', questions: [q(1)] });
+  assert.throws(() => m.api.updateStatus('1', '完了'), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
+});
+
+test('メールアドレスが空のときは、編集できない', () => {
+  const m = createMock({ activeUser: '', questions: [q(1)] });
+  assert.throws(() => m.api.updateStatus('1', '完了'), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
 });
 
 test('ALLOWED_USERS にカンマ区切りで複数指定できる', () => {
-  const { api } = setup([question(1)], { allowedUsers: `${OTHER} , ${ME}` });
-  assert.doesNotThrow(() => api.updateStatus('1', '勉強中'));
+  const m = createMock({ allowedUsers: `${OTHER} , tester@example.com`, questions: [q(1)] });
+  assert.doesNotThrow(() => m.api.updateStatus('1', '勉強中'));
 });
 
 // ---- ステータスと完了日 ----
 
-test('「完了」にすると、完了日に今日の日付が入る', () => {
-  const { api, sheet } = setup([question(1)]);
-  const res = api.updateStatus('1', '完了');
+test('既存の行：ステータスが、正しい行・見出しの列に書かれる（ほかの問題の行は変わらない）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手'], ['zh-CN', '2', '勉強中', '', 'メモ2']]);
+  const res = m.api.updateStatus('2', '復習中');
   assert.equal(res.ok, true);
-  assert.equal(cells(sheet, 7).status, '完了');
-  assert.equal(cells(sheet, 7).doneDate, TODAY);
+  assert.deepEqual(rec(m, id, 3), { lang: 'zh-CN', no: '2', status: '復習中', doneDate: '', memo: 'メモ2', corrected: undefined, expressions: undefined });
+  assert.equal(rec(m, id, 2).status, '未着手');
+});
+
+test('列の並びが違う記録シートでも、見出しの名前の列に書かれる', () => {
+  const { m, id } = setup();
+  m.setGrid(id, [['表現', '完了日', 'No.', '言語', 'ステータス', '添削後', '自作日記メモ'], ['', '', '1', 'zh-CN', '未着手']]);
+  m.api.updateStatus('1', '完了');
+  const row = m.getGrid(id)[1];
+  assert.equal(row[4], '完了');
+  assert.equal(row[1], TODAY);
+});
+
+test('「完了」にすると、完了日に今日の日付が入る', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  const res = m.api.updateStatus('1', '完了');
+  assert.equal(res.ok, true);
+  assert.equal(rec(m, id, 2).status, '完了');
+  assert.equal(rec(m, id, 2).doneDate, TODAY);
+});
+
+test('完了日は、スクリプトのタイムゾーンの日付で入る（日付が変わる時刻の違いで、別の日にならない）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.clock.zone = 'America/Los_Angeles';
+  m.clock.dates['America/Los_Angeles'] = '2026-11-28';
+  m.api.updateStatus('1', '完了');
+  assert.equal(rec(m, id, 2).doneDate, '2026-11-28');
+  assert.deepEqual([...new Set(m.clock.zones)], ['America/Los_Angeles']);
 });
 
 test('「完了」にするたびに、完了日は今日の日付になる（最後に完了した日）', () => {
-  const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
-  api.updateStatus('1', '完了');
-  assert.equal(cells(sheet, 7).doneDate, TODAY);
+  const { m, id } = setup([['zh-CN', '1', '完了', '2026-01-01']]);
+  m.api.updateStatus('1', '完了');
+  assert.equal(rec(m, id, 2).doneDate, TODAY);
 });
 
 test('完了→戻す→再度完了で、完了日が今日になる（今週・連続の集計に入る）', () => {
-  const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
-  api.updateStatus('1', '復習中');
-  api.updateStatus('1', '完了');
-  assert.equal(cells(sheet, 7).doneDate, TODAY);
+  const { m, id } = setup([['zh-CN', '1', '完了', '2026-01-01']]);
+  m.api.updateStatus('1', '復習中');
+  m.api.updateStatus('1', '完了');
+  assert.equal(rec(m, id, 2).doneDate, TODAY);
 });
 
 test('「完了」から別の状態に変えても、完了日は残る（消えて戻せなくなるのを防ぐ）', () => {
-  const { api, sheet } = setup([question(1, { 6: '完了', 7: '2026-01-01' })]);
-  api.updateStatus('1', '復習中');
-  assert.equal(cells(sheet, 7).status, '復習中');
-  assert.equal(cells(sheet, 7).doneDate, '2026-01-01');
+  const { m, id } = setup([['zh-CN', '1', '完了', '2026-01-01']]);
+  m.api.updateStatus('1', '復習中');
+  assert.equal(rec(m, id, 2).status, '復習中');
+  assert.equal(rec(m, id, 2).doneDate, '2026-01-01');
 });
 
 test('「完了」以外から別の状態に変えても、完了日は変わらない', () => {
-  const { api, sheet } = setup([question(1, { 6: '勉強中', 7: '2026-01-01' })]);
-  api.updateStatus('1', '未着手');
-  assert.equal(cells(sheet, 7).doneDate, '2026-01-01');
+  const { m, id } = setup([['zh-CN', '1', '勉強中', '2026-01-01']]);
+  m.api.updateStatus('1', '未着手');
+  assert.equal(rec(m, id, 2).doneDate, '2026-01-01');
 });
 
-test('ステータスに、定められていない値は入れられない', () => {
-  const { api, sheet } = setup([question(1)]);
-  assert.throws(() => api.updateStatus('1', '不明'), /ステータスの値が正しくありません/);
-  assert.equal(cells(sheet, 7).status, '未着手');
+test('ステータスに、定められていない値は入れられない（何も書かれず、呼ばれもしない）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.log.length = 0;
+  assert.throws(() => m.api.updateStatus('1', '不明'), /ステータスの値が正しくありません/);
+  assert.equal(rec(m, id, 2).status, '未着手');
+  assert.deepEqual(m.writes, []);
 });
 
-test('No. が見つからないと、エラーになる', () => {
-  const { api } = setup([question(1)]);
-  assert.throws(() => api.updateStatus('99', '完了'), /No\.99 の行が見つかりません/);
+test('ステータスの更新は、更新後の行（画面に渡す形）を返す', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  const res = m.api.updateStatus('1', '勉強中');
+  assert.deepEqual(res.row, {
+    no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1',
+    status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '',
+  });
 });
 
-test('No. が重複していると、更新できない', () => {
-  const { api } = setup([question(1), question(1)]);
-  assert.throws(() => api.updateStatus('1', '完了'), /重複/);
+// ---- 行の追加と、言語 ----
+
+test('記録に行が無いときは、行が追加されて書かれる（言語と No. も入る）', () => {
+  const { m, id } = setup([]);
+  const res = m.api.updateStatus('2', '完了');
+  assert.equal(res.ok, true);
+  assert.deepEqual(rec(m, id, 2), { lang: 'zh-CN', no: '2', status: '完了', doneDate: TODAY, memo: '', corrected: '', expressions: '' });
+  assert.equal(m.getGrid(id).length, 2);
+  assert.equal(res.row.status, '完了');
 });
 
-test('No. が空、または長すぎると、エラーになる', () => {
-  const { api } = setup([question(1)]);
-  assert.throws(() => api.updateStatus('', '完了'), /No\. が正しくありません/);
-  assert.throws(() => api.updateStatus('x'.repeat(21), '完了'), /No\. が正しくありません/);
+test('同じ問題を続けて更新しても、行は2つにならない', () => {
+  const { m, id } = setup([]);
+  m.api.updateStatus('1', '勉強中');
+  m.api.updateStatus('1', '完了');
+  m.api.updateText('1', 'memo', 'メモ', '');
+  assert.equal(m.getGrid(id).length, 2);
+  assert.deepEqual(rec(m, id, 2), { lang: 'zh-CN', no: '1', status: '完了', doneDate: TODAY, memo: 'メモ', corrected: '', expressions: '' });
 });
 
-test('ステータスの更新は、更新後の行を返す', () => {
-  const { api } = setup([question(1)]);
-  const res = api.updateStatus('1', '勉強中');
-  assert.equal(res.row.no, '1');
-  assert.equal(res.row.status, '勉強中');
+test('見出しの前に空の行や、途中に空の行があっても、行は末尾に追加される', () => {
+  const { m, id } = setup([['zh-CN', '1', '完了'], [], ['zh-CN', '2', '勉強中']]);
+  m.api.updateStatus('3', '復習中');
+  assert.equal(rec(m, id, 5).no, '3');
+  assert.equal(rec(m, id, 3).no, undefined);
+});
+
+test('言語が違えば、同じ No. でも別の記録：ほかの言語の同じ No. の行を書き換えない', () => {
+  const { m, id } = setup([['en', '1', '勉強中', '', 'enのメモ']]);
+  m.api.updateStatus('1', '完了'); // zh-CN の No.1（記録に行が無い）
+  assert.deepEqual(rec(m, id, 2), { lang: 'en', no: '1', status: '勉強中', doneDate: '', memo: 'enのメモ', corrected: undefined, expressions: undefined });
+  assert.equal(rec(m, id, 3).lang, 'zh-CN');
+  assert.equal(rec(m, id, 3).status, '完了');
+});
+
+test('追加した行は、読み込み（getRows_）で、その問題に正しくつながる', () => {
+  const { m } = setup([]);
+  m.api.updateStatus('2', '完了');
+  m.api.updateText('2', 'corrected', '添削', '');
+  const r2 = m.api.getRows_().find(r => r.no === '2');
+  assert.equal(r2.status, '完了');
+  assert.equal(r2.doneDate, TODAY);
+  assert.equal(r2.corrected, '添削');
+});
+
+// ---- 入力の確認 ----
+
+test('問題データに無い No. は、受け付けない（記録シートに行を作らない）', () => {
+  const { m, id } = setup([]);
+  assert.throws(() => m.api.updateStatus('99', '完了'), /No\.99 の問題が見つかりません/);
+  assert.throws(() => m.api.updateText('99', 'memo', 'x', ''), /No\.99 の問題が見つかりません/);
+  assert.equal(m.getGrid(id).length, 1);
+  assert.deepEqual(m.writes, []);
+});
+
+test('No. が空・null・長すぎると、エラーになる', () => {
+  const { m } = setup([]);
+  for (const no of ['', '  ', null, undefined, 'x'.repeat(21)]) {
+    assert.throws(() => m.api.updateStatus(no, '完了'), /No\. が正しくありません/);
+  }
+});
+
+test('記録に同じ「言語＋No.」の行が複数あるときは、更新できない（どちらか決められない）', () => {
+  const { m } = setup([['zh-CN', '1', '完了'], ['zh-CN', '1', '勉強中']]);
+  assert.throws(() => m.api.updateStatus('1', '復習中'), /同じ問題（No\.1）の行が複数あります/);
+  assert.deepEqual(m.writes, []);
+});
+
+test('編集できない項目は、更新できない', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  assert.throws(() => m.api.updateText('1', 'answer', 'x', ''), /この項目は編集できません/);
+  assert.throws(() => m.api.updateText('1', 'status', 'x', ''), /この項目は編集できません/);
+  assert.throws(() => m.api.updateText('1', 'lang', 'x', ''), /この項目は編集できません/);
+  assert.throws(() => m.api.updateText('1', 'no', 'x', ''), /この項目は編集できません/);
+  assert.deepEqual(m.writes, []);
+});
+
+test('文字列でない値は、受け付けない', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  assert.throws(() => m.api.updateText('1', 'memo', 123, ''), /入力の形式/);
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', null), /入力の形式/);
+});
+
+test('2000字を超える本文は、保存できない。2000字ちょうどは保存できる', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  assert.throws(() => m.api.updateText('1', 'memo', 'あ'.repeat(2001), ''), /2000字以内/);
+  assert.equal(rec(m, id, 2).memo, undefined);
+  m.api.updateText('1', 'memo', 'あ'.repeat(2000), '');
+  assert.equal(rec(m, id, 2).memo.length, 2000);
 });
 
 // ---- 本文（メモ・添削後・表現）----
 
-test('本文を保存すると、シートに書かれる', () => {
-  const { api, sheet } = setup([question(1)]);
-  const res = api.updateText('1', 'memo', '今日は雨でした。', '');
+test('本文を保存すると、記録シートの正しい行・見出しの列に書かれ、画面に渡す形で返る', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  const res = m.api.updateText('1', 'memo', '今日は雨でした。', '');
   assert.equal(res.ok, true);
-  assert.equal(cells(sheet, 7).memo, '今日は雨でした。');
+  assert.equal(rec(m, id, 2).memo, '今日は雨でした。');
   assert.equal(res.row.memo, '今日は雨でした。');
+  assert.equal(res.row.question, '質問1');
+});
+
+test('3つの項目は、それぞれ別の列に書かれる', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.api.updateText('1', 'memo', 'M', '');
+  m.api.updateText('1', 'corrected', 'C', '');
+  m.api.updateText('1', 'expressions', 'E', '');
+  const r = rec(m, id, 2);
+  assert.deepEqual([r.memo, r.corrected, r.expressions], ['M', 'C', 'E']);
 });
 
 test('改行は、CRLF も LF もそろえて保存する', () => {
-  const { api, sheet } = setup([question(1)]);
-  api.updateText('1', 'corrected', 'あ\r\nい\rう', '');
-  assert.equal(cells(sheet, 7).corrected, 'あ\nい\nう');
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.api.updateText('1', 'corrected', 'あ\r\nい\rう', '');
+  assert.equal(rec(m, id, 2).corrected, 'あ\nい\nう');
 });
 
 test('空の文字で保存すると、セルが空になる', () => {
-  const { api, sheet } = setup([question(1, { 8: '前の内容' })]);
-  api.updateText('1', 'memo', '', '前の内容');
-  assert.equal(cells(sheet, 7).memo, '');
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', '前の内容']]);
+  const res = m.api.updateText('1', 'memo', '', '前の内容');
+  assert.equal(res.ok, true);
+  assert.equal(rec(m, id, 2).memo, '');
+  assert.equal(res.row.memo, '');
 });
 
-test('セルの値が、画面の基準値と違うなら保存しない（競合）', () => {
-  const { api, sheet } = setup([question(1, { 8: 'PCで変更された内容' })]);
-  const res = api.updateText('1', 'memo', '画面の内容', '古い内容');
+test('数式として解釈されそうな文字（= や +）も、文字として保存される（RAW で書く）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.api.updateText('1', 'expressions', '=1+1', '');
+  assert.equal(rec(m, id, 2).expressions, '=1+1');
+  assert.ok(m.writes.length > 0);
+  assert.ok(m.writes.every(w => w.valueInputOption === 'RAW'), '書き込みは、すべて RAW');
+});
+
+test('行の追加も、ステータスの更新も、RAW で書く（日付や数値に変換させない）', () => {
+  const { m } = setup([]);
+  m.api.updateStatus('1', '完了'); // 追加
+  m.api.updateStatus('1', '勉強中'); // 更新
+  assert.deepEqual(m.writes.map(w => w.kind), ['append', 'batchUpdate']);
+  assert.ok(m.writes.every(w => w.valueInputOption === 'RAW'));
+});
+
+// ---- 競合 ----
+
+test('記録の値が、画面の基準値と違うなら保存しない（競合）。最新の行を返す', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'PCで変更された内容']]);
+  const res = m.api.updateText('1', 'memo', '画面の内容', '古い内容');
   assert.equal(res.ok, false);
   assert.equal(res.conflict, true);
-  assert.equal(cells(sheet, 7).memo, 'PCで変更された内容');
+  assert.equal(rec(m, id, 2).memo, 'PCで変更された内容');
   assert.equal(res.row.memo, 'PCで変更された内容');
+  assert.deepEqual(m.writes, []);
 });
 
-test('基準値が改行を含む場合も、正しく比べる（CRLF と LF の違いで競合にしない）', () => {
-  const { api, sheet } = setup([question(1, { 8: 'あ\nい' })]);
-  const res = api.updateText('1', 'memo', '新しい', 'あ\r\nい');
+test('基準値と同じなら保存できる。基準値が改行を含むときも、CRLF と LF の違いで競合にしない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'あ\nい']]);
+  const res = m.api.updateText('1', 'memo', '新しい', 'あ\r\nい');
   assert.equal(res.ok, true);
-  assert.equal(cells(sheet, 7).memo, '新しい');
+  assert.equal(rec(m, id, 2).memo, '新しい');
 });
 
-test('編集できない項目は、更新できない', () => {
-  const { api } = setup([question(1)]);
-  assert.throws(() => api.updateText('1', 'answer', 'x', ''), /この項目は編集できません/);
-  assert.throws(() => api.updateText('1', 'status', 'x', ''), /この項目は編集できません/);
+test('記録に行が無いときは、基準値が空なら保存できる。空でなければ競合（ほかの場所で消された）', () => {
+  const a = setup([]);
+  assert.equal(a.m.api.updateText('1', 'memo', '新しい', '').ok, true);
+  const b = setup([]);
+  const res = b.m.api.updateText('1', 'memo', '新しい', '以前の内容');
+  assert.equal(res.conflict, true);
+  assert.equal(b.m.getGrid(b.id).length, 1); // 行も追加しない
 });
 
-test('文字列でない値は、受け付けない', () => {
-  const { api } = setup([question(1)]);
-  assert.throws(() => api.updateText('1', 'memo', 123, ''), /入力の形式/);
-  assert.throws(() => api.updateText('1', 'memo', 'x', null), /入力の形式/);
+// ---- ロックと、エラー ----
+
+test('ユーザーロックの中で、読んで、書く（書いたあとにロックを放す）', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  m.log.length = 0;
+  m.api.updateStatus('1', '完了');
+  const lock = m.log.indexOf('lock', m.log.indexOf('unlock')); // 記録シートの確認のロックのあとの、保存のロック
+  assert.ok(lock > 0);
+  assert.ok(m.log.indexOf('batchUpdate') > lock);
+  assert.equal(m.log[m.log.length - 1], 'unlock');
+  assert.equal(m.isLockHeld(), false);
 });
 
-test('2000字を超える本文は、保存できない', () => {
-  const { api, sheet } = setup([question(1)]);
-  assert.throws(() => api.updateText('1', 'memo', 'あ'.repeat(2001), ''), /2000字以内/);
-  assert.equal(cells(sheet, 7).memo, '');
+test('別の画面が保存している間は、ロックが取れず、分かるメッセージで何も書かない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  let second;
+  // 1つ目の画面が、保存のために読んでいる間（ロックを持っている間）に、2つ目の画面が保存した場面
+  m.hooks.beforeWrite = () => {
+    m.hooks.beforeWrite = undefined;
+    try { m.api.updateStatus('1', '勉強中'); } catch (err) { second = err; }
+  };
+  m.api.updateStatus('1', '完了');
+  assert.equal(second.message, m.api.RECORD_MESSAGES.busy);
+  assert.equal(rec(m, id, 2).status, '完了');
+  assert.equal(m.isLockHeld(), false);
 });
 
-test('2000字ちょうどは保存できる', () => {
-  const { api, sheet } = setup([question(1)]);
-  api.updateText('1', 'memo', 'あ'.repeat(2000), '');
-  assert.equal(cells(sheet, 7).memo.length, 2000);
+test('書き込みに失敗したときは、内部の詳細（ID など）を含まない決まったメッセージになる', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.faults.batchUpdate = apiError(500, `Backend Error ${id}`);
+  assert.throws(() => m.api.updateStatus('1', '完了'), err => {
+    assert.equal(err.message, m.api.RECORD_MESSAGES.unavailable);
+    assert.ok(!err.message.includes(id));
+    return true;
+  });
+  assert.equal(m.isLockHeld(), false);
 });
 
-test('数式として解釈されそうな文字（= や +）も、文字として保存される', () => {
-  const { api, sheet } = setup([question(1)]);
-  api.updateText('1', 'expressions', '=1+1', '');
-  assert.equal(cells(sheet, 7).expressions, '=1+1');
+test('権限が足りないときは、許可の画面を案内するメッセージになる（行の追加）', () => {
+  const { m } = setup([]);
+  m.faults.append = apiError(403, 'Insufficient Permission');
+  assert.throws(() => m.api.updateStatus('1', '完了'), { message: m.api.RECORD_MESSAGES.permission });
 });
 
-// 読み取り（getRows_）のテストは、tests/read-join.test.js に移した（問題データと記録シートをつなぐ形になったため）。
+// ---- 標準のサービスを使わない・問題データを書き換えない ----
+
+test('書き込みで、標準のサービス（SpreadsheetApp、DriveApp）を呼ばない', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  m.api.updateStatus('1', '完了');
+  m.api.updateText('1', 'memo', 'x', '');
+  m.api.updateStatus('3', '完了'); // 行の追加
+  assert.equal(m.counters.standardServices, 0);
+});
+
+test('問題データ（QUESTIONS）は、書き込みで変わらない', () => {
+  const m = createMock({ questions: [q(1), q(2)] });
+  const before = JSON.stringify(m.questions());
+  m.api.updateStatus('1', '完了');
+  m.api.updateText('2', 'memo', 'メモ', '');
+  assert.equal(JSON.stringify(m.questions()), before);
+});
+
+test('src/Code.gs に、SpreadsheetApp.getActive() の呼び出しが残っていない（書き出しの設定 CONFIG は、旧シートの定義として残る）', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'Code.gs'), 'utf8');
+  const code = source.split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+  assert.doesNotMatch(code, /getActive\(\)/);
+  assert.doesNotMatch(code, /SpreadsheetApp\./);
+  assert.doesNotMatch(code, /getScriptLock|getSpreadsheetTimeZone/);
+});

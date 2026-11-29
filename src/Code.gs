@@ -3,6 +3,7 @@
  * @OnlyCurrentDoc
  */
 
+// 旧スプレッドシートの列の定義。書き出し（scripts/export-questions.gs）と、移行（#28）だけが使う。読み込み・書き込みでは使わない。
 const CONFIG = {
   SHEET_NAME: '3行日記質問リスト100',
   HEADER_ROW: 6,   // 見出し行
@@ -18,7 +19,7 @@ const CONFIG = {
 // 学習ステータス（シートの入力規則と同じ値）
 const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
 
-// 画面から文章を編集できる列（J列：自作日記メモ、K列：添削後、L列：表現）
+// 画面から文章を編集できる項目（自作日記メモ、添削後、表現）
 const EDITABLE_TEXT_FIELDS = ['memo', 'corrected', 'expressions'];
 const MAX_TEXT_LENGTH = 2000;
 
@@ -52,17 +53,9 @@ function updateStatus(no, status) {
   if (!STATUSES.includes(status)) {
     throw new Error('ステータスの値が正しくありません。');
   }
-  return withLock_(() => {
-    const sheet = getSheet_();
-    const row = findRowByNo_(sheet, no);
-    const statusCell = sheet.getRange(row, columnOf_('status'));
-    const doneDateCell = sheet.getRange(row, columnOf_('doneDate'));
-    statusCell.setValue(status);
-    // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
-    if (status === '完了') doneDateCell.setValue(today_());
-    SpreadsheetApp.flush();
-    return { ok: true, row: readRow_(sheet, row) };
-  });
+  const q = requireQuestion_(no);
+  // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
+  return saveRecord_(q, () => (status === '完了' ? { status, doneDate: today_() } : { status }));
 }
 
 // 自作日記メモ・添削後・表現を更新する（画面から呼ぶ）。
@@ -80,22 +73,9 @@ function updateText(no, field, text, baseText) {
   if (value.length > MAX_TEXT_LENGTH) {
     throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
   }
-  return withLock_(() => {
-    const sheet = getSheet_();
-    const row = findRowByNo_(sheet, no);
-    const cell = sheet.getRange(row, columnOf_(field));
-    if (cell.getDisplayValue() !== normalizeNewlines_(baseText)) {
-      return { ok: false, conflict: true, row: readRow_(sheet, row) };
-    }
-    if (value === '') {
-      cell.clearContent();
-    } else {
-      // 先頭に ' を付けて、数式・数値・日付として扱われないようにする（' はセルに残らない）
-      cell.setValue("'" + value);
-    }
-    SpreadsheetApp.flush();
-    return { ok: true, row: readRow_(sheet, row) };
-  });
+  const q = requireQuestion_(no);
+  // 今の値が基準値と違えば、ほかの場所で変更されているので、保存しない（null → 競合）
+  return saveRecord_(q, current => (normalizeNewlines_(current[field] || '') === normalizeNewlines_(baseText) ? { [field]: value } : null));
 }
 
 // ---- 権限 ----
@@ -330,34 +310,13 @@ function columnLetter_(index) {
 
 // ---- シートの読み書き ----
 
-function getSheet_() {
-  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SHEET_NAME);
-  if (!sheet) throw new Error(`シート「${CONFIG.SHEET_NAME}」が見つかりません。`);
-  return sheet;
-}
-
 // 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
 // 画面に渡す形（項目名と型）は、スプレッドシート1枚だった頃と同じ。和訳などの新しい項目は、まだ渡さない。
 // 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
 function getRows_() {
   assertAllowed_();
   const records = readRecords_(getRecordSpreadsheetId_());
-  return getQuestions_(DEFAULT_LANG).map(q => {
-    const rec = records.get(recordKey_(q.lang, q.no)) || {};
-    return {
-      no: String(q.no),
-      category: q.category,
-      question: q.question,
-      questionPinyin: q.questionPinyin,
-      answer: q.answer,
-      answerPinyin: q.answerPinyin,
-      status: STATUSES.includes(rec.status) ? rec.status : STATUSES[0],
-      doneDate: rec.doneDate || '',
-      memo: rec.memo || '',
-      corrected: rec.corrected || '',
-      expressions: rec.expressions || '',
-    };
-  });
+  return getQuestions_(DEFAULT_LANG).map(q => toRowObject_(q, records.get(recordKey_(q.lang, q.no)) || {}));
 }
 
 function recordKey_(lang, no) {
@@ -374,72 +333,105 @@ function readRecords_(id) {
     const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A2:${last}`);
     const map = new Map();
     for (const row of res.values || []) {
-      const cell = field => {
-        const v = row[columns[field]];
-        return v === undefined || v === null ? '' : String(v);
-      };
-      const lang = cell('lang').trim();
-      const no = cell('no').trim();
+      const text = i => (row[i] === undefined || row[i] === null ? '' : String(row[i]).trim());
+      const lang = text(columns.lang);
+      const no = text(columns.no);
       if (lang === '' || no === '') continue;
       const key = recordKey_(lang, no);
       if (map.has(key)) continue;
-      map.set(key, {
-        status: cell('status').trim(), doneDate: cell('doneDate'),
-        memo: cell('memo'), corrected: cell('corrected'), expressions: cell('expressions'),
-      });
+      map.set(key, recordFromRow_(row, columns));
     }
     return map;
   });
 }
 
-function toRowObject_(values) {
-  return Object.fromEntries(CONFIG.FIELDS.map((f, i) => [f, values[i]]));
+// 問題と記録（フィールド名 → 文字列。無ければ空）から、画面に渡す1行を作る。
+function toRowObject_(q, rec) {
+  return {
+    no: String(q.no),
+    category: q.category,
+    question: q.question,
+    questionPinyin: q.questionPinyin,
+    answer: q.answer,
+    answerPinyin: q.answerPinyin,
+    status: STATUSES.includes(rec.status) ? rec.status : STATUSES[0],
+    doneDate: rec.doneDate || '',
+    memo: rec.memo || '',
+    corrected: rec.corrected || '',
+    expressions: rec.expressions || '',
+  };
 }
 
-// フィールド名から列番号を求める（例：'status' → 8 = H列）
-function columnOf_(field) {
-  return CONFIG.FIRST_COL + CONFIG.FIELDS.indexOf(field);
-}
-
-// No.（B列）で行を探す。行番号は並べ替えなどで変わるため、画面からは受け取らない。
-function findRowByNo_(sheet, no) {
+// 画面から受け取った No. を、問題データにある問題に直す（言語は DEFAULT_LANG）。
+// 問題データに無い No. は受け付けない（記録シートに、問題に無い行を作らない）。
+function requireQuestion_(no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
-  if (key === '' || key.length > 20) throw new Error('No. が正しくありません。');
-  const firstRow = CONFIG.HEADER_ROW + 1;
-  const lastRow = sheet.getLastRow();
-  if (lastRow < firstRow) throw new Error(`No.${key} の行が見つかりません。`);
-  const nos = sheet
-    .getRange(firstRow, columnOf_('no'), lastRow - firstRow + 1, 1)
-    .getDisplayValues()
-    .map(r => r[0].trim());
-  const index = nos.indexOf(key);
-  if (index === -1) throw new Error(`No.${key} の行が見つかりません。`);
-  if (nos.indexOf(key, index + 1) !== -1) throw new Error(`No.${key} が重複しているため、更新できません。`);
-  return firstRow + index;
+  if (key === '' || key.length > 20) throw new Error('問題の No. が正しくありません。');
+  const q = findQuestion_(DEFAULT_LANG, key);
+  if (!q) throw new Error(`No.${key} の問題が見つかりません。`);
+  return q;
 }
 
-function readRow_(sheet, row) {
-  const width = CONFIG.LAST_COL - CONFIG.FIRST_COL + 1;
-  return toRowObject_(sheet.getRange(row, CONFIG.FIRST_COL, 1, width).getDisplayValues()[0]);
+// 記録シートの1行（Sheets API の values の1行）から、記録（フィールド名 → 文字列）を作る。
+function recordFromRow_(row, columns) {
+  const cell = field => {
+    const v = row[columns[field]];
+    return v === undefined || v === null ? '' : String(v);
+  };
+  return {
+    status: cell('status').trim(), doneDate: cell('doneDate'),
+    memo: cell('memo'), corrected: cell('corrected'), expressions: cell('expressions'),
+  };
+}
+
+// 1つの問題の記録を、更新して返す。decide(今の記録) が、書き換える項目（フィールド名 → 値）を返す。null を返すと競合（保存しない）。
+// 記録シートに「言語＋No.」の行が無ければ、行を追加する。ユーザーロックの中で、読んで、書くので、同じユーザーの2つの画面が混ざらない。
+// 返す値は、画面に渡す形（getRows_ の1行と同じ）。問題データは書き換えない。
+function saveRecord_(q, decide) {
+  const id = getRecordSpreadsheetId_(); // 許可の確認と、記録シートの作成（ロックは、この中で取って放す）
+  return withUserLock_(() => withRecordErrors_(() => {
+    const columns = getRecordColumns_(id);
+    const row = findRecordRow_(id, columns, q.lang, q.no);
+    const current = row === 0 ? {} : readRecordRow_(id, columns, row);
+    const changes = decide(current);
+    if (changes === null) return { ok: false, conflict: true, row: toRowObject_(q, current) };
+    writeRecordChanges_(id, columns, row, q, changes);
+    return { ok: true, row: toRowObject_(q, Object.assign({}, current, changes)) };
+  }));
+}
+
+// 記録シートの1行（行番号は1始まり）を読む
+function readRecordRow_(id, columns, row) {
+  const last = columnLetter_(Math.max(...Object.values(columns)));
+  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A${row}:${last}${row}`);
+  return recordFromRow_((res.values && res.values[0]) || [], columns);
+}
+
+// 値は RAW で書く（= や + で始まる文章が数式になったり、日付や数値に変換されたりしない）。
+function writeRecordChanges_(id, columns, row, q, changes) {
+  const fields = Object.keys(changes);
+  if (row === 0) {
+    const values = new Array(Math.max(...Object.values(columns)) + 1).fill('');
+    values[columns.lang] = q.lang;
+    values[columns.no] = String(q.no);
+    for (const f of fields) values[columns[f]] = changes[f];
+    Sheets.Spreadsheets.Values.append(
+      { values: [values] }, id, `'${RECORD_SHEET_NAME}'!A1`,
+      { valueInputOption: 'RAW', insertDataOption: 'INSERT_ROWS' },
+    );
+    return;
+  }
+  Sheets.Spreadsheets.Values.batchUpdate({
+    valueInputOption: 'RAW',
+    data: fields.map(f => ({ range: `'${RECORD_SHEET_NAME}'!${columnLetter_(columns[f])}${row}`, values: [[changes[f]]] })),
+  }, id);
 }
 
 function normalizeNewlines_(s) {
   return s.replace(/\r\n?/g, '\n');
 }
 
-// 保存が同時に実行されても混ざらないように、1件ずつ順番に処理する
-function withLock_(fn) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000); // 10秒待っても順番が来なければエラーにする
-  try {
-    return fn();
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-// スプレッドシートのタイムゾーンでの今日の日付（例：2026-11-28）
+// スクリプトのタイムゾーンでの今日の日付（例：2026-11-28）
 function today_() {
-  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
-  return Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
