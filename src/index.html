@@ -99,6 +99,12 @@
   /* 「上書き保存」は、ほかの場所の変更を消すので、通常の保存と色で区別する */
   .save.danger { background:var(--danger); }
   .save:disabled { opacity:.35; cursor:default; }
+  /* ステータスが「完了」のとき、自作日記メモを畳む（添削後と表現をすぐ見られるようにする） */
+  .memo-fold { margin-top:12px; border-top:none; }
+  .memo-fold > summary { cursor:pointer; font-size:12px; color:var(--sub); padding:4px 0; }
+  /* 見出し（summary）が項目名を兼ねるので、中のラベルは出さない */
+  .memo-fold > .editor > .label { display:none; }
+  .memo-fold > .editor { margin-top:0; }
   .answer-fold { margin-top:12px; border-top:none; padding:6px 12px; background:var(--bg); border-radius:10px; }
   .answer-fold[open] { padding-bottom:10px; }
   .next { background:var(--card); border-radius:14px; padding:4px 16px; margin-bottom:12px;
@@ -460,6 +466,7 @@
     ta.id = `edit-${++uid}`;
     ta.rows = 1; // 高さは autosize が中身に合わせる。空のときは1行に畳む
     ta.value = r[field];
+    ta.setAttribute('aria-label', label);
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
     // 競合のときに出す「スプレッドシートの最新の内容」。見出しは日本語、本文は入力欄と同じ中国語のフォントで出す
@@ -615,20 +622,42 @@
     const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag));
     // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
+    // 自作日記メモは畳めるようにする（ステータスが「完了」なら閉じた状態で出す）
+    let memoFold = null;
+    const memoEditor = editors.find(e => e.el.dataset.field === 'memo');
     editors.forEach(e => {
-      details.appendChild(e.el);
-      if (e.el.dataset.field === 'memo' && hasAnswer) details.appendChild(answerFold);
+      if (e.el.dataset.field === 'memo') {
+        memoFold = el('details', 'memo-fold');
+        memoFold.appendChild(el('summary', '', TEXT_FIELDS[0].label));
+        memoFold.appendChild(e.el);
+        details.appendChild(memoFold);
+        if (hasAnswer) details.appendChild(answerFold);
+      } else {
+        details.appendChild(e.el);
+      }
     });
+    // 開いたときに高さを測り直す（閉じた中では測れないため）
+    memoFold.addEventListener('toggle', () => { if (memoFold.open) memoEditor.autosize(); });
     details.addEventListener('toggle', () => {
       if (details.open) editors.forEach(e => e.autosize());
     });
     card.appendChild(details);
+
+    // 完了したら自作日記メモを畳む。ステータスが変わったときだけ切り替え、
+    // 手で開いたものを閉じない。書きかけがあるときは、隠れて気づかなくなるので畳まない。
+    let foldedFor = null;
+    function updateMemoFold() {
+      if (r.status === foldedFor) return;
+      foldedFor = r.status;
+      if (!memoEditor.isDirty()) memoFold.open = r.status !== '完了';
+    }
 
     function refresh() {
       badge.className = 'status ' + r.status;
       badge.textContent = r.status;
       status.refresh();
       editors.forEach(e => e.sync());
+      updateMemoFold();
       updateDraftFlag();
     }
     refresh();
