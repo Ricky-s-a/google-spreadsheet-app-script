@@ -73,11 +73,15 @@
   .msg.conflict { font-size:14px; }
   .editor { margin-top:12px; }
   .editor .label { display:block; }
-  .editor textarea { display:block; width:100%; min-height:4.5em; max-height:60vh; padding:10px; font:inherit;
+  /* 高さは中身に合わせる（autosize）。空のときは1行に畳み、詳細が1画面に収まるようにする */
+  .editor textarea { display:block; width:100%; min-height:1.6em; max-height:60vh; padding:10px; font:inherit;
                      font-size:16px; line-height:1.6; border:1px solid var(--line); border-radius:10px;
                      background:var(--bg); color:var(--text); resize:vertical; }
-  .editor textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  /* 書き始めたら、書きやすい高さまで広げる */
+  .editor textarea:focus { min-height:4.5em; outline:2px solid var(--accent); outline-offset:-1px; }
   .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
+  /* 書いていない欄では、文字数と保存ボタンの行を畳む（詳細を1画面に収めるため） */
+  .editor:not(.editing) .editor-foot { display:none; }
   .editor-foot .msg { flex:1; margin-top:0; }
   /* 競合や保存の失敗のメッセージは、保存ボタンの横の狭い列に入れず、幅いっぱいの行に出す */
   .editor-foot .msg.error { flex:1 0 100%; order:-1; }
@@ -419,7 +423,7 @@
     wrap.dataset.field = field;
     const ta = zh(el('textarea'));
     ta.id = `edit-${++uid}`;
-    ta.rows = 3;
+    ta.rows = 1; // 高さは autosize が中身に合わせる。空のときは1行に畳む
     ta.value = r[field];
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
@@ -446,7 +450,12 @@
       if (!isDirty() && !latest.hidden) resetConflict();
       save.disabled = saving || !isDirty();
       if (counter) counter.textContent = countText(ta.value);
+      // 書いている間（入力中・保存中・知らせがあるとき）だけ、下の行を出す
+      wrap.classList.toggle('editing',
+        saving || isDirty() || msg.textContent !== '' || wrap.contains(document.activeElement));
     };
+    wrap.addEventListener('focusin', update);
+    wrap.addEventListener('focusout', update);
     const changed = () => { update(); onChange(); };
 
     // 競合の表示を元に戻す（保存に成功したとき、または入力を最新の内容に合わせたとき）
