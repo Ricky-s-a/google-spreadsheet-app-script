@@ -3,9 +3,9 @@
 // マージしてよい条件（すべて満たすこと）:
 //   1. テストが通っている（npm test）
 //   2. 止める条件に当たらない（scripts/stop-check.js の結果）
-//   3. 今日の自動マージ PR が上限未満
-//   4. 自動化の PR が、ほかに開いていない（同時に進めるのは1件）
-//   5. 変更したファイルに応じた reviewer が、合格の判定を出している
+//   3. 自動化の PR が、ほかに開いていない（同時に進めるのは1件）
+//   4. 変更したファイルに応じた reviewer が、合格の判定を出している
+//   5. 自動では変更しないファイル（CLAUDE.md・.claude/・reference/）を含まない
 //
 // 使い方（JSON を標準入力に渡す）:
 //   echo '{...}' | node scripts/gate.js
@@ -13,7 +13,6 @@
 const path = require('node:path');
 
 const PASS_WORDS = ['問題なし', 'OK', '整合'];
-const DEFAULT_DAILY_CAP = 2;
 const BRANCH_PREFIX = 'issue-';
 const FAILURE_MARKER = '<!-- automation-failure -->';
 const FAILURE_LIMIT = 3;
@@ -36,11 +35,6 @@ function verdictPasses(text) {
   return PASS_WORDS.some(w => text.includes(w));
 }
 
-function localDateKey(d) {
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
 // 自動化の PR（ブランチ名が issue- で始まる）
 function isAutomationPr(pr) {
   return typeof pr.headRefName === 'string' && pr.headRefName.startsWith(BRANCH_PREFIX);
@@ -48,12 +42,6 @@ function isAutomationPr(pr) {
 
 function findOpenAutomationPrs(prs) {
   return prs.filter(pr => isAutomationPr(pr) && pr.state === 'OPEN');
-}
-
-// 今日（ローカル時間）に作られた自動化の PR の数
-function countTodaysAutomationPrs(prs, now = new Date()) {
-  const today = localDateKey(now);
-  return prs.filter(pr => isAutomationPr(pr) && localDateKey(new Date(pr.createdAt)) === today).length;
 }
 
 // Issue のコメントから、失敗の回数を数える
@@ -76,17 +64,13 @@ function touchesProtected(changedFiles) {
 
 // 判定本体
 function canMerge({ changedFiles = [], verdicts = {}, testsPassed = false, stop = { stop: true, reasons: ['停止の確認がない'] },
-  prs = [], prNumber = null, dailyCap = DEFAULT_DAILY_CAP, now = new Date() }) {
+  prs = [], prNumber = null }) {
   const reasons = [];
   if (testsPassed !== true) reasons.push('テストが通っていない');
   if (stop && stop.stop) reasons.push(...(stop.reasons || ['止める条件に当たっている']));
 
   const protectedHits = touchesProtected(changedFiles);
   if (protectedHits.length > 0) reasons.push(`自動では変更しないファイルを含む（${protectedHits.join(', ')}）`);
-
-  // 判定中の PR 自身は数えない（数えると、上限が2件でも2件目がマージできなくなる）
-  const todays = countTodaysAutomationPrs(prs.filter(pr => pr.number !== prNumber), now);
-  if (todays >= dailyCap) reasons.push(`今日の自動マージの上限（${dailyCap} 件）に達している`);
 
   const others = findOpenAutomationPrs(prs).filter(pr => pr.number !== prNumber);
   if (others.length > 0) reasons.push(`ほかの自動化の PR が開いている（#${others.map(p => p.number).join(', #')}）`);
@@ -99,8 +83,8 @@ function canMerge({ changedFiles = [], verdicts = {}, testsPassed = false, stop 
 }
 
 module.exports = {
-  requiredReviewers, verdictPasses, canMerge, countTodaysAutomationPrs, findOpenAutomationPrs,
-  failureCount, shouldBlockIssue, isAutomationPr, touchesProtected, FAILURE_MARKER, FAILURE_LIMIT, DEFAULT_DAILY_CAP, BRANCH_PREFIX,
+  requiredReviewers, verdictPasses, canMerge, findOpenAutomationPrs,
+  failureCount, shouldBlockIssue, isAutomationPr, touchesProtected, FAILURE_MARKER, FAILURE_LIMIT, BRANCH_PREFIX,
 };
 
 if (require.main === module) {

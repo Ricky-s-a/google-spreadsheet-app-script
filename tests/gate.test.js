@@ -2,11 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const gate = require('../scripts/gate');
 
-const NOW = new Date(2026, 10, 28, 12, 0, 0); // 2026-11-28 12:00（ローカル）
-const TODAY_ISO = new Date(2026, 10, 28, 9, 0, 0).toISOString();
-const YESTERDAY_ISO = new Date(2026, 10, 27, 9, 0, 0).toISOString();
+const CREATED_ISO = new Date(2026, 10, 28, 9, 0, 0).toISOString();
 
-function autoPr(number, { state = 'MERGED', createdAt = TODAY_ISO, branch = 'issue-2-status' } = {}) {
+function autoPr(number, { state = 'MERGED', createdAt = CREATED_ISO, branch = 'issue-2-status' } = {}) {
   return { number, state, createdAt, headRefName: branch };
 }
 
@@ -61,15 +59,7 @@ test('判定が文字列でない、または空なら、合格にしない', ()
   assert.equal(gate.verdictPasses(''), false);
 });
 
-// ---- 上限・同時実行 ----
-
-test('今日の自動化の PR を数える（昨日の分は数えない、通常の PR も数えない）', () => {
-  const prs = [
-    autoPr(1), autoPr(2, { createdAt: YESTERDAY_ISO }),
-    autoPr(3, { branch: 'docs/something' }),
-  ];
-  assert.equal(gate.countTodaysAutomationPrs(prs, NOW), 1);
-});
+// ---- 同時実行 ----
 
 test('開いている自動化の PR を見つける（閉じたものは数えない）', () => {
   const prs = [autoPr(1, { state: 'OPEN' }), autoPr(2, { state: 'MERGED' }), autoPr(3, { state: 'OPEN', branch: 'docs/x' })];
@@ -103,8 +93,6 @@ function base(overrides = {}) {
     stop: { stop: false, reasons: [] },
     prs: [],
     prNumber: 10,
-    dailyCap: 2,
-    now: NOW,
     ...overrides,
   };
 }
@@ -132,24 +120,10 @@ test('停止の確認が無ければ、マージしない（安全側）', () =>
   assert.equal(r.allowed, false);
 });
 
-test('判定中の PR 自身は、今日の件数に数えない（上限2件なら2件目はマージできる）', () => {
-  const prs = [autoPr(9), autoPr(10, { state: 'OPEN' })];
-  const r = gate.canMerge(base({ prs, prNumber: 10, dailyCap: 2 }));
+test('1日の件数に上限はない（同じ日に何件マージしていても、ほかに開いていなければマージしてよい）', () => {
+  const prs = [autoPr(6), autoPr(7), autoPr(8), autoPr(9), autoPr(10, { state: 'OPEN' })];
+  const r = gate.canMerge(base({ prs, prNumber: 10 }));
   assert.equal(r.allowed, true);
-});
-
-test('ほかに今日の PR が2件あれば、3件目はマージしない', () => {
-  const prs = [autoPr(8), autoPr(9), autoPr(10, { state: 'OPEN' })];
-  const r = gate.canMerge(base({ prs, prNumber: 10, dailyCap: 2 }));
-  assert.equal(r.allowed, false);
-  assert.match(r.reasons.join(' '), /上限/);
-});
-
-test('今日の上限に達していれば、マージしない', () => {
-  const prs = [autoPr(1), autoPr(2)];
-  const r = gate.canMerge(base({ prs, dailyCap: 2 }));
-  assert.equal(r.allowed, false);
-  assert.match(r.reasons.join(' '), /上限/);
 });
 
 test('ほかの自動化の PR が開いていれば、マージしない', () => {
