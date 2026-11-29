@@ -466,7 +466,7 @@ function migrateRecords_() {
       if (!findQuestion_(DEFAULT_LANG, no)) { result.skippedUnknown.push(no); continue; }
       const rawStatus = o.status.trim();
       const known = rawStatus === '' || STATUSES.includes(rawStatus);
-      if (!known) result.unknownStatus.push(no); // 想定外のステータスは、空（未着手）として移し、No. をログに出す
+      // 想定外のステータスは、空（未着手）として移す。実際に移した行だけ、No. をログに出す（下）
       const status = known ? rawStatus : '';
       // 完了日は、表示されている文字列のまま移す（画面は「2026-11-20」「2026/11/20」などを読める）
       const rec = { status: status === STATUSES[0] ? '' : status, doneDate: o.doneDate.trim(), memo: o.memo, corrected: o.corrected, expressions: o.expressions };
@@ -481,6 +481,7 @@ function migrateRecords_() {
       for (const f of Object.keys(rec)) values[columns[f]] = rec[f];
       rows.push(values);
       result.migrated.push(no);
+      if (!known) result.unknownStatus.push(no);
     }
     if (rows.length > 0) {
       Sheets.Spreadsheets.Values.append(

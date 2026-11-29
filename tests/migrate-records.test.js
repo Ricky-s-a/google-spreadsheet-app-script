@@ -113,6 +113,15 @@ test('想定外のステータスは、空（未着手）として移し、No. �
   assert.ok(!m.consoleLogs.join('\n').includes('???'));
 });
 
+test('想定外のステータスの No. は、実際に移した行だけに数える（空の行・重複の行は数えない）', () => {
+  const { m } = setup([oldRow('1', '???'), oldRow('2', '???', '', 'メモ'), oldRow('2', '???', '', 'メモ')]);
+  const r = m.api.migrateRecords_();
+  assert.deepEqual(r.skippedEmpty, ['1']);
+  assert.deepEqual(r.skippedDuplicate, ['2']);
+  assert.deepEqual(r.migrated, ['2']);
+  assert.deepEqual(r.unknownStatus, ['2']);
+});
+
 test('移した件数が表示される。ログに出すのは件数と No. だけで、記録の中身は出さない', () => {
   const { m } = setup([oldRow('1', '完了', '2026-11-20', '秘密のメモ', '秘密の添削', '秘密の表現'), oldRow('2', '未着手')]);
   m.api.migrateRecords_();
