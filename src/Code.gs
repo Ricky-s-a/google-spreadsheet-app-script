@@ -430,3 +430,66 @@ function normalizeNewlines_(s) {
 function today_() {
   return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
+
+// ---- 記録の移行（1回きり。Apps Script エディタから手動で実行する） ----
+
+// 今のスプレッドシート（CONFIG の列の定義）にある、自分の記録を、実行したユーザーの記録シートに「言語（DEFAULT_LANG）＋No.」で移す。
+// 末尾が「_」なので、画面（google.script.run）からは呼べない。手順は docs/migration.md を見ること。
+// - 今のスプレッドシートは読むだけ（書き換えない）。
+// - 飛ばすもの：記録が空の問題、記録シートに既に行がある問題（上書きしない）、問題データに無い No.、今のスプレッドシートで No. が重複した2つ目以降。
+//   2回実行しても、行は重複しない（2回目は、既にある行として飛ばす）。
+// - ログには、件数と No. だけを出す（メモなどの文章は出さない）。
+function migrateRecords_() {
+  assertAllowed_();
+  const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet) throw new Error(`移行元のシート「${CONFIG.SHEET_NAME}」が見つかりません。`);
+
+  const firstDataRow = CONFIG.HEADER_ROW + 1;
+  const count = sheet.getLastRow() - CONFIG.HEADER_ROW;
+  const old = count > 0
+    ? sheet.getRange(firstDataRow, CONFIG.FIRST_COL, count, CONFIG.LAST_COL - CONFIG.FIRST_COL + 1).getDisplayValues()
+    : [];
+
+  const id = getRecordSpreadsheetId_();
+  const result = { migrated: [], skippedEmpty: [], skippedExisting: [], skippedUnknown: [], skippedDuplicate: [] };
+  withUserLock_(() => withRecordErrors_(() => {
+    const columns = getRecordColumns_(id);
+    const existing = readRecords_(id);
+    const seen = new Set();
+    const rows = [];
+    for (const cells of old) {
+      const o = {};
+      CONFIG.FIELDS.forEach((f, i) => { o[f] = String(cells[i] === undefined || cells[i] === null ? '' : cells[i]); });
+      const no = o.no.trim();
+      if (no === '') continue;
+      const key = recordKey_(DEFAULT_LANG, no);
+      if (seen.has(key)) { result.skippedDuplicate.push(no); continue; }
+      seen.add(key);
+      if (!findQuestion_(DEFAULT_LANG, no)) { result.skippedUnknown.push(no); continue; }
+      const status = STATUSES.includes(o.status.trim()) ? o.status.trim() : '';
+      const rec = { status: status === STATUSES[0] ? '' : status, doneDate: o.doneDate.trim(), memo: o.memo, corrected: o.corrected, expressions: o.expressions };
+      if (Object.values(rec).every(v => v.trim() === '')) { result.skippedEmpty.push(no); continue; }
+      if (existing.has(key)) { result.skippedExisting.push(no); continue; }
+      const values = new Array(Math.max(...Object.values(columns)) + 1).fill('');
+      values[columns.lang] = DEFAULT_LANG;
+      values[columns.no] = no;
+      for (const f of Object.keys(rec)) values[columns[f]] = rec[f];
+      rows.push(values);
+      result.migrated.push(no);
+    }
+    if (rows.length > 0) {
+      Sheets.Spreadsheets.Values.append(
+        { values: rows }, id, `'${RECORD_SHEET_NAME}'!A1`,
+        { valueInputOption: 'RAW', insertDataOption: 'INSERT_ROWS' },
+      );
+    }
+  }));
+
+  const line = (label, nos) => `${label}：${nos.length}件${nos.length ? '（No. ' + nos.join(', ') + '）' : ''}`;
+  console.log([
+    line('移した', result.migrated), line('記録が空で飛ばした', result.skippedEmpty),
+    line('記録シートに既にあって飛ばした', result.skippedExisting), line('問題データに無くて飛ばした', result.skippedUnknown),
+    line('No. が重複して飛ばした', result.skippedDuplicate),
+  ].join('\n'));
+  return result;
+}
