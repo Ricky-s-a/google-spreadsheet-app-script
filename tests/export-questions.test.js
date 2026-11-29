@@ -68,6 +68,27 @@ test('和訳が途中で改行されていても、セル全体で分ける', ()
   assert.equal(r.translation, 'こんにちは\nお元気ですか');
 });
 
+test('行ごとの組が混ざったセルは、誤って1組として分けず、分けられないとして一覧に回す', () => {
+  const cells = [
+    'a（x）\nb（）',                    // 2行目の和訳が空
+    '読みだけの行\nb（和訳）',           // 1行目が読みだけ
+    'a（x）\nb（y）\nc',                 // 3行目に括弧が無い
+    'a（x）と（y）',                     // 閉じたあとに続きがある（組が2つ）
+    'a（x（y）',                         // 括弧の数が合わない
+  ];
+  for (const cell of cells) {
+    const r = api.splitReadingAndTranslation_(cell);
+    assert.equal(r.ok, false, JSON.stringify(cell));
+    assert.equal(r.reading, cell);
+    assert.equal(r.translation, '');
+  }
+});
+
+test('和訳が途中で改行され、和訳の中に括弧があるセルは、セル全体で分ける', () => {
+  const r = api.splitReadingAndTranslation_('ni hao （こんにちは（丁寧）\nお元気ですか）');
+  assert.deepEqual(r, { ok: true, reading: 'ni hao', translation: 'こんにちは（丁寧）\nお元気ですか' });
+});
+
 test('空のセルは、空の読みと和訳になる（問題にしない）', () => {
   assert.deepEqual(api.splitReadingAndTranslation_(''), { ok: true, reading: '', translation: '' });
   assert.deepEqual(api.splitReadingAndTranslation_(null), { ok: true, reading: '', translation: '' });

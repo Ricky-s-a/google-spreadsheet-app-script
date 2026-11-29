@@ -13,11 +13,9 @@ const EXPORT_LANG = 'zh-CN';
 // 形式で必須の項目（空だと問題として一覧に出す）
 const EXPORT_REQUIRED_FIELDS = ['no', 'category', 'question', 'answer'];
 
-// 「読み（和訳）」の1行を、読みと和訳に分ける。全角（）と半角()の両方を受け付ける。
-const READING_WITH_TRANSLATION = /^([^（(]*?)\s*[（(]([\s\S]*)[）)]\s*$/;
-
-// セル1つ（「読み（和訳）」の形）を、読みと和訳に分ける。
+// セル1つ（「読み（和訳）」の形）を、読みと和訳に分ける。全角（）と半角()の両方を受け付ける。
 // 複数行のセルは、1行ずつ分けて、行ごとに読みと和訳をそろえる（行の数は変えない）。
+// 和訳の中に、対応のとれた括弧があってもよい（例：読み（和訳（補足）））。
 // 分けられないときは、ok: false にして、元の文字を reading に入れる（和訳は空）。
 function splitReadingAndTranslation_(cell) {
   const text = String(cell == null ? '' : cell).replace(/\r\n?/g, '\n').trim();
@@ -27,10 +25,10 @@ function splitReadingAndTranslation_(cell) {
     const readings = [];
     const translations = [];
     for (const part of parts) {
-      const m = READING_WITH_TRANSLATION.exec(part);
-      if (!m || m[1].trim() === '' || m[2].trim() === '') return null;
-      readings.push(m[1].trim());
-      translations.push(m[2].trim());
+      const g = splitAsSingleGroup_(part);
+      if (!g) return null;
+      readings.push(g.reading);
+      translations.push(g.translation);
     }
     return { ok: true, reading: readings.join('\n'), translation: translations.join('\n') };
   };
@@ -40,9 +38,34 @@ function splitReadingAndTranslation_(cell) {
   const byLine = tryParts(lines);
   if (byLine) return byLine;
   // セル全体で1組の「読み（和訳）」の場合（和訳の中で改行されているなど）
-  const whole = tryParts([text]);
+  const whole = splitAsSingleGroup_(text);
   if (whole) return whole;
   return { ok: false, reading: text, translation: '' };
+}
+
+// セル全体を、1組の「読み（和訳）」として分ける。
+// 読みに改行が無く、最初の開き括弧に対応する閉じ括弧が末尾にあるときだけ受け付ける
+// （行ごとに組になったセルが、途中の1行の失敗で、誤って1組として分けられないようにする）。
+function splitAsSingleGroup_(text) {
+  const open = text.search(/[（(]/);
+  if (open <= 0) return null;
+  const reading = text.slice(0, open).trim();
+  if (reading === '' || reading.includes('\n')) return null;
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '（' || ch === '(') {
+      depth++;
+    } else if (ch === '）' || ch === ')') {
+      depth--;
+      if (depth === 0) {
+        if (text.slice(i + 1).trim() !== '') return null; // 閉じたあとに続きがある
+        const translation = text.slice(open + 1, i).trim();
+        return translation === '' ? null : { ok: true, reading, translation };
+      }
+    }
+  }
+  return null;
 }
 
 // 行（項目名のオブジェクト）の一覧から、問題の一覧と、要確認の一覧（分けられない・必須が空・No. の重複）を作る。
