@@ -186,62 +186,41 @@ async function openWithRows(rows) {
   return { page, close: async () => { await context.close(); await srv.close(); } };
 }
 
-test('下までスクロールしても、検索と絞り込みが画面の上に残る', async () => {
-  const { page, close } = await openWithRows(manyRows());
+test('下までスクロールすると「一番上へ戻る」が出て、押すと戻る', async () => {
+  const { page, close } = await openWithRows(manyRows(30));
   try {
+    assert.equal(await page.locator('#to-top').isVisible(), false, '一番上では出さない');
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const box = await page.evaluate(() => {
-      const r = document.getElementById('filters').getBoundingClientRect();
-      return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
-    });
-    assert.equal(box.top, 0, '画面の上に固定する');
-    assert.ok(box.bottom > 0, '絞り込みが表示される（高さが0でない）');
-    // 一番上に戻らなくても、絞り込みを切り替えられる
-    await page.locator('#categories .chip', { hasText: '買い物' }).click();
-    assert.equal(await page.locator('#categories .chip.active').textContent(), '買い物');
+    await page.waitForSelector('#to-top:not([hidden])');
+    const box = await page.locator('#to-top').boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44, `押しやすい大きさ（${Math.round(box.width)}×${Math.round(box.height)}px）`);
+    await page.locator('#to-top').click();
+    await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 5000 });
+    assert.equal(await page.locator('#to-top').isVisible(), false, '戻ったら消える');
   } finally { await close(); }
 });
 
-test('下までスクロールしてから絞り込むと、結果の先頭から見える', async () => {
-  // 40件のうち、後ろの20件が「買い物」。絞り込んだあとも一覧は画面より長いので、
-  // 位置を戻さないと結果の先頭が画面の上に外れる
-  const rows = Array.from({ length: 40 }, (_, i) => ({
-    ...SAMPLE_ROWS[0], no: String(i + 1), category: i < 20 ? '挨拶' : '買い物', status: '未着手', doneDate: '',
-    question: `質問${i + 1}`, questionPinyin: '', answer: '', answerPinyin: '',
-  }));
-  const { page, close } = await openWithRows(rows);
+test('下までスクロールしても、検索と絞り込みは画面を占有しない', async () => {
+  const { page, close } = await openWithRows(manyRows(30));
   try {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.locator('#categories .chip', { hasText: '買い物' }).click();
-    const pos = await page.evaluate(() => {
-      const first = document.querySelector('#list .card:not([hidden])');
-      return {
-        filtersBottom: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
-        firstCardTop: Math.round(first.getBoundingClientRect().top),
-        firstCardNo: first.dataset.no,
-      };
-    });
-    assert.equal(pos.firstCardNo, '21', '該当の先頭が出ている');
-    assert.ok(pos.firstCardTop >= pos.filtersBottom,
-      `先頭のカードは絞り込みの下端より下にある（絞り込みの下端 ${pos.filtersBottom}px、カードの上端 ${pos.firstCardTop}px）`);
-    assert.ok(pos.firstCardTop < 740, '先頭のカードが画面に入っている');
+    const filtersBottom = await page.evaluate(() =>
+      Math.round(document.querySelector('.filters').getBoundingClientRect().bottom));
+    assert.ok(filtersBottom <= 0, `検索と絞り込みが画面に残っている（下端 ${filtersBottom}px）`);
   } finally { await close(); }
 });
 
-test('「続きから」で移動したカードが、固定した検索・絞り込みの下に隠れない', async () => {
-  const { page, close } = await openWithRows(manyRows());
+test('「続きから」で移動したカードが、画面に入る', async () => {
+  const { page, close } = await openWithRows(manyRows(20));
   try {
     await page.locator('#next .next-item').first().click();
     await page.waitForFunction(() => {
       const c = document.querySelector('#list .card[data-no="3"]');
-      return c && Math.abs(c.getBoundingClientRect().top - 148) < 40;
+      return c && c.getBoundingClientRect().top >= 0 && c.getBoundingClientRect().top < 100;
     }, null, { timeout: 5000 });
-    const pos = await page.evaluate(() => ({
-      filtersBottom: Math.round(document.getElementById('filters').getBoundingClientRect().bottom),
-      cardTop: Math.round(document.querySelector('#list .card[data-no="3"]').getBoundingClientRect().top),
-    }));
-    assert.ok(pos.cardTop >= pos.filtersBottom,
-      `カードは絞り込みの下端より下にある（絞り込みの下端 ${pos.filtersBottom}px、カードの上端 ${pos.cardTop}px）`);
+    const top = await page.evaluate(() =>
+      Math.round(document.querySelector('#list .card[data-no="3"]').getBoundingClientRect().top));
+    assert.ok(top >= 0 && top < 740, `カードの上端 ${top}px`);
   } finally { await close(); }
 });
 
