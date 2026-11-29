@@ -160,10 +160,11 @@ function exportQuestions() {
 
   const problemList = result.problems.length === 0
     ? '<p>要確認の行はありません。</p>'
-    : '<p>要確認の行（手で直す）：</p><ul>' +
+    : '<p>要確認の行（手で直す）：' + result.problems.length + '件</p>' +
+      '<div style="max-height:140px;overflow:auto"><ul>' +
       result.problems.map(p =>
         '<li>No.' + escapeHtml_(p.no) + '：' + escapeHtml_(p.field) + '（' + escapeHtml_(p.reason) + '）</li>').join('') +
-      '</ul>';
+      '</ul></div>';
   const html = HtmlService.createHtmlOutput(
     '<p>' + result.questions.length + '件の問題を書き出しました。下の文を、src/Questions.gs として保存してください。</p>' +
     problemList +
