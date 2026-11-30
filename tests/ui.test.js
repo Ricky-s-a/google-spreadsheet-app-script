@@ -280,7 +280,7 @@ test('最初から「完了」のカードでは、自作日記メモを折り�
     const fold = page.locator('#list .card').first().locator('.memo-fold');
     assert.equal(await fold.evaluate(d => d.open), false, '「完了」では折りたたむ');
     assert.equal(await fold.locator('summary').textContent(), '自作日記メモ');
-    assert.equal(await fold.locator('textarea').isVisible(), false);
+    assert.equal(await fold.locator('.editor textarea').isVisible(), false);
   } finally { await close(); }
 });
 
@@ -302,7 +302,7 @@ test('「完了」以外のカードでは、自作日記メモを開いたま�
     await page.locator('#list .card > details').nth(1).evaluate(d => { d.open = true; });
     const fold = page.locator('#list .card').nth(1).locator('.memo-fold');
     assert.equal(await fold.evaluate(d => d.open), true);
-    assert.equal(await fold.locator('textarea').isVisible(), true);
+    assert.equal(await fold.locator('.editor textarea').isVisible(), true);
   } finally { await close(); }
 });
 
@@ -324,13 +324,49 @@ test('書きかけがあるときは、「完了」にしても自作日記メ�
   try {
     await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
     const card = page.locator('#list .card').nth(2);
-    await card.locator('.memo-fold textarea').fill('書きかけの文章');
+    await card.locator('.memo-fold .editor textarea').fill('書きかけの文章');
     await card.locator('.status-buttons button', { hasText: '完了' }).click();
     await page.waitForFunction(() =>
       document.querySelectorAll('#list .card')[2].querySelector('.status.完了') !== null,
       null, { timeout: 5000 });
     assert.equal(await card.locator('.memo-fold').evaluate(d => d.open), true, '書きかけは折りたたまない');
   } finally { await close(); }
+});
+
+// ---- AIに添削を頼む文章（#47） ----
+
+test('自作日記メモが空のときは、案内を出すだけで、文章は作らない', async () => {
+  const { page, close } = await openPage();
+  try {
+    await openCardDetails(page);
+    const card = page.locator('#list .card').first();
+    await card.locator('.ai-prompt-btn').click();
+    assert.equal(await card.locator('.ai-prompt-box').isVisible(), false);
+    assert.match(await card.locator('.ai-prompt .msg').textContent(), /自作日記メモを書いてから/);
+  } finally { await close(); }
+});
+
+test('自作日記メモを書いてから押すと、問題・モデル回答・メモを含む文章が出て、クリップボードにコピーされる', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const page = await context.newPage();
+  try {
+    await page.goto(server.url);
+    await page.waitForLoadState('domcontentloaded');
+    await openCardDetails(page); // 1枚目（No.1、你好吗？）
+    const card = page.locator('#list .card').first();
+    await card.locator('.memo-fold .editor textarea').fill('我很好，你呢？');
+    await card.locator('.ai-prompt-btn').click();
+    const box = card.locator('.ai-prompt-box');
+    await box.waitFor({ state: 'visible' });
+    const text = await box.locator('textarea').inputValue();
+    assert.match(text, /你好吗？/, '質問を含む');
+    assert.match(text, /我很好。/, 'モデル回答を含む');
+    assert.match(text, /我很好，你呢？/, '自分のメモを含む');
+    await page.waitForFunction(() => document.querySelector('.ai-prompt .msg').textContent.includes('コピーしました'));
+    const clip = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+    assert.equal(clip, text);
+  } finally { await context.close(); }
 });
 
 // ---- 詳細を開いたときの高さと保存の行 ----
