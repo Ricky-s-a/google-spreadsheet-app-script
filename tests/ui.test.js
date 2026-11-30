@@ -54,6 +54,68 @@ test('幅360pxで、見出しと進捗が1行に収まる', async () => {
   } finally { await close(); }
 });
 
+test('ライトモードとダークモードの両方で、文字と背景のコントラストが 4.5:1 以上', async () => {
+  const rows = [
+    { ...SAMPLE_ROWS[0], status: '完了' },
+    { ...SAMPLE_ROWS[1], status: '勉強中' },
+    { ...SAMPLE_ROWS[2], status: '未着手' },
+    { ...SAMPLE_ROWS[0], no: '4', status: '復習中' },
+  ];
+  for (const colorScheme of ['light', 'dark']) {
+    const { page, close } = await openWithRows(rows, { colorScheme });
+    try {
+      // .draft-flag、.save、.save.danger、.msg.error、.answer-fold の summary を表示させる
+      await openCardDetails(page, 2);
+      await page.evaluate(() => {
+        window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '3', memo: '最新' } } });
+      });
+      await page.locator('#list .card').nth(2).locator('.editor textarea').first().fill('下書き');
+      await page.locator('#list .card').nth(2).locator('.save').first().click();
+      await page.waitForSelector('.msg.conflict');
+
+      const ratios = await page.evaluate(() => {
+        const parseRgb = str => str.match(/[\d.]+/g).map(Number);
+        const lum = ([r, g, b]) => {
+          const toLin = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+          return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        };
+        const bgOf = el => {
+          for (let cur = el; cur; cur = cur.parentElement) {
+            const c = parseRgb(getComputedStyle(cur).backgroundColor);
+            if (c.length < 4 || c[3] > 0) return c;
+          }
+          return [255, 255, 255];
+        };
+        const contrast = sel => {
+          const el = document.querySelector(sel);
+          const fg = parseRgb(getComputedStyle(el).color);
+          const bg = bgOf(el);
+          const [l1, l2] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+          return { sel, ratio: +((l1 + 0.05) / (l2 + 0.05)).toFixed(2) };
+        };
+        return [
+          '#chips .chip.active',
+          '#categories .chip.active',
+          '.status.完了',
+          '.status.勉強中',
+          '.status.未着手',
+          '.status.復習中',
+          '.draft-flag:not([hidden])',
+          '#list .card > details > summary',
+          '.answer-fold > summary',
+          '.save.danger',
+          '.msg.conflict',
+          '.filter-label',
+          '.progress',
+        ].map(contrast);
+      });
+      for (const { sel, ratio } of ratios) {
+        assert.ok(ratio >= 4.5, `${colorScheme} モードの ${sel} のコントラスト比が不足: ${ratio}:1`);
+      }
+    } finally { await close(); }
+  }
+});
+
 test('質問のカードが、件数分だけ表示される', async () => {
   const { page, close } = await openPage();
   try {
