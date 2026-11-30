@@ -74,18 +74,17 @@ const CONFIG = {
 
 ### clasp でコードを反映する（任意）
 
-貼り付けの代わりに、コマンドラインから `src/` をそのまま Apps Script に反映できます。本番を直接書き換えるので、手元で手動で実行します（自動化には入れません）。
+貼り付けの代わりに、コマンドラインから `src/` をそのまま Apps Script に反映できます。本番を直接書き換えるので、自分の手元で実行します（自動化には入れません）。
 
 1. 事前に、[Apps Script API](https://script.google.com/home/usersettings) をオンにする
 2. `npm i -g @google/clasp` を実行し、`clasp login` でログインする
-3. リポジトリ直下に `.clasp.json` を作る（`{"scriptId": "<スクリプトID>", "rootDir": "src"}`）。スクリプト ID は、エディタの「プロジェクトの設定」にあります
+3. リポジトリ直下に `.clasp.json` を作る（`{"scriptId": "<スクリプトID>", "rootDir": "src"}`）。スクリプト ID は、エディタの「プロジェクトの設定」で確認する
 4. `clasp status` で反映されるファイルを確認し、`clasp push` で反映する
 
-- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしないでください（`.clasp.json` は `.gitignore` に入っています）
-- `clasp push` は `src/appsscript.json`（公開範囲と権限）も上書きします。反映の前に、中身を確認してください
-- `ALLOWED_USERS`（スクリプト プロパティ）は、`clasp push` では変わりません
-- 反映したあとの本番への切り替えは、上の「以前のバージョンから更新する場合」の手順3・4と同じです
-
+- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしない（`.clasp.json` は `.gitignore` に入っています）
+- `clasp push` は `src/appsscript.json` も上書きする。反映の前に、`src/appsscript.json` の中身（公開範囲と権限）を確認する。公開範囲は、「次のユーザーとして実行：ウェブアプリにアクセスしているユーザー」「アクセスできるユーザー：Google アカウントを持つ全員」になる。使える人は `ALLOWED_USERS` で絞る
+- `ALLOWED_USERS`（スクリプト プロパティ）は、`clasp push` では変わらない
+- 反映したあとの本番への切り替えは、上の「以前のバージョンから更新する場合」の手順3・4と同じ
 ## 使い方
 
 ### 見る・探す
