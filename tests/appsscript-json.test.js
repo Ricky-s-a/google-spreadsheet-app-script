@@ -54,7 +54,7 @@ test('doGet と、画面から呼べるすべての関数が、最初に権限�
     found.push(m[1]);
     const firstLine = m[2].split('\n').find(l => l.trim() && !l.trim().startsWith('//')).trim();
     assert.ok(
-      firstLine === 'assertAllowed_();' || firstLine === 'if (!isAllowed_()) {',
+      /^assertAllowed_\([^)]*\);$/.test(firstLine) || firstLine === 'if (!isAllowed_()) {',
       `${m[1]} の最初の処理が権限の確認ではない: ${firstLine}`
     );
   }

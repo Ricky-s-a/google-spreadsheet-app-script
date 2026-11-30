@@ -28,14 +28,17 @@ function doGet() {
   const tpl = HtmlService.createTemplateFromFile('index');
   // </script> などで画面が壊れないように < をエスケープする
   let rows;
+  let viewer;
   try {
     rows = getRows_();
+    viewer = getViewerToken_();
   } catch (err) {
     // 利用者に見せてよいメッセージ（権限の不足など）だけを画面に出す。それ以外は、内部の詳細を見せずに、そのまま投げる
     if (err && err.userFacing) return HtmlService.createHtmlOutput(String(err.message).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'));
     throw err;
   }
   tpl.dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
+  tpl.viewerJson = JSON.stringify(viewer).replace(/</g, '\\u003c');
   return tpl.evaluate()
     .setTitle('中国語3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -43,8 +46,10 @@ function doGet() {
 
 // ステータスを変更する（画面から呼ぶ）。
 // 「完了」にしたら、完了日を今日の日付にする（最後に完了した日）。「完了」から別のステータスに戻しても、完了日は消さない。
-function updateStatus(no, status) {
-  assertAllowed_();
+// viewer は、画面を開いたときに渡した印（getViewerToken_）。
+function updateStatus(no, status, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
+  assertSameViewer_(viewer);
   if (!STATUSES.includes(status)) {
     throw new Error('ステータスの値が正しくありません。');
   }
@@ -56,8 +61,10 @@ function updateStatus(no, status) {
 // 自作日記メモ・添削後・表現を更新する（画面から呼ぶ）。
 // baseText は、画面で編集を始めたとき（または前回保存したとき）の値。
 // 今のセルの値と違うときは、ほかの場所（PCなど）で変更されているので保存せず、最新の行を返す。
-function updateText(no, field, text, baseText) {
-  assertAllowed_();
+// viewer は、画面を開いたときに渡した印（getViewerToken_）。
+function updateText(no, field, text, baseText, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
+  assertSameViewer_(viewer);
   if (!EDITABLE_TEXT_FIELDS.includes(field)) {
     throw new Error('この項目は編集できません。');
   }
@@ -90,8 +97,47 @@ function isAllowed_() {
   return getAllowedUsers_().includes(me);
 }
 
-function assertAllowed_() {
-  if (!isAllowed_()) throw new Error('アクセス権がありません。');
+function assertAllowed_(message = 'アクセス権がありません。') {
+  if (!isAllowed_()) throw new Error(message);
+}
+
+// ---- 画面を開いたユーザーと、保存を呼んだユーザーが同じかの確認 ----
+
+// ブラウザで複数の Google アカウントにログインしていると、画面（doGet）は開いたアカウントで動くのに、
+// 保存（google.script.run）はブラウザの既定のアカウントで動くことがある（Apps Script の制限）。
+// そのままだと、別のアカウントの記録シートを読んで競合し続けたり、そこに書いたりする（#60）。
+// 画面を開いたときに、そのユーザーの印を渡し、保存のときに、呼んだユーザーの印と同じかを確かめる。
+const VIEWER_KEY = 'VIEWER_TOKEN'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
+// 画面では「保存できませんでした：」のあとに出る。シークレット モードでは下書き（localStorage）が引き継がれないので、先にコピーしてもらう
+const MULTI_ACCOUNT_HINT = 'ブラウザで複数のアカウントにログインしていると起きることがあります。'
+  + '入力中の文章があればコピーしてから、シークレット モードで、使うアカウントだけにログインして開き直してください。';
+const VIEWER_MESSAGES = {
+  stale: '画面が古くなっています。画面を読み込み直してから、もう一度操作してください（入力中の文章は下書きとして残ります）。',
+  mismatch: '画面を開いた Google アカウントと、保存に使われたアカウントが違います。' + MULTI_ACCOUNT_HINT,
+  // 保存が、許可されていない既定のアカウントで動いたとき（画面は開けているので、ただの「アクセス権がありません」では分からない）
+  denied: 'アクセス権がありません。保存に別の Google アカウントが使われた可能性があります。' + MULTI_ACCOUNT_HINT,
+};
+
+// 画面を開いたユーザーの印（ランダムな文字列。トークン）を返す。無ければ作って、ユーザーのプロパティに保存する。
+// ほとんどの場合は既にあるので、まずロックなしで読み、無いときだけロックの中で確かめてから作る（同時に開いても1つにする）。
+function getViewerToken_() {
+  assertAllowed_();
+  const read = () => withRecordErrors_(() => PropertiesService.getUserProperties().getProperty(VIEWER_KEY));
+  const saved = read();
+  if (saved) return saved;
+  return withUserLock_(() => read() || withRecordErrors_(() => {
+    const token = Utilities.getUuid();
+    PropertiesService.getUserProperties().setProperty(VIEWER_KEY, token);
+    return token;
+  }));
+}
+
+// 保存（画面から呼ぶ関数）で、許可の確認（assertAllowed_）の直後に呼ぶ。画面を開いたユーザーと同じかの確認。
+// 記録シートを開く・作る・書くより前に止める（別のアカウントのドライブには、何も作らない・書かない）
+function assertSameViewer_(viewer) {
+  if (typeof viewer !== 'string' || viewer === '' || viewer.length > 100) throw new Error(VIEWER_MESSAGES.stale);
+  const token = withRecordErrors_(() => PropertiesService.getUserProperties().getProperty(VIEWER_KEY));
+  if (token !== viewer) throw new Error(VIEWER_MESSAGES.mismatch);
 }
 
 // ---- 問題データ ----
