@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
-const { startServer, SAMPLE_ROWS } = require('./helpers/app-server');
+const { startServer, SAMPLE_ROWS, SAMPLE_VIEWER } = require('./helpers/app-server');
 
 let browser;
 let server;
@@ -492,6 +492,19 @@ test('保存すると「保存しました」が出る', async () => {
     await page.waitForFunction(() =>
       document.querySelector('.editor-foot .msg').textContent === '保存しました');
     assert.equal(await page.locator('.save').first().isDisabled(), true, '保存後は保存できない');
+  } finally { await close(); }
+});
+
+test('保存（文章・ステータス）では、画面を開いたときに受け取ったユーザーの印を送る', async () => {
+  const { page, close } = await openPage();
+  try {
+    await openCardDetails(page);
+    await page.locator('.editor textarea').first().fill('今日は雨でした。');
+    await page.locator('.save').first().click();
+    await page.locator('.status-buttons button[data-status="勉強中"]').first().click();
+    await page.waitForFunction(() => window.__calls.length === 2);
+    const calls = await page.evaluate(() => window.__calls.map(c => [c.name, c.args[c.args.length - 1]]));
+    assert.deepEqual(calls, [['updateText', SAMPLE_VIEWER], ['updateStatus', SAMPLE_VIEWER]]);
   } finally { await close(); }
 });
 
