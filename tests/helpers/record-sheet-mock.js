@@ -35,7 +35,14 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const env = { activeUser };
   const log = [];                 // 呼ばれた順の記録（'lock'、'getProperty'、'create' など）
   const files = new Map();        // id → { trashed, deleted, grid }
-  const userProps = new Map();
+  const userProps = new Map();    // 最初のユーザー（activeUser）のプロパティ
+  const propsByUser = new Map([[activeUser, userProps]]); // ユーザーのプロパティは、ユーザーごとに別（env.activeUser を変えると切り替わる）
+  const propsOf = () => {
+    if (!propsByUser.has(env.activeUser)) propsByUser.set(env.activeUser, new Map());
+    return propsByUser.get(env.activeUser);
+  };
+  const templates = [];           // doGet が作ったテンプレート（画面に渡した値を確かめる）
+  let nextUuid = 1;
   const scriptProps = new Map([['ALLOWED_USERS', allowedUsers]]);
   const counters = { create: 0, standardServices: 0 };
   const writes = [];              // 書き込みの記録（kind、range、valueInputOption、values）
@@ -83,11 +90,12 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       getUserProperties: () => ({
         getProperty(k) {
           log.push('getProperty');
-          const value = userProps.has(k) ? userProps.get(k) : null;
+          const props = propsOf();
+          const value = props.has(k) ? props.get(k) : null;
           if (hooks.afterGetProperty) hooks.afterGetProperty();
           return value;
         },
-        setProperty(k, v) { log.push('setProperty'); userProps.set(k, v); },
+        setProperty(k, v) { log.push('setProperty'); propsOf().set(k, v); },
       }),
     },
     LockService: {
@@ -175,10 +183,15 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
         if (fmt !== 'yyyy-MM-dd') throw new Error(`モック未対応の書式: ${fmt}`);
         return clock.dates[zone] || '0000-00-00';
       },
+      getUuid: () => `uuid-${nextUuid++}`,
     },
     HtmlService: {
       createHtmlOutput: html => ({ html }),
-      createTemplateFromFile: () => ({ evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) }),
+      createTemplateFromFile: () => {
+        const tpl = { evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) };
+        templates.push(tpl);
+        return tpl;
+      },
     },
     console: { error() {}, log(...a) { consoleLogs.push(a.join(' ')); } },
   };
@@ -221,18 +234,27 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
   const api = sandbox.__api;
   const plain = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x))); // assert で比べられる形にする
+  // 保存の呼び出しで viewer を省いたときは、今のユーザーが画面を開いたときの印を使う（画面を開いてから保存する、ふつうの場面）。
+  // 印が無ければ、画面を開いたときと同じように作っておく（呼び出しの記録 log には残さない）。
+  // 印を確かめるテストでは、viewer を明示して渡す。
+  const viewerArgs = args => {
+    if (args.length > 0) return args;
+    const props = propsOf();
+    if (!props.has(api.VIEWER_KEY)) props.set(api.VIEWER_KEY, `uuid-${nextUuid++}`);
+    return [props.get(api.VIEWER_KEY)];
+  };
 
   return {
     api: {
       getRows_: () => plain(api.getRows_()),
-      updateStatus: (no, status) => plain(api.updateStatus(no, status)),
-      updateText: (no, field, text, base) => plain(api.updateText(no, field, text, base)),
+      updateStatus: (no, status, ...viewer) => plain(api.updateStatus(no, status, ...viewerArgs(viewer))),
+      updateText: (no, field, text, base, ...viewer) => plain(api.updateText(no, field, text, base, ...viewerArgs(viewer))),
       doGet: () => plain(api.doGet()),
       migrateRecords_: () => plain(api.migrateRecords_()),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
@@ -242,7 +264,10 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       RECORD_FIELDS: plain(api.RECORD_FIELDS),
       RECORD_ID_KEY: api.RECORD_ID_KEY,
       RECORD_MESSAGES: plain(api.RECORD_MESSAGES),
+      VIEWER_KEY: api.VIEWER_KEY,
+      VIEWER_MESSAGES: plain(api.VIEWER_MESSAGES),
     },
+    templates, propsOf,
     questions: () => vm.runInContext('QUESTIONS', sandbox),
     env, log, consoleLogs, oldCalls, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
     isLockHeld: () => lockHeld,

@@ -65,6 +65,67 @@ test('ALLOWED_USERS にカンマ区切りで複数指定できる', () => {
   assert.doesNotThrow(() => m.api.updateStatus('1', '勉強中'));
 });
 
+// ---- 画面を開いたアカウントと、保存を呼んだアカウント（#60） ----
+
+// 画面（doGet）が渡した印
+function viewerOf(m) {
+  return JSON.parse(m.templates[m.templates.length - 1].viewerJson);
+}
+
+test('画面を開くと、ユーザーの印が画面に渡され、その印で保存できる。開き直しても印は変わらない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'メモ']]);
+  m.api.doGet();
+  const viewer = viewerOf(m);
+  assert.equal(m.userProps.get(m.api.VIEWER_KEY), viewer);
+  m.api.doGet();
+  assert.equal(viewerOf(m), viewer);
+  assert.equal(m.api.updateText('1', 'memo', '新しい', 'メモ', viewer).ok, true);
+  assert.equal(m.api.updateStatus('1', '完了', viewer).ok, true);
+  assert.equal(rec(m, id, 2).memo, '新しい');
+});
+
+test('別のアカウントで保存が呼ばれたときは、保存せず、そのアカウントのドライブに何も作らない', () => {
+  const { m, id } = setup([['zh-CN', '1', '完了', '', '', '', '移行した表現']], { allowedUsers: `tester@example.com,${OTHER}` });
+  m.api.doGet();
+  const viewer = viewerOf(m);
+  m.env.activeUser = OTHER; // 保存の呼び出しだけが、ブラウザの既定のアカウント（どちらも許可済み）で動いた場面
+  m.counters.create = 0;
+  m.log.length = 0;
+  for (const call of [
+    () => m.api.updateText('1', 'expressions', '画面で直した表現', '移行した表現', viewer),
+    () => m.api.updateStatus('1', '勉強中', viewer),
+  ]) {
+    assert.throws(call, { message: m.api.VIEWER_MESSAGES.mismatch });
+  }
+  assert.equal(m.counters.create, 0);
+  assert.deepEqual(m.log.filter(x => x !== 'getProperty'), []); // ロックも、記録シートも、触っていない
+  assert.deepEqual(m.writes, []);
+  assert.equal(rec(m, id, 2).expressions, '移行した表現');
+});
+
+test('保存が、許可されていない既定のアカウントで呼ばれたときは、複数アカウントの案内を出し、何も触らない', () => {
+  const { m } = setup([['zh-CN', '1', '完了', '', '', '', '移行した表現']]);
+  m.api.doGet();
+  const viewer = viewerOf(m);
+  m.env.activeUser = OTHER; // OTHER は ALLOWED_USERS に無い
+  m.log.length = 0;
+  assert.throws(() => m.api.updateText('1', 'expressions', 'x', '移行した表現', viewer), { message: m.api.VIEWER_MESSAGES.denied });
+  assert.match(m.api.VIEWER_MESSAGES.denied, /アクセス権がありません/);
+  assert.deepEqual(m.log, []);
+  assert.deepEqual(m.writes, []);
+});
+
+test('印が無い・違う呼び出し（読み込み直す前の古い画面など）は、保存しない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'メモ']]);
+  m.api.doGet();
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', 'メモ', undefined), { message: m.api.VIEWER_MESSAGES.stale });
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', 'メモ', null), { message: m.api.VIEWER_MESSAGES.stale });
+  assert.throws(() => m.api.updateStatus('1', '完了', ''), { message: m.api.VIEWER_MESSAGES.stale });
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', 'メモ', 'uuid-other'), { message: m.api.VIEWER_MESSAGES.mismatch });
+  assert.deepEqual(m.writes, []);
+  assert.equal(rec(m, id, 2).memo, 'メモ');
+});
+
 // ---- ステータスと完了日 ----
 
 test('既存の行：ステータスが、正しい行・見出しの列に書かれる（ほかの問題の行は変わらない）', () => {

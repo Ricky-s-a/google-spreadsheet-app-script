@@ -1,5 +1,5 @@
 // src/index.html を、Apps Script の外でブラウザ表示するためのローカルサーバー。
-// - テンプレートの <?!= dataJson ?> を、架空のサンプルデータで置き換える（実データは使わない）
+// - テンプレートの <?!= dataJson ?> と <?!= viewerJson ?> を、架空のサンプルで置き換える（実データは使わない）
 // - google.script.run は偽物に置き換え、呼ばれた内容を記録する
 const fs = require('node:fs');
 const http = require('node:http');
@@ -58,11 +58,16 @@ const FAKE_GOOGLE = `
 })();
 `;
 
+// 画面を開いたユーザーの印（架空）
+const SAMPLE_VIEWER = 'viewer-sample';
+
 function renderIndex(rows = SAMPLE_ROWS) {
   const html = fs.readFileSync(INDEX_HTML, 'utf8');
   const dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
-  const rendered = html.replace('<?!= dataJson ?>', dataJson);
-  if (rendered === html) throw new Error('src/index.html のテンプレート（<?!= dataJson ?>）が見つかりません');
+  const withData = html.replace('<?!= dataJson ?>', dataJson);
+  if (withData === html) throw new Error('src/index.html のテンプレート（<?!= dataJson ?>）が見つかりません');
+  const rendered = withData.replace('<?!= viewerJson ?>', JSON.stringify(SAMPLE_VIEWER));
+  if (rendered === withData) throw new Error('src/index.html のテンプレート（<?!= viewerJson ?>）が見つかりません');
   // google.script.run の偽物は、画面のスクリプトより前に読み込む
   return rendered.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
 }
@@ -87,4 +92,4 @@ function startServer({ rows } = {}) {
   });
 }
 
-module.exports = { startServer, SAMPLE_ROWS, renderIndex };
+module.exports = { startServer, SAMPLE_ROWS, SAMPLE_VIEWER, renderIndex };

@@ -156,6 +156,8 @@
     { field: 'expressions', label: '表現' },
   ];
   const rows = <?!= dataJson ?>;
+  // 画面を開いたユーザーの印。保存のときに送り、サーバーで、保存を呼んだユーザーと同じかを確かめる（複数アカウントの対策）
+  const VIEWER = <?!= viewerJson ?>;
   // textarea は改行を \n に変えるので、サーバーの値も \n にそろえる（そろえないと、触らなくても「下書きあり」になる）
   const normalizeNewlines = text => text.replace(/\r\n?/g, '\n');
   const normalizeRow = r => { TEXT_FIELDS.forEach(f => { r[f.field] = normalizeNewlines(String(r[f.field] || '')); }); return r; };
@@ -410,7 +412,7 @@
       buttons.forEach(b => { b.disabled = true; });
       showMsg(msg, '保存中…');
       try {
-        const res = await callServer('updateStatus', r.no, s);
+        const res = await callServer('updateStatus', r.no, s, VIEWER);
         applyServerRow(r, res.row, ['status', 'doneDate']);
         showMsg(msg, '保存しました', 'ok');
       } catch (err) {
@@ -591,7 +593,7 @@
       save.classList.add('saving');
       showMsg(msg, '保存中…');
       try {
-        const res = await callServer('updateText', r.no, field, ta.value, base);
+        const res = await callServer('updateText', r.no, field, ta.value, base, VIEWER);
         applyServerRow(r, res.row, [field]);
         base = res.row[field];
         if (res.ok || !isDirty()) {
