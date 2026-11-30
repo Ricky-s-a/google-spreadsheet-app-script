@@ -304,6 +304,14 @@ test('基準値と同じなら保存できる。基準値が改行を含むと�
   assert.equal(rec(m, id, 2).memo, '新しい');
 });
 
+test('記録の値が CRLF のままでも、読み込みでは LF にそろって返り、LF の基準値での保存は競合にならない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'あ\r\nい\rう']]);
+  assert.equal(m.api.getRows_().find(r => r.no === '1').memo, 'あ\nい\nう');
+  const res = m.api.updateText('1', 'memo', '新しい', 'あ\nい\nう');
+  assert.equal(res.ok, true);
+  assert.equal(rec(m, id, 2).memo, '新しい');
+});
+
 test('記録に行が無いときは、基準値が空なら保存できる。空でなければ競合（ほかの場所で消された）', () => {
   const a = setup([]);
   assert.equal(a.m.api.updateText('1', 'memo', '新しい', '').ok, true);

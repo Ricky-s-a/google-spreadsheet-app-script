@@ -375,7 +375,8 @@ function recordFromRow_(row, columns) {
   };
   return {
     status: cell('status').trim(), doneDate: cell('doneDate'),
-    memo: cell('memo'), corrected: cell('corrected'), expressions: cell('expressions'),
+    memo: normalizeNewlines_(cell('memo')), corrected: normalizeNewlines_(cell('corrected')),
+    expressions: normalizeNewlines_(cell('expressions')),
   };
 }
 
