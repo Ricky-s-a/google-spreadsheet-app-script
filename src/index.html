@@ -678,7 +678,7 @@
   // 自作日記メモの下に、ボタンと（押すと出る）依頼文の欄を作る
   function aiPromptSection(r, memoEditor) {
     const wrap = el('div', 'ai-prompt');
-    const btn = el('button', 'ai-prompt-btn', 'AIに添削を頼む文章をコピーする');
+    const btn = el('button', 'ai-prompt-btn', 'AI依頼文をコピー');
     btn.type = 'button';
     const msg = el('div', 'msg');
     msg.setAttribute('role', 'status');
@@ -704,7 +704,7 @@
       ta.style.height = 'auto';
       ta.style.height = ta.scrollHeight + 2 + 'px';
       const ok = await copyText(ta, text);
-      showMsg(msg, ok ? 'コピーしました。AIに貼り付けてください。' : '自動でコピーできませんでした。上の文章を選んでコピーしてください。', ok ? 'ok' : 'error');
+      showMsg(msg, ok ? 'コピーしました。AIに貼り付けてください。' : '自動でコピーできませんでした。上の依頼文を選んでコピーしてください。', ok ? 'ok' : 'error');
     });
 
     return wrap;
