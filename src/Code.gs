@@ -82,9 +82,12 @@ function updateText(no, field, text, baseText, viewer) {
 
 // ---- 権限 ----
 
-// 閲覧を許可するメールアドレス（カンマ区切り）。
+// 使ってよい（閲覧・保存できる）メールアドレス（カンマ区切り）。
 // リポジトリに書かないため、Apps Script の「プロジェクトの設定 → スクリプト プロパティ」に
-// キー「ALLOWED_USERS」で設定する。未設定の場合は全員閲覧不可。
+// キー「ALLOWED_USERS」で設定する。未設定の場合は誰も使えない。
+// 「*」だけを入れると、Google アカウントでログインした人なら誰でも使える（記録は、各自のドライブに分かれる。#46）。
+const ALLOW_EVERYONE = '*';
+
 function getAllowedUsers_() {
   return (PropertiesService.getScriptProperties().getProperty('ALLOWED_USERS') || '')
     .split(',')
@@ -92,9 +95,12 @@ function getAllowedUsers_() {
     .filter(Boolean);
 }
 
+// メールアドレスが取れない（空）ときは、「*」でも許可しない
 function isAllowed_() {
   const me = Session.getActiveUser().getEmail();
-  return getAllowedUsers_().includes(me);
+  if (!me) return false;
+  const allowed = getAllowedUsers_();
+  return allowed.includes(ALLOW_EVERYONE) || allowed.includes(me);
 }
 
 function assertAllowed_(message = 'アクセス権がありません。') {
