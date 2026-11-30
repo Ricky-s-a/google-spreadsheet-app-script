@@ -81,10 +81,11 @@ const CONFIG = {
 3. リポジトリ直下に `.clasp.json` を作る（`{"scriptId": "<スクリプトID>", "rootDir": "src"}`）。スクリプト ID は、エディタの「プロジェクトの設定」で確認する
 4. `clasp status` で反映されるファイルを確認し、`clasp push` で反映する
 
-- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしない（`.clasp.json` は `.gitignore` に入っています）
+- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしない（`.clasp.json` は `.gitignore` に入っている）
 - `clasp push` は `src/appsscript.json` も上書きする。反映の前に、`src/appsscript.json` の中身（公開範囲と権限）を確認する。公開範囲は、「次のユーザーとして実行：ウェブアプリにアクセスしているユーザー」「アクセスできるユーザー：Google アカウントを持つ全員」になる。使える人は `ALLOWED_USERS` で絞る
 - `ALLOWED_USERS`（スクリプト プロパティ）は、`clasp push` では変わらない
 - 反映したあとの本番への切り替えは、上の「以前のバージョンから更新する場合」の手順3・4と同じ
+
 ## 使い方
 
 ### 見る・探す
