@@ -3,7 +3,7 @@
 // { todo: 'Issue #n' } の項目は、その Issue を直すまで失敗しても数えない（直したら外す）。
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const { startServer, SAMPLE_ROWS } = require('./helpers/app-server');
 
 let browser;
@@ -192,9 +192,9 @@ function manyRows(count = 20) {
   }));
 }
 
-async function openWithRows(rows) {
+async function openWithRows(rows, options = {}) {
   const srv = await startServer({ rows });
-  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP' });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ja-JP', ...options });
   const page = await context.newPage();
   await page.goto(srv.url);
   return { page, close: async () => { await context.close(); await srv.close(); } };
@@ -543,6 +543,72 @@ test('競合のとき、最新の内容が空なら「（空欄）」を日本�
     const body = page.locator('.latest .latest-body').first();
     assert.equal(await body.textContent(), '（空欄）');
     assert.equal(await body.getAttribute('lang'), 'ja');
+  } finally { await close(); }
+});
+
+test('競合後の再読み込みでも、最新内容を確認してから上書き保存できる', async () => {
+  const latest = 'シートの最新内容';
+  const rows = [{ ...SAMPLE_ROWS[0], status: '未着手', memo: latest }];
+  const { page, close } = await openWithRows(rows, devices['Pixel 5']);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:zh-CN:1:memo',
+      JSON.stringify({ text: '手元の下書き', base: '編集開始時', at: 1 })));
+    await page.reload();
+    await openCardDetails(page);
+    await page.evaluate(value => {
+      window.__serverReply = (name, args) => name === 'updateText' && args[3] !== value
+        ? { value: { ok: false, conflict: true, row: { no: '1', memo: value } } } : null;
+    }, latest);
+    await page.locator('.save').first().tap();
+    await page.waitForSelector('.msg.conflict');
+    await page.locator('.editor textarea').first().fill('編集を続けた下書き');
+    await page.reload();
+    await openCardDetails(page);
+    assert.equal(await page.locator('.editor textarea').first().inputValue(), '編集を続けた下書き');
+    assert.equal(await page.locator('.latest-body').first().textContent(), latest);
+    assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
+    assert.equal(await page.locator('.save').first().isEnabled(), true);
+    assert.equal(await page.evaluate(() => window.__calls.length), 0);
+    await page.locator('.save').first().tap();
+    await page.waitForFunction(() => document.querySelector('.editor .msg').classList.contains('ok'));
+    assert.equal(await page.evaluate(() => window.__calls[0].args[3]), latest);
+    assert.equal(await page.evaluate(() => localStorage.getItem('cn3diary:draft:zh-CN:1:memo')), null);
+  } finally { await close(); }
+});
+
+test('競合中に読み直した後は、新しく取得した最新内容を確認して保存する', async () => {
+  const rows = [{ ...SAMPLE_ROWS[0], status: '未着手', memo: '読み直し後の最新内容' }];
+  const { page, close } = await openWithRows(rows);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:zh-CN:1:memo',
+      JSON.stringify({ text: '手元の下書き', base: '以前に確認した内容', conflict: true, at: 1 })));
+    await page.reload();
+    await openCardDetails(page);
+    assert.equal(await page.locator('.latest-body').first().textContent(), '読み直し後の最新内容');
+    assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
+    assert.equal(await page.evaluate(() => window.__calls.length), 0);
+    await page.evaluate(() => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, row: { no: '1', memo: 'さらに変更された内容' } } });
+    });
+    await page.locator('.save').first().click();
+    await page.waitForFunction(() => document.querySelector('.latest-body').textContent === 'さらに変更された内容');
+    assert.equal(await page.evaluate(() => window.__calls[0].args[3]), '読み直し後の最新内容');
+    assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
+    assert.equal(await page.locator('.editor textarea').first().inputValue(), '手元の下書き');
+  } finally { await close(); }
+});
+
+test('古い下書きの改行表記だけが違う場合は未編集として扱う', async () => {
+  const rows = [{ ...SAMPLE_ROWS[0], status: '未着手', memo: 'シートの最新内容' }];
+  const { page, close } = await openWithRows(rows);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:zh-CN:1:memo',
+      JSON.stringify({ text: 'あ\nい', base: 'あ\r\nい', at: 1 })));
+    await page.reload();
+    await openCardDetails(page);
+    assert.equal(await page.locator('.editor textarea').first().inputValue(), 'シートの最新内容');
+    assert.equal(await page.locator('.save').first().isDisabled(), true);
+    assert.equal(await page.locator('.draft-flag:visible').count(), 0);
   } finally { await close(); }
 });
 
