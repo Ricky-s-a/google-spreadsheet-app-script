@@ -69,6 +69,39 @@ test('ゴミ箱に入っているとき、保存も案内を出して止まり�
   assert.equal(m.counters.create, 1);
 });
 
+// ---- タブの名前を変えた・消したとき ----
+
+test('記録シートのタブ名を変える・消すと、「しばらくして」ではなく、タブ名を戻すよう案内する（#49）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.faults.valuesGetHeader = apiError(400, `Unable to parse range: '${m.api.RECORD_SHEET_NAME}'!1:1`);
+  assert.throws(() => m.api.getRecordColumns_(id), { message: m.api.RECORD_MESSAGES.sheetRenamed });
+});
+
+test('タブ名が変わっているとき、画面（doGet）にも、タブ名を戻す案内を出す', () => {
+  const m = createMock();
+  m.api.getRecordSpreadsheetId_();
+  m.faults.valuesGetHeader = apiError(400, `Unable to parse range: '${m.api.RECORD_SHEET_NAME}'!1:1`);
+  assert.deepEqual(m.api.doGet(), { html: m.api.RECORD_MESSAGES.sheetRenamed.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') });
+});
+
+test('タブ名が変わっているとき、保存も案内を出して止まり、何も書かない', () => {
+  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionPinyin: 'qp', answer: 'a', answerPinyin: 'ap' }] });
+  m.api.getRecordSpreadsheetId_();
+  m.faults.valuesGetHeader = apiError(400, `Unable to parse range: '${m.api.RECORD_SHEET_NAME}'!1:1`);
+  m.writes.length = 0;
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', ''), { message: m.api.RECORD_MESSAGES.sheetRenamed });
+  assert.throws(() => m.api.updateStatus('1', '完了'), { message: m.api.RECORD_MESSAGES.sheetRenamed });
+  assert.deepEqual(m.writes, []);
+});
+
+test('ほかのタブ名が原因の「範囲を読み取れない」エラーは、無関係なので、通常の一時的なエラーとして扱う', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.faults.valuesGetHeader = apiError(400, "Unable to parse range: 'ほかのタブ'!1:1");
+  assert.throws(() => m.api.getRecordColumns_(id), { message: m.api.RECORD_MESSAGES.unavailable });
+});
+
 test('シートが削除されている（見つからない）ときは、作り直して ID を保存し直す', () => {
   const m = createMock();
   const first = m.api.getRecordSpreadsheetId_();
