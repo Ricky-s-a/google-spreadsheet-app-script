@@ -125,6 +125,14 @@ test('検索語で絞り込める', async () => {
   } finally { await close(); }
 });
 
+test('言語コードは検索対象に含めない', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.fill('#q', 'zh-CN');
+    assert.equal(await cards(page).count(), 0);
+  } finally { await close(); }
+});
+
 test('ステータスのチップで絞り込める', async () => {
   const { page, close } = await openPage();
   try {
@@ -387,6 +395,91 @@ test('文章に \\r\\n が入っていても、開いた直後に「下書きあ
     assert.equal(await page.locator('.editor textarea').first().inputValue(), 'あ\nい\nう');
     assert.equal(await page.locator('.save').first().isDisabled(), true);
     assert.equal(await page.locator('.draft-flag:visible').count(), 0);
+  } finally { await close(); }
+});
+
+test('同じ No. の下書きは言語ごとに保存・復元・削除される', async () => {
+  const rows = [
+    { ...SAMPLE_ROWS[0], lang: 'en', status: '未着手' },
+    { ...SAMPLE_ROWS[0], lang: 'zh-CN', status: '未着手' },
+  ];
+  const { page, close } = await openWithRows(rows);
+  try {
+    await openCardDetails(page, 0);
+    await openCardDetails(page, 1);
+    const editors = page.locator('.card .editor textarea:first-of-type');
+    await editors.nth(0).fill('English draft');
+    await editors.nth(3).fill('中文草稿');
+    await page.reload();
+    await openCardDetails(page, 0);
+    await openCardDetails(page, 1);
+    assert.equal(await editors.nth(0).inputValue(), 'English draft');
+    assert.equal(await editors.nth(3).inputValue(), '中文草稿');
+    await editors.nth(0).fill('');
+    await page.reload();
+    await openCardDetails(page, 0);
+    await openCardDetails(page, 1);
+    assert.equal(await editors.nth(0).inputValue(), '');
+    assert.equal(await editors.nth(3).inputValue(), '中文草稿');
+  } finally { await close(); }
+});
+
+test('従来の言語なし下書きは中国語だけに復元し、新しい保存場所へ移す', async () => {
+  const rows = [
+    { ...SAMPLE_ROWS[0], lang: 'en', status: '未着手' },
+    { ...SAMPLE_ROWS[0], lang: 'zh-CN', status: '未着手' },
+  ];
+  const { page, close } = await openWithRows(rows);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:1:memo',
+      JSON.stringify({ text: '以前の下書き', base: '', at: 1 })));
+    await page.reload();
+    await openCardDetails(page, 0);
+    await openCardDetails(page, 1);
+    const editors = page.locator('.card .editor textarea:first-of-type');
+    assert.equal(await editors.nth(0).inputValue(), '');
+    assert.equal(await editors.nth(3).inputValue(), '以前の下書き');
+    assert.equal(await page.evaluate(() => localStorage.getItem('cn3diary:draft:1:memo')), null);
+    await page.reload();
+    await openCardDetails(page, 1);
+    assert.equal(await editors.nth(3).inputValue(), '以前の下書き');
+  } finally { await close(); }
+});
+
+test('旧形式の下書きを移せない場合も復元でき、入力を戻すと消せる', async () => {
+  const { page, close } = await openWithRows([{ ...SAMPLE_ROWS[0], status: '未着手' }]);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:1:memo',
+      JSON.stringify({ text: '以前の下書き', base: '', at: 1 })));
+    await page.addInitScript(() => {
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key.startsWith('cn3diary:draft:zh-CN:')) throw new DOMException('Full', 'QuotaExceededError');
+        return setItem.call(this, key, value);
+      };
+    });
+    await page.reload();
+    await openCardDetails(page);
+    const editor = page.locator('.editor textarea').first();
+    assert.equal(await editor.inputValue(), '以前の下書き');
+    assert.notEqual(await page.evaluate(() => localStorage.getItem('cn3diary:draft:1:memo')), null);
+    await editor.fill('');
+    assert.equal(await page.evaluate(() => localStorage.getItem('cn3diary:draft:1:memo')), null);
+    await page.reload();
+    await openCardDetails(page);
+    assert.equal(await editor.inputValue(), '');
+  } finally { await close(); }
+});
+
+test('完了した問題でも復元した自作日記メモの下書きを開いて表示する', async () => {
+  const { page, close } = await openWithRows([{ ...SAMPLE_ROWS[0], status: '完了' }]);
+  try {
+    await page.evaluate(() => localStorage.setItem('cn3diary:draft:1:memo',
+      JSON.stringify({ text: '以前の下書き', base: '', at: 1 })));
+    await page.reload();
+    await page.locator('.card > details').first().evaluate(details => { details.open = true; });
+    assert.equal(await page.locator('.memo-fold').first().evaluate(details => details.open), true);
+    assert.equal(await page.locator('.editor textarea').first().inputValue(), '以前の下書き');
   } finally { await close(); }
 });
 

@@ -344,7 +344,7 @@
     if (currentStatus !== 'すべて' && r.status !== currentStatus) return false;
     if (currentCategory !== 'すべて' && r.category !== currentCategory) return false;
     if (!keyword) return true;
-    return Object.values(r).join(' ').toLowerCase().includes(keyword);
+    return Object.keys(r).filter(key => key !== 'lang').map(key => r[key]).join(' ').toLowerCase().includes(keyword);
   }
 
   // ---- サーバーとの通信 ----
@@ -434,14 +434,26 @@
   // ブラウザによっては保存できないことがあるため、失敗しても画面の動きは止めない。
   // base は「書き始めたときのシートの値」。保存時の変更チェックに使う。
 
-  const draftKey = (r, field) => `cn3diary:draft:${r.no}:${field}`;
+  const draftKey = (r, field) => `cn3diary:draft:${r.lang}:${r.no}:${field}`;
+  const legacyDraftKey = (r, field) => `cn3diary:draft:${r.no}:${field}`;
 
   function loadDraft(r, field) {
     try {
-      const raw = localStorage.getItem(draftKey(r, field));
+      const key = draftKey(r, field);
+      let raw = localStorage.getItem(key);
+      const legacy = raw === null && r.lang === 'zh-CN';
+      if (legacy) raw = localStorage.getItem(legacyDraftKey(r, field));
       if (raw === null) return null;
       const d = JSON.parse(raw);
-      if (d && typeof d.text === 'string' && typeof d.base === 'string') return d;
+      if (d && typeof d.text === 'string' && typeof d.base === 'string') {
+        if (legacy) {
+          try {
+            localStorage.setItem(key, raw);
+            localStorage.removeItem(legacyDraftKey(r, field));
+          } catch (e) { /* 移行できなくても元の下書きを使う */ }
+        }
+        return d;
+      }
     } catch (e) { /* 読めない下書きは消す */ }
     removeDraft(r, field);
     return null;
@@ -449,12 +461,20 @@
 
   function saveDraft(r, field, text, base) {
     try {
-      localStorage.setItem(draftKey(r, field), JSON.stringify({ text, base, at: Date.now() }));
+      const key = draftKey(r, field);
+      const legacy = r.lang === 'zh-CN' && localStorage.getItem(key) === null;
+      localStorage.setItem(key, JSON.stringify({ text, base, at: Date.now() }));
+      if (legacy) localStorage.removeItem(legacyDraftKey(r, field));
     } catch (e) { /* 保存できなくても続ける */ }
   }
 
   function removeDraft(r, field) {
-    try { localStorage.removeItem(draftKey(r, field)); } catch (e) { /* 何もしない */ }
+    try {
+      const key = draftKey(r, field);
+      const legacy = r.lang === 'zh-CN' && localStorage.getItem(key) === null;
+      localStorage.removeItem(key);
+      if (legacy) localStorage.removeItem(legacyDraftKey(r, field));
+    } catch (e) { /* 何もしない */ }
   }
 
   // 文字数（空白・改行を除く）と、文の数（。！？と半角の ! ? で区切る）
@@ -656,8 +676,10 @@
     let foldedFor = null;
     function updateMemoFold() {
       if (!memoFold || r.status === foldedFor) return;
+      const initial = foldedFor === null;
       foldedFor = r.status;
-      if (!memoEditor.isDirty()) memoFold.open = r.status !== '完了';
+      if (initial && memoEditor.isDirty()) memoFold.open = true;
+      else if (!memoEditor.isDirty()) memoFold.open = r.status !== '完了';
     }
 
     function refresh() {
