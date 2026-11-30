@@ -195,9 +195,12 @@ const RECORD_MESSAGES = {
   permission: 'アプリの許可が足りません。許可の画面で、すべての項目にチェックを入れて、もう一度開いてください。',
   unavailable: '記録を読み込めませんでした。しばらくしてから、もう一度開いてください。',
   busy: 'ただいま混み合っています。しばらくしてから、もう一度開いてください。',
+  trashed: `記録の表「${RECORD_FILE_TITLE}」がゴミ箱に入っています。Google ドライブのゴミ箱から元に戻して、もう一度開いてください。`
+    + '記録を最初からやり直す場合だけ、ゴミ箱から完全に削除してから開いてください（今までの記録は消え、新しい表が作られます）。',
 };
 
-// 記録シートの ID を返す。無ければ（初めて開いたとき、削除された・ゴミ箱に入っているとき）作る。
+// 記録シートの ID を返す。無ければ（初めて開いたとき、完全に削除されたとき）作る。
+// ゴミ箱に入っているときは作り直さず、元に戻すよう案内する（作り直すと、記録が消えたように見え、戻しても新しい方が使われ続けるため。#48）。
 // 許可の確認を先に行う（許可されていないユーザーには、何も作らない）。
 // ユーザーロックを取ってから確認・作成するので、同じユーザーが2つの画面で同時に開いても、シートは2つできない。
 function getRecordSpreadsheetId_() {
@@ -205,7 +208,11 @@ function getRecordSpreadsheetId_() {
   return withUserLock_(() => withRecordErrors_(() => {
     const props = PropertiesService.getUserProperties();
     const saved = props.getProperty(RECORD_ID_KEY);
-    if (saved && recordFileExists_(saved)) return saved;
+    if (saved) {
+      const state = recordFileState_(saved);
+      if (state === 'ok') return saved;
+      if (state === 'trashed') throw userError_(RECORD_MESSAGES.trashed);
+    }
 
     const created = Sheets.Spreadsheets.create({
       properties: { title: RECORD_FILE_TITLE },
@@ -219,13 +226,13 @@ function getRecordSpreadsheetId_() {
   }));
 }
 
-// 保存した ID のファイルが、まだ使えるか（削除されていない、ゴミ箱に入っていない）。
-// 「見つからない」ときだけ false にする。権限が足りない・一時的なエラーのときは、そのまま投げる（作り直さない）。
-function recordFileExists_(id) {
+// 保存した ID のファイルの状態：'ok'（使える）、'trashed'（ゴミ箱に入っている）、'missing'（完全に削除されて見つからない）。
+// 権限が足りない・一時的なエラーのときは、そのまま投げる（作り直さない）。
+function recordFileState_(id) {
   try {
-    return !Drive.Files.get(id, { fields: 'id,trashed' }).trashed;
+    return Drive.Files.get(id, { fields: 'id,trashed' }).trashed ? 'trashed' : 'ok';
   } catch (err) {
-    if (isNotFoundError_(err)) return false;
+    if (isNotFoundError_(err)) return 'missing';
     throw err;
   }
 }
