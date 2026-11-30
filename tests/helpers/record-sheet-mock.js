@@ -165,6 +165,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
           get(id, range) {
             log.push('valuesGet');
             if (faults.valuesGet && range.includes('2:')) throw faults.valuesGet; // 全行の読み込みだけ失敗させる（見出し行は読める）
+            if (faults.valuesGetHeader && range.includes('1:1')) throw faults.valuesGetHeader; // 見出し行の読み込みだけ失敗させる（タブ名が無いときなど）
             return { values: readRange(fileOf(id), range) };
           },
           batchGet(id, opts) {
@@ -234,7 +235,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRow_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -263,6 +264,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       columnLetter_: n => api.columnLetter_(n),
       RECORD_FIELDS: plain(api.RECORD_FIELDS),
       RECORD_ID_KEY: api.RECORD_ID_KEY,
+      RECORD_SHEET_NAME: api.RECORD_SHEET_NAME,
       RECORD_MESSAGES: plain(api.RECORD_MESSAGES),
       VIEWER_KEY: api.VIEWER_KEY,
       VIEWER_MESSAGES: plain(api.VIEWER_MESSAGES),

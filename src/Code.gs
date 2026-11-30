@@ -197,6 +197,8 @@ const RECORD_MESSAGES = {
   busy: 'ただいま混み合っています。しばらくしてから、もう一度開いてください。',
   trashed: `記録の表「${RECORD_FILE_TITLE}」がゴミ箱に入っています。Google ドライブのゴミ箱から元に戻して、もう一度開いてください。`
     + '記録を最初からやり直す場合だけ、ゴミ箱から完全に削除してから開いてください（今までの記録は消え、新しい表が作られます）。',
+  sheetRenamed: `記録の表に、タブ「${RECORD_SHEET_NAME}」が見つかりません。タブの名前を変えたか、タブを消した可能性があります。`
+    + `記録の表を開き、タブの名前を「${RECORD_SHEET_NAME}」に戻してください（しばらく待っても直りません）。`,
 };
 
 // 記録シートの ID を返す。無ければ（初めて開いたとき、完全に削除されたとき）作る。
@@ -259,6 +261,10 @@ function withRecordErrors_(fn) {
     return fn();
   } catch (err) {
     if (err && err.userFacing) throw err;
+    if (isSheetRenamedError_(err)) {
+      console.error('記録シートの処理に失敗：タブ名の不一致');
+      throw userError_(RECORD_MESSAGES.sheetRenamed);
+    }
     const permission = isPermissionError_(err);
     console.error('記録シートの処理に失敗：' + (permission ? '権限' : 'そのほか')); // 詳細（ID など）は、ログにも書かない
     throw userError_(permission ? RECORD_MESSAGES.permission : RECORD_MESSAGES.unavailable);
@@ -271,6 +277,14 @@ function isNotFoundError_(err) {
   const code = err && err.details && err.details.code;
   if (typeof code === 'number') return code === 404;
   return /not found|notFound|見つかりません/i.test(String((err && err.message) || ''));
+}
+
+// タブの名前（RECORD_SHEET_NAME）を変える・消すと、範囲の指定（'記録'!A1 など）が無効になり、
+// Sheets API が「範囲を読み取れない」エラーを返す。待っても直らないので、ほかのエラー（busy・unavailable）とは別に、
+// タブの名前を戻すよう案内する（#49）。
+function isSheetRenamedError_(err) {
+  const message = String((err && err.message) || '');
+  return /unable to parse range/i.test(message) && message.includes(RECORD_SHEET_NAME);
 }
 
 // 混雑（利用回数の制限）は、権限の不足ではない（許可の画面を案内しても直らない）ので、権限のエラーにしない。
