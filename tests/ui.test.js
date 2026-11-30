@@ -380,6 +380,16 @@ test('タップすると入力欄が広がり、書くと保存できる', async
   } finally { await close(); }
 });
 
+test('文章に \\r\\n が入っていても、開いた直後に「下書きあり」が出ず、保存できない', async () => {
+  const { page, close } = await openWithRows([{ ...SAMPLE_ROWS[0], memo: 'あ\r\nい\rう' }]);
+  try {
+    await openCardDetails(page);
+    assert.equal(await page.locator('.editor textarea').first().inputValue(), 'あ\nい\nう');
+    assert.equal(await page.locator('.save').first().isDisabled(), true);
+    assert.equal(await page.locator('.draft-flag:visible').count(), 0);
+  } finally { await close(); }
+});
+
 test('保存すると「保存しました」が出る', async () => {
   const { page, close } = await openPage();
   try {
