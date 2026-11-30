@@ -65,6 +65,25 @@ test('ALLOWED_USERS にカンマ区切りで複数指定できる', () => {
   assert.doesNotThrow(() => m.api.updateStatus('1', '勉強中'));
 });
 
+test('ALLOWED_USERS が「*」なら、一覧に無いユーザーも使える。記録は、そのユーザーの記録シートに入る（#46）', () => {
+  const m = createMock({ allowedUsers: 'tester@example.com', questions: [q(1)] });
+  const ownerId = m.api.getRecordSpreadsheetId_();
+  m.scriptProps.set('ALLOWED_USERS', ' * ');
+  m.env.activeUser = OTHER;
+  assert.equal(m.api.updateStatus('1', '勉強中').ok, true);
+  const otherId = m.propsOf().get(m.api.RECORD_ID_KEY);
+  assert.notEqual(otherId, ownerId);
+  assert.equal(m.getGrid(otherId)[1][2], '勉強中');
+  assert.equal(m.getGrid(ownerId).length, 1); // 持ち主の記録シートは変わらない（見出しだけ）
+});
+
+test('ALLOWED_USERS が「*」でも、メールアドレスが空なら拒否する（何も作らない）', () => {
+  const m = createMock({ allowedUsers: '*', activeUser: '', questions: [q(1)] });
+  assert.throws(() => m.api.updateStatus('1', '完了'), /アクセス権がありません/);
+  assert.throws(() => m.api.getRows_(), /アクセス権がありません/);
+  assert.equal(m.counters.create, 0);
+});
+
 // ---- 画面を開いたアカウントと、保存を呼んだアカウント（#60） ----
 
 // 画面（doGet）が渡した印
