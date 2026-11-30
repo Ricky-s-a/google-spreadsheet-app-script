@@ -108,6 +108,13 @@
   /* 中のラベルは出さない（見出しと重複するため） */
   .memo-fold > .editor > .label { display:none; }
   .memo-fold > .editor { margin-top:0; }
+  /* AIに添削を頼む文章を作る（#47）。押しやすい大きさ（44px以上）にする */
+  .ai-prompt { margin-top:10px; }
+  .ai-prompt-btn { display:block; width:100%; min-height:44px; padding:0 14px; font-size:14px; text-align:left;
+                   border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+  .ai-prompt-box { margin-top:8px; }
+  .ai-prompt-box textarea { display:block; width:100%; padding:10px; font:inherit; font-size:14px; line-height:1.5;
+                            border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--text); resize:vertical; }
   .answer-fold { padding:6px 12px; background:var(--bg); border-radius:10px; }
   .answer-fold[open] { padding-bottom:10px; }
   .next { background:var(--card); border-radius:14px; padding:4px 16px; margin-bottom:12px;
@@ -628,7 +635,79 @@
       autosize();
     }
     update();
-    return { el: wrap, sync, autosize, isDirty };
+    return { el: wrap, sync, autosize, isDirty, value: () => ta.value };
+  }
+
+  // ---- AIに添削を頼む文章（#47） ----
+
+  // 自作日記メモをもとに、AIに添削を頼むための文章を作る。質問の読み・モデル回答の読みは、無ければ省く。
+  function buildAiPrompt(r, memoText) {
+    const lines = [
+      '中国語学習（3行日記）の問題に、自分で考えた回答を書きました。添削してください。',
+      '', '【問題】', `カテゴリー：${r.category}`, `質問：${r.question}`,
+    ];
+    if (r.questionPinyin) lines.push(`（質問の読み：${r.questionPinyin}）`);
+    lines.push('', '【モデル回答】', r.answer);
+    if (r.answerPinyin) lines.push(`（読み：${r.answerPinyin}）`);
+    lines.push(
+      '', '【自分の回答】', memoText,
+      '', '次の形で、日本語で教えてください：',
+      '1. 添削後の文章（自然な中国語に直したもの）',
+      '2. 使った表現・言い回しの説明',
+    );
+    return lines.join('\n');
+  }
+
+  // クリップボードにコピーする。できなければ、選択状態にして手でコピーできるようにする
+  async function copyText(ta, text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) { /* 下の方法を試す */ }
+    }
+    try {
+      ta.focus();
+      ta.select();
+      return document.execCommand('copy');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 自作日記メモの下に、ボタンと（押すと出る）依頼文の欄を作る
+  function aiPromptSection(r, memoEditor) {
+    const wrap = el('div', 'ai-prompt');
+    const btn = el('button', 'ai-prompt-btn', 'AIに添削を頼む文章をコピーする');
+    btn.type = 'button';
+    const msg = el('div', 'msg');
+    msg.setAttribute('role', 'status');
+    const box = el('div', 'ai-prompt-box');
+    box.hidden = true;
+    const ta = el('textarea');
+    ta.readOnly = true;
+    ta.rows = 8;
+    ta.setAttribute('aria-label', 'AIへの依頼文');
+    box.appendChild(ta);
+    wrap.append(btn, msg, box);
+
+    btn.addEventListener('click', async () => {
+      const memoText = memoEditor.value().trim();
+      if (!memoText) {
+        box.hidden = true;
+        showMsg(msg, '自作日記メモを書いてから使ってください。');
+        return;
+      }
+      const text = buildAiPrompt(r, memoText);
+      ta.value = text;
+      box.hidden = false;
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 2 + 'px';
+      const ok = await copyText(ta, text);
+      showMsg(msg, ok ? 'コピーしました。AIに貼り付けてください。' : '自動でコピーできませんでした。上の文章を選んでコピーしてください。', ok ? 'ok' : 'error');
+    });
+
+    return wrap;
   }
 
   function renderCard(r) {
@@ -671,6 +750,7 @@
         memoFold = el('details', 'memo-fold');
         memoFold.appendChild(el('summary', '', TEXT_FIELDS.find(f => f.field === 'memo').label));
         memoFold.appendChild(e.el);
+        memoFold.appendChild(aiPromptSection(r, e));
         details.appendChild(memoFold);
         if (hasAnswer) details.appendChild(answerFold);
       } else {
