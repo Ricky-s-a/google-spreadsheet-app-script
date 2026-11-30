@@ -31,15 +31,42 @@ test('ID が保存されていて、シートがあるときは、新しく作�
   assert.equal(m.counters.create, 1);
 });
 
-test('シートがゴミ箱に入っているときは、作り直して ID を保存し直す', () => {
+test('シートがゴミ箱に入っているときは、作り直さず、元に戻すよう案内する（ID も変えない。#48）', () => {
   const m = createMock();
   const first = m.api.getRecordSpreadsheetId_();
   m.trash(first);
-  const second = m.api.getRecordSpreadsheetId_();
-  assert.notEqual(second, first);
-  assert.equal(m.counters.create, 2);
-  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), second);
-  assert.deepEqual(m.getGrid(second)[0], HEADERS);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.equal(m.counters.create, 1);
+  assert.equal(m.userProps.get(m.api.RECORD_ID_KEY), first);
+  assert.ok(!m.api.RECORD_MESSAGES.trashed.includes(first)); // ID は見せない
+  assert.equal(m.isLockHeld(), false);
+});
+
+test('ゴミ箱から元に戻すと、同じシートをそのまま使う', () => {
+  const m = createMock();
+  const first = m.api.getRecordSpreadsheetId_();
+  m.trash(first);
+  assert.throws(() => m.api.getRecordSpreadsheetId_());
+  m.files.get(first).trashed = false; // 利用者がゴミ箱から元に戻した
+  assert.equal(m.api.getRecordSpreadsheetId_(), first);
+  assert.equal(m.counters.create, 1);
+});
+
+test('ゴミ箱に入っているとき、画面（doGet）には、元に戻す案内を出す', () => {
+  const m = createMock();
+  m.trash(m.api.getRecordSpreadsheetId_());
+  assert.deepEqual(m.api.doGet(), { html: m.api.RECORD_MESSAGES.trashed.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') });
+  assert.equal(m.counters.create, 1);
+});
+
+test('ゴミ箱に入っているとき、保存も案内を出して止まり、何も書かない', () => {
+  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionPinyin: 'qp', answer: 'a', answerPinyin: 'ap' }] });
+  m.trash(m.api.getRecordSpreadsheetId_());
+  m.writes.length = 0;
+  assert.throws(() => m.api.updateText('1', 'memo', 'x', ''), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.throws(() => m.api.updateStatus('1', '完了'), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.deepEqual(m.writes, []);
+  assert.equal(m.counters.create, 1);
 });
 
 test('シートが削除されている（見つからない）ときは、作り直して ID を保存し直す', () => {
@@ -55,6 +82,8 @@ test('標準のサービス（SpreadsheetApp、DriveApp）は使わない', () =
   const m = createMock();
   const id = m.api.getRecordSpreadsheetId_();
   m.trash(id);
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.trashed });
+  m.remove(id);
   m.api.getRecordSpreadsheetId_();
   m.api.getRecordColumns_(m.userProps.get(m.api.RECORD_ID_KEY));
   assert.equal(m.counters.standardServices, 0);
