@@ -156,6 +156,9 @@
     { field: 'expressions', label: '表現' },
   ];
   const rows = <?!= dataJson ?>;
+  // textarea は改行を \n に変えるので、サーバーの値も \n にそろえる（そろえないと、触らなくても「下書きあり」になる）
+  const normalizeRow = r => { TEXT_FIELDS.forEach(f => { r[f.field] = String(r[f.field] || '').replace(/\r\n?/g, '\n'); }); return r; };
+  rows.forEach(normalizeRow);
   const listEl = document.getElementById('list');
   const qEl = document.getElementById('q');
   const chipsEl = document.getElementById('chips');
@@ -373,6 +376,7 @@
   // サーバーから返ってきた行のうち、保存した項目（fields）だけをデータと画面に反映する。
   // ほかの項目は触らない。保存が2つ同時に進んだとき、あとから届いた古い値で戻さないため。
   function applyServerRow(r, latest, fields) {
+    normalizeRow(latest);
     fields.forEach(f => { r[f] = latest[f]; });
     views.get(r).refresh();
     renderProgress();
