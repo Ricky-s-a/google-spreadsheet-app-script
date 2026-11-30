@@ -157,7 +157,8 @@
   ];
   const rows = <?!= dataJson ?>;
   // textarea は改行を \n に変えるので、サーバーの値も \n にそろえる（そろえないと、触らなくても「下書きあり」になる）
-  const normalizeRow = r => { TEXT_FIELDS.forEach(f => { r[f.field] = String(r[f.field] || '').replace(/\r\n?/g, '\n'); }); return r; };
+  const normalizeNewlines = text => text.replace(/\r\n?/g, '\n');
+  const normalizeRow = r => { TEXT_FIELDS.forEach(f => { r[f.field] = normalizeNewlines(String(r[f.field] || '')); }); return r; };
   rows.forEach(normalizeRow);
   const listEl = document.getElementById('list');
   const qEl = document.getElementById('q');
@@ -446,6 +447,8 @@
       if (raw === null) return null;
       const d = JSON.parse(raw);
       if (d && typeof d.text === 'string' && typeof d.base === 'string') {
+        d.text = normalizeNewlines(d.text);
+        d.base = normalizeNewlines(d.base);
         if (legacy) {
           try {
             localStorage.setItem(key, raw);
@@ -459,11 +462,11 @@
     return null;
   }
 
-  function saveDraft(r, field, text, base) {
+  function saveDraft(r, field, text, base, conflict = false) {
     try {
       const key = draftKey(r, field);
       const legacy = r.lang === 'zh-CN' && localStorage.getItem(key) === null;
-      localStorage.setItem(key, JSON.stringify({ text, base, at: Date.now() }));
+      localStorage.setItem(key, JSON.stringify({ text, base, conflict, at: Date.now() }));
       if (legacy) localStorage.removeItem(legacyDraftKey(r, field));
     } catch (e) { /* 保存できなくても続ける */ }
   }
@@ -542,14 +545,29 @@
       if (msg.classList.contains('conflict')) showMsg(msg, '');
     }
 
+    function showConflict() {
+      latestBody.textContent = base || '（空欄）';
+      latestBody.lang = base ? 'zh-CN' : 'ja';
+      latest.hidden = false;
+      save.textContent = '上書き保存';
+      save.classList.add('danger');
+      showMsg(msg, 'ほかの場所で変更されていたため、保存していません。上の最新の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
+      msg.classList.add('conflict');
+    }
+
     // 前回の書きかけがあれば戻す（保存済みと同じ内容なら捨てる）
     const draft = loadDraft(r, field);
     if (draft && (draft.text === r[field] || draft.text === draft.base)) {
       removeDraft(r, field);
     } else if (draft) {
       ta.value = draft.text;
-      base = draft.base;
-      showMsg(msg, '下書きを元に戻しました（まだ保存されていません）');
+      if (draft.conflict === true) {
+        base = r[field];
+        showConflict();
+      } else {
+        base = draft.base;
+        showMsg(msg, '下書きを元に戻しました（まだ保存されていません）');
+      }
     }
 
     // 閉じた詳細の中では高さを測れないので、表示されているときだけ高さを合わせる
@@ -560,7 +578,7 @@
     }
 
     ta.addEventListener('input', () => {
-      if (isDirty()) saveDraft(r, field, ta.value, base);
+      if (isDirty()) saveDraft(r, field, ta.value, base, !latest.hidden);
       else removeDraft(r, field);
       changed();
       autosize();
@@ -585,14 +603,8 @@
         } else {
           // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
           // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
-          latestBody.textContent = base || '（空欄）';
-          // 空のときの「（空欄）」は日本語なので、中国語のフォントにしない
-          latestBody.lang = base ? 'zh-CN' : 'ja';
-          latest.hidden = false;
-          save.textContent = '上書き保存';
-          save.classList.add('danger');
-          showMsg(msg, 'ほかの場所で変更されていたため、保存していません。上の最新の内容を確認し、上書きする場合は「上書き保存」を押してください。', 'error');
-          msg.classList.add('conflict');
+          showConflict();
+          saveDraft(r, field, ta.value, base, true);
         }
       } catch (err) {
         showMsg(msg, errorText(err), 'error');
