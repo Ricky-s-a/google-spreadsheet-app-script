@@ -9,11 +9,11 @@ const INDEX_HTML = path.join(__dirname, '..', '..', 'src/index.html');
 
 // 架空のサンプル（実データではない）
 const SAMPLE_ROWS = [
-  { no: '1', category: '挨拶', question: '你好吗？', questionPinyin: 'nǐ hǎo ma?', answer: '我很好。', answerPinyin: 'wǒ hěn hǎo.',
+  { lang: 'zh-CN', no: '1', category: '挨拶', question: '你好吗？', questionPinyin: 'nǐ hǎo ma?', answer: '我很好。', answerPinyin: 'wǒ hěn hǎo.',
     status: '完了', doneDate: '2026-11-20', memo: '', corrected: '', expressions: '' },
-  { no: '2', category: '挨拶', question: '早上好。', questionPinyin: 'zǎo shang hǎo.', answer: '早上好！', answerPinyin: 'zǎo shang hǎo!',
+  { lang: 'zh-CN', no: '2', category: '挨拶', question: '早上好。', questionPinyin: 'zǎo shang hǎo.', answer: '早上好！', answerPinyin: 'zǎo shang hǎo!',
     status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '' },
-  { no: '3', category: '買い物', question: '多少钱？', questionPinyin: 'duō shao qián?', answer: '十块。', answerPinyin: 'shí kuài.',
+  { lang: 'zh-CN', no: '3', category: '買い物', question: '多少钱？', questionPinyin: 'duō shao qián?', answer: '十块。', answerPinyin: 'shí kuài.',
     status: '未着手', doneDate: '', memo: '', corrected: '', expressions: '' },
 ];
 

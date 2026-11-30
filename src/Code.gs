@@ -306,7 +306,7 @@ function columnLetter_(index) {
 // ---- シートの読み書き ----
 
 // 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
-// 画面に渡す形（項目名と型）は、スプレッドシート1枚だった頃と同じ。和訳などの新しい項目は、まだ渡さない。
+// 画面に言語コードも渡す。和訳などの新しい項目は、まだ渡さない。
 // 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
 function getRows_() {
   assertAllowed_();
@@ -343,6 +343,7 @@ function readRecords_(id) {
 // 問題と記録（フィールド名 → 文字列。無ければ空）から、画面に渡す1行を作る。
 function toRowObject_(q, rec) {
   return {
+    lang: q.lang,
     no: String(q.no),
     category: q.category,
     question: q.question,

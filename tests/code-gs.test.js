@@ -139,7 +139,7 @@ test('ステータスの更新は、更新後の行（画面に渡す形）を�
   const { m } = setup([['zh-CN', '1', '未着手']]);
   const res = m.api.updateStatus('1', '勉強中');
   assert.deepEqual(res.row, {
-    no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1',
+    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1',
     status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '',
   });
 });
