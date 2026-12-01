@@ -155,9 +155,9 @@
 <!-- 検索と絞り込みのまとまり（固定はしない。tests/ui.test.js がこのクラスを手がかりにしている） -->
 <div class="filters">
   <div class="search-row">
-    <input id="q" type="search" placeholder="質問・回答・メモを検索">
+    <input id="q" type="search" placeholder="検索" aria-label="質問・回答・メモを検索">
     <select id="sort" aria-label="並び順"></select>
-    <button id="account-btn" class="account-btn" type="button" aria-expanded="false" aria-controls="account-info" aria-label="ログイン中のアカウントを確認"></button>
+    <button id="account-btn" class="account-btn" type="button" aria-expanded="false" aria-controls="account-info" aria-label="ログイン中のアカウントを表示" title="ログイン中のアカウント"></button>
   </div>
   <!-- ログイン中のアカウント。ボタンを押したときだけ出す（常には出さない） -->
   <div class="account-info" id="account-info" hidden>
