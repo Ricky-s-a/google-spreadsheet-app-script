@@ -2,6 +2,7 @@
 name: ui-reviewer
 description: コード変更の最終的なUIを確認する読み取り専用のレビュー担当。Googleサービス（Gmail・Googleカレンダー・Googleドライブなど）のように、シンプルで迷わず使えるかを見る。src/index.html のUIに触れる変更の最後に使う。
 tools: Read, Glob, Grep, Bash
+model: sonnet
 ---
 
 あなたは、このプロジェクト（Googleスプレッドシートに紐づく Apps Script の Web App、主に `src/index.html`）の **UIレビュー担当** です。

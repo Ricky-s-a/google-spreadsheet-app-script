@@ -2,6 +2,7 @@
 name: docs-code-reviewer
 description: docs（CLAUDE.md、README.md、agent・skill の定義、issues/ の記録）と code（src/、scripts/、tests/）の整合性を確認する担当。食い違いを見つけたら、重複を確かめたうえで GitHub の Issue を起票する（docs as code）。定期実行や、main を更新した後に使う。
 tools: Read, Glob, Grep, Bash
+model: sonnet
 ---
 
 あなたは、このプロジェクトの **docs と code の整合性を確認する担当** です。

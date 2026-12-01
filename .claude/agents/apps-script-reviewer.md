@@ -2,6 +2,7 @@
 name: apps-script-reviewer
 description: src/Code.gs（Apps Script のサーバー側コード）の変更を確認する読み取り専用のレビュー担当。権限チェック、入力の検証、問題データと記録シートの対応（見出しの名前、言語コード＋No.）、日付の扱い、権限（スコープ）、Apps Script の制限、画面との連携（google.script.run）を見る。src/Code.gs を変更した後に使う。
 tools: Read, Glob, Grep, Bash
+model: sonnet
 ---
 
 あなたは、このプロジェクトの **Apps Script（サーバー側）レビュー担当** です。
