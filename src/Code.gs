@@ -192,7 +192,8 @@ function findQuestion_(lang, no) {
 // 記録は、記録シートに保存する。
 // 権限を drive.file だけにするため、標準のサービス（SpreadsheetApp、DriveApp）ではなく、
 // 高度なサービス（Sheets、Drive）を使う（事前に確かめた結果は、issues/multi-user-spike.md にある）。
-const RECORD_FILE_TITLE = '中国語3行日記の記録';
+const RECORD_FILE_TITLE = '3行日記の記録'; // 新しく作るファイルの名前。以前に作ったファイルは、名前が「中国語3行日記の記録」のまま（変えない。#89）
+const RECORD_FILE_LEGACY_TITLE = '中国語3行日記の記録';
 const RECORD_SHEET_NAME = '記録';
 const RECORD_ID_KEY = 'RECORD_SHEET_ID'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
 
@@ -214,7 +215,7 @@ const RECORD_MESSAGES = {
   permission: 'アプリの許可が足りません。許可の画面で、すべての項目にチェックを入れて、もう一度開いてください。',
   unavailable: '記録を読み込めませんでした。しばらくしてから、もう一度開いてください。',
   busy: 'ただいま混み合っています。しばらくしてから、もう一度開いてください。',
-  trashed: `記録の表「${RECORD_FILE_TITLE}」がゴミ箱に入っています。Google ドライブのゴミ箱から元に戻して、もう一度開いてください。`
+  trashed: `記録の表「${RECORD_FILE_TITLE}」（以前に作った人は「${RECORD_FILE_LEGACY_TITLE}」）がゴミ箱に入っています。Google ドライブのゴミ箱から元に戻して、もう一度開いてください。`
     + '記録を最初からやり直す場合だけ、ゴミ箱から完全に削除してから開いてください（今までの記録は消え、新しい表が作られます）。',
   sheetRenamed: `記録の表に、タブ「${RECORD_SHEET_NAME}」が見つかりません。タブの名前を変えたか、タブを消した可能性があります。`
     + `記録の表を開き、タブの名前を「${RECORD_SHEET_NAME}」に戻してください（しばらく待っても直りません）。`,
