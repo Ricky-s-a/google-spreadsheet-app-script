@@ -398,7 +398,7 @@ function columnLetter_(index) {
 // ---- シートの読み書き ----
 
 // 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
-// 画面に言語コードも渡す。和訳などの新しい項目は、まだ渡さない。
+// 画面に言語コードとモデル回答の和訳も渡す（質問の和訳は、まだ渡さない）。
 // 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
 function getRows_() {
   assertAllowed_();
@@ -442,6 +442,7 @@ function toRowObject_(q, rec) {
     questionPinyin: q.questionPinyin,
     answer: q.answer,
     answerPinyin: q.answerPinyin,
+    answerTranslation: q.answerTranslation || '',
     status: STATUSES.includes(rec.status) ? rec.status : STATUSES[0],
     doneDate: rec.doneDate || '',
     memo: rec.memo || '',
