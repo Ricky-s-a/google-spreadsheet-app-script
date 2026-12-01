@@ -11,7 +11,7 @@ docs（説明、手順、ルール）と code（実際の動き）が食い違�
 
 ## 対象
 
-- **docs**：`CLAUDE.md`、`README.md`、`.claude/agents/*.md`、`.claude/skills/*/SKILL.md`、`issues/*.md`（過去の記録。現在の状態と違っていても、記録として残すものは問題にしない）
+- **docs**：`CLAUDE.md`、`docs/automation.md`、`README.md`、`.claude/agents/*.md`、`.claude/skills/*/SKILL.md`、`issues/*.md`（過去の記録。現在の状態と違っていても、記録として残すものは問題にしない）
 - **code**：`src/Code.gs`、`src/index.html`、`scripts/`、`tests/`、`package.json`
 
 `reference/` の中身は読まない。実データを報告や Issue に書かない。
@@ -20,7 +20,7 @@ docs（説明、手順、ルール）と code（実際の動き）が食い違�
 
 1. **パスの整合性**：docs に書かれたファイル名・フォルダ名が実在するか（例：`src/Code.gs`）。
 2. **コマンドの整合性**：docs の `npm test` や `node scripts/...` が、`package.json` と実際のファイルに合うか。
-3. **ルールの整合性**：CLAUDE.md の決まり（権限、`ALLOWED_USERS`、`STOP` ファイル、ラベル `stop`／`stop-all`、1変更1コミット）が、code の実装と合うか。
+3. **ルールの整合性**：CLAUDE.md と docs/automation.md の決まり（権限、`ALLOWED_USERS`、`STOP` ファイル、ラベル `stop`／`stop-all`、1変更1コミット）が、code の実装と合うか。
 4. **手順の整合性**：README の貼り付け手順や設定名（スクリプト プロパティ `ALLOWED_USERS` など）が、code と一致するか。
 5. **仕様の整合性**：docs に書かれた状態（未着手、勉強中、復習中、完了）、列の対応、完了日の扱いが、code の定数や処理と一致するか。
 6. **agent・skill の整合性**：agent の定義が参照するファイル・関数・列が実在し、現在の code と合うか。
