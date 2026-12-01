@@ -397,6 +397,22 @@ test('最終更新日時の保存は、状態や本文の保存と同じ1回の�
   assert.ok(m.writes.length >= 2);
 });
 
+test('保存の API 呼び出しは、ファイルの確認 1 回、記録シートの読み取り 1 回、書き込み 1 回だけ（#52）', () => {
+  const { m } = setup([['zh-CN', '1', '未着手'], ['zh-CN', '2', '未着手']]);
+  m.log.length = 0;
+  m.api.updateText('2', 'memo', 'メモ', '');
+  const api = m.log.filter(x => ['driveGet', 'valuesGet', 'batchGet', 'update', 'batchUpdate', 'append'].includes(x));
+  assert.deepEqual(api, ['driveGet', 'valuesGet', 'batchUpdate']);
+});
+
+test('記録に行が無い問題を保存するときも、読み取りは 1 回（行の追加は append 1 回）', () => {
+  const { m } = setup([]);
+  m.log.length = 0;
+  m.api.updateStatus('1', '勉強中');
+  const api = m.log.filter(x => ['driveGet', 'valuesGet', 'batchGet', 'update', 'batchUpdate', 'append'].includes(x));
+  assert.deepEqual(api, ['driveGet', 'valuesGet', 'append']);
+});
+
 // ---- 競合 ----
 
 test('記録の値が、画面の基準値と違うなら保存しない（競合）。最新の行を返す', () => {
@@ -431,6 +447,96 @@ test('記録に行が無いときは、基準値が空なら保存できる。�
   const res = b.m.api.updateText('1', 'memo', '新しい', '以前の内容');
   assert.equal(res.conflict, true);
   assert.equal(b.m.getGrid(b.id).length, 1); // 行も追加しない
+});
+
+// ---- カードの全項目をまとめて保存（saveCard。#82） ----
+
+const T = (text, base = '') => ({ text, base });
+
+test('saveCard：全項目を1回の書き込みで保存する（ステータス、メモ、添削後、表現）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.log.length = 0;
+  const res = m.api.saveCard('1', { status: '勉強中', memo: T('メモ'), corrected: T('添削後'), expressions: T('表現') });
+  assert.equal(res.ok, true);
+  assert.deepEqual(rec(m, id, 2), { lang: 'zh-CN', no: '1', status: '勉強中', doneDate: undefined, memo: 'メモ', corrected: '添削後', expressions: '表現' });
+  assert.equal(res.row.memo, 'メモ');
+  assert.equal(res.row.status, '勉強中');
+  assert.equal(m.log.filter(x => x === 'batchUpdate').length, 1);
+  assert.equal(m.log.filter(x => x === 'valuesGet').length, 1);
+});
+
+test('saveCard：「完了」にすると完了日を今日にする。文章だけの保存では、ステータスと完了日に触れない', () => {
+  const { m, id } = setup([['zh-CN', '1', '完了', '2026-01-01']]);
+  m.api.saveCard('1', { memo: T('メモ') });
+  assert.equal(rec(m, id, 2).status, '完了');
+  assert.equal(rec(m, id, 2).doneDate, '2026-01-01');
+  m.api.saveCard('1', { status: '勉強中' });
+  assert.equal(rec(m, id, 2).doneDate, '2026-01-01'); // 戻しても消さない
+  m.api.saveCard('1', { status: '完了' });
+  assert.equal(rec(m, id, 2).doneDate, TODAY);
+});
+
+test('saveCard：競合した項目だけ保存せず、ほかの項目は保存する', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'PCで変更', '', '']]);
+  const res = m.api.saveCard('1', { status: '復習中', memo: T('画面の内容', '古い内容'), corrected: T('添削') });
+  assert.equal(res.ok, false);
+  assert.equal(res.conflict, true);
+  assert.deepEqual(res.conflicts, ['memo']);
+  assert.deepEqual(res.saved.sort(), ['corrected', 'status']);
+  assert.equal(rec(m, id, 2).memo, 'PCで変更');
+  assert.equal(rec(m, id, 2).corrected, '添削');
+  assert.equal(rec(m, id, 2).status, '復習中');
+  assert.equal(res.row.memo, 'PCで変更'); // 最新の値を返す
+});
+
+test('saveCard：すべて競合なら何も書かない（最終更新日時も変えない）', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'PCで変更', '', '', '2026-11-01 08:00']]);
+  const res = m.api.saveCard('1', { memo: T('画面の内容', '古い内容') });
+  assert.equal(res.ok, false);
+  assert.deepEqual(res.conflicts, ['memo']);
+  assert.deepEqual(res.saved, []);
+  assert.deepEqual(m.writes, []);
+  assert.equal(stamp(m, id, 2), '2026-11-01 08:00');
+});
+
+test('saveCard：基準値を最新の値にして送れば、競合した項目を上書きできる', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'PCで変更']]);
+  const res = m.api.saveCard('1', { memo: T('画面の内容', 'PCで変更') });
+  assert.equal(res.ok, true);
+  assert.equal(rec(m, id, 2).memo, '画面の内容');
+});
+
+test('saveCard：記録に行が無ければ、1行追加する', () => {
+  const { m, id } = setup([]);
+  const res = m.api.saveCard('2', { status: '勉強中', memo: T('メモ') });
+  assert.equal(res.ok, true);
+  assert.deepEqual(rec(m, id, 2), { lang: 'zh-CN', no: '2', status: '勉強中', doneDate: '', memo: 'メモ', corrected: '', expressions: '' });
+});
+
+test('saveCard：入力の検証（項目、形式、ステータス、文字数、No.）', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  const bad = c => assert.throws(() => m.api.saveCard('1', c));
+  bad(null); bad([]); bad('memo'); bad({});
+  bad({ no: T('x') });                         // 編集できない項目
+  bad({ doneDate: '2026-01-01' });
+  bad({ status: '不明' });
+  bad({ memo: 'text only' });                  // { text, base } ではない
+  bad({ memo: { text: 'x' } });
+  bad({ memo: { text: 1, base: '' } });
+  bad({ memo: T('あ'.repeat(2001)) });
+  assert.throws(() => m.api.saveCard('999', { memo: T('x') }), /見つかりません/);
+  assert.deepEqual(m.writes, []);
+  m.api.saveCard('1', { memo: T('あ'.repeat(2000)) }); // ちょうど上限は保存できる
+});
+
+test('saveCard：許可されていないユーザーと、別アカウントの保存は、何も書かない', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  m.env.activeUser = OTHER;
+  assert.throws(() => m.api.saveCard('1', { status: '完了' }));
+  m.env.activeUser = 'tester@example.com';
+  assert.throws(() => m.api.saveCard('1', { status: '完了' }, 'wrong-token'), { message: m.api.VIEWER_MESSAGES.mismatch });
+  assert.throws(() => m.api.saveCard('1', { status: '完了' }, ''), { message: m.api.VIEWER_MESSAGES.stale });
+  assert.deepEqual(m.writes, []);
 });
 
 // ---- ロックと、エラー ----

@@ -456,7 +456,7 @@
 
   // ---- カード ----
 
-  function statusEditor(r) {
+  function statusEditor(r, requestSave) {
     const wrap = el('div', 'status-edit');
     wrap.appendChild(el('div', 'label', 'ステータス'));
     const group = el('div', 'status-buttons');
@@ -466,7 +466,7 @@
       const b = el('button', '', s);
       b.type = 'button';
       b.dataset.status = s;
-      b.addEventListener('click', () => changeStatus(s));
+      b.addEventListener('click', () => { if (s !== r.status) requestSave({ status: s }); });
       group.appendChild(b);
       return b;
     });
@@ -475,21 +475,16 @@
     msg.setAttribute('role', 'status');
     wrap.append(group, doneDate, msg);
 
-    async function changeStatus(s) {
-      if (s === r.status) return;
+    // カードの保存の間は、ステータスのボタンを押せなくする（保存はカードごとに1つずつ進む）
+    const begin = () => {
       buttons.forEach(b => { b.disabled = true; });
       showMsg(msg, '保存中…');
-      try {
-        const res = await callServer('updateStatus', r.no, s, VIEWER);
-        applyServerRow(r, res.row, ['status', 'doneDate', 'updatedAt']);
-        showMsg(msg, '保存しました', 'ok');
-      } catch (err) {
-        showMsg(msg, errorText(err), 'error');
-      } finally {
-        buttons.forEach(b => { b.disabled = false; });
-      }
-    }
-
+    };
+    const finish = err => {
+      buttons.forEach(b => { b.disabled = false; });
+      if (err) showMsg(msg, errorText(err), 'error');
+      else showMsg(msg, '保存しました', 'ok');
+    };
     function refresh() {
       buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === r.status)));
       // 完了日は、ステータスが「完了」のときだけ表示する（戻したあとも日付はシートに残る）
@@ -497,8 +492,11 @@
       doneDate.textContent = showDone ? `完了日：${r.doneDate}` : '';
       doneDate.hidden = !showDone;
     }
-    return { el: wrap, refresh };
+    return { el: wrap, refresh, begin, finish };
   }
+
+  // 入力が止まってから自動で保存するまでの時間（ミリ秒）
+  const AUTOSAVE_MS = 2000;
 
   // ---- 下書き（端末内に一時保存） ----
   // 書きかけの文章を localStorage に残し、画面が読み込み直されても消えないようにする。
@@ -557,9 +555,10 @@
     return `${chars}字・${sentences}文`;
   }
 
-  // 文章の入力欄（J〜L列）。「保存」で1項目ずつサーバーに送る。
+  // 文章の入力欄（J〜L列）。保存はカード単位（renderCard の requestSave）で、全項目をまとめてサーバーに送る。
   // onChange: 未保存の入力があるかどうかが変わったかもしれないときに呼ぶ
-  function textEditor(r, field, label, withCounter, onChange) {
+  // requestSave: この欄の「保存」（競合のときは「上書き保存」）を押したとき、入力したとき（auto: 'later'）、欄を離れたとき（auto: 'now'）に呼ぶ
+  function textEditor(r, field, label, withCounter, onChange, requestSave) {
     const wrap = el('div', 'editor');
     wrap.dataset.field = field;
     const ta = zh(el('textarea'));
@@ -601,6 +600,7 @@
     wrap.addEventListener('msgcleared', update);
     wrap.addEventListener('focusout', () => {
       update();
+      requestSave({ auto: 'now' }); // 欄を離れたら、すぐ自動で保存する（競合中の欄は送らない）
       // 欄から出ると広げる指定が外れるので、そのあとで高さを測り直す
       setTimeout(autosize, 0);
     });
@@ -652,38 +652,52 @@
       else removeDraft(r, field);
       changed();
       autosize();
+      requestSave({ auto: 'later' }); // 入力が止まって少したったら、自動で保存する
     });
 
-    save.addEventListener('click', async () => {
-      if (saving || !isDirty()) return;
+    save.addEventListener('click', () => {
+      if (!isDirty()) return;
+      requestSave({ overwriteField: field });
+    });
+
+    // カードの保存が、この欄を送り始めたとき。送った文章を返す（保存中の追加の入力と見分けるため）
+    function begin() {
       saving = true;
       update();
       save.classList.add('saving');
       showMsg(msg, '保存中…');
-      try {
-        const res = await callServer('updateText', r.no, field, ta.value, base, VIEWER);
-        applyServerRow(r, res.row, [field, 'updatedAt']);
-        base = res.row[field];
-        if (res.ok || !isDirty()) {
-          // 保存中にさらに入力していたら、その分を下書きとして残す
-          if (isDirty()) saveDraft(r, field, ta.value, base);
-          else removeDraft(r, field);
-          resetConflict();
-          showMsg(msg, '保存しました', 'ok');
-        } else {
-          // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
-          // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
-          showConflict();
-          saveDraft(r, field, ta.value, base, true);
-        }
-      } catch (err) {
-        showMsg(msg, errorText(err), 'error');
-      } finally {
-        saving = false;
-        save.classList.remove('saving');
-        changed();
+      return { text: ta.value, base };
+    }
+
+    // 保存の結果を反映する。row はサーバーの最新の行（applyServerRow で、r には反映済み）。
+    // conflicted: ほかの場所で変更されていて、保存しなかった
+    function finish(row, conflicted) {
+      base = row[field];
+      if (!conflicted || !isDirty()) {
+        // 保存中にさらに入力していたら、その分を下書きとして残す
+        if (isDirty()) saveDraft(r, field, ta.value, base);
+        else removeDraft(r, field);
+        resetConflict();
+        showMsg(msg, '保存しました', 'ok');
+      } else {
+        // ほかの場所で変更されていた。入力した文章は残し、最新の内容を入力欄の下に表示する。
+        // 次に押すボタンは「上書き保存」（最新の内容に対して、もう一度保存するため）
+        showConflict();
+        saveDraft(r, field, ta.value, base, true);
       }
-    });
+      done();
+    }
+
+    function fail(err) {
+      showMsg(msg, errorText(err), 'error');
+      done();
+    }
+
+    function done() {
+      saving = false;
+      save.classList.remove('saving');
+      changed();
+    }
 
     // サーバーから最新の行が届いたとき：入力中・保存中でなければ、最新の内容に合わせる
     function sync() {
@@ -696,7 +710,7 @@
       autosize();
     }
     update();
-    return { el: wrap, sync, autosize, isDirty, value: () => ta.value };
+    return { el: wrap, field, sync, autosize, isDirty, inConflict: () => !latest.hidden, begin, finish, fail, value: () => ta.value };
   }
 
   // ---- AIに添削を頼む文章（#47） ----
@@ -787,7 +801,7 @@
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
-    const status = statusEditor(r);
+    const status = statusEditor(r, opts => requestSave(opts));
     details.appendChild(status.el);
 
     // モデル回答は、自分で日記を書いてから見られるように折りたたむ
@@ -802,7 +816,7 @@
 
     // 未保存の入力があるカードには「下書きあり」を表示する
     const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
-    const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag));
+    const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag, opts => requestSave(opts)));
     // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
     // 自作日記メモは折りたためるようにする（ステータスが「完了」なら閉じた状態で出す）
     let memoFold = null;
@@ -826,6 +840,62 @@
     });
     card.appendChild(details);
 
+    // ---- 保存（カード単位） ----
+    // ステータス、またはどれかの保存ボタンを押すと、そのカードの未保存の項目（ステータスと文章）をまとめて1回で保存する。
+    // 保存はカードごとに1つずつ進める（保存中に押されたら、終わってからもう一度行う）。
+    // ほかの場所で変更されていた（競合の）文章は、その欄の「上書き保存」を押したときだけ送る。
+    let saving = false;
+    let again = false;
+    let wantedStatus = null;
+    const overwrite = new Set();
+
+    // auto: 'later' = 入力が止まって AUTOSAVE_MS たってから自動で保存する。'now' = すぐ自動で保存する（欄を離れたとき、画面を離れるとき）。
+    // 自動の保存は、競合中の欄を送らない（ほかの場所の変更を、黙って上書きしないため）。
+    let autoTimer = null;
+    function requestSave({ status = null, overwriteField = null, auto = null } = {}) {
+      clearTimeout(autoTimer);
+      if (auto === 'later') {
+        autoTimer = setTimeout(() => requestSave({ auto: 'now' }), AUTOSAVE_MS);
+        return;
+      }
+      if (status !== null) wantedStatus = status;
+      if (overwriteField !== null) overwrite.add(overwriteField);
+      if (saving) { again = true; return; }
+      runSave();
+    }
+
+    async function runSave() {
+      saving = true;
+      try {
+        do {
+          again = false;
+          const newStatus = wantedStatus;
+          wantedStatus = null;
+          const targets = editors.filter(e => e.isDirty() && (!e.inConflict() || overwrite.has(e.field)));
+          overwrite.clear();
+          if (newStatus === null && targets.length === 0) continue;
+          const changes = {};
+          if (newStatus !== null) { changes.status = newStatus; status.begin(); }
+          const sent = new Map(targets.map(e => [e, e.begin()]));
+          sent.forEach((v, e) => { changes[e.field] = v; });
+          try {
+            const res = await callServer('saveCard', r.no, changes, VIEWER);
+            const conflicts = res.ok ? [] : (res.conflicts || targets.map(e => e.field));
+            const fields = ['updatedAt', ...targets.map(e => e.field)];
+            if (newStatus !== null) fields.push('status', 'doneDate');
+            applyServerRow(r, res.row, fields);
+            if (newStatus !== null) status.finish();
+            targets.forEach(e => e.finish(res.row, conflicts.includes(e.field)));
+          } catch (err) {
+            if (newStatus !== null) status.finish(err);
+            targets.forEach(e => e.fail(err));
+          }
+        } while (again);
+      } finally {
+        saving = false;
+      }
+    }
+
     // 「完了」のときは自作日記メモを折りたたみ、添削後と表現をすぐ見られるようにする。
     // ステータスが変わったときだけ切り替える（手で開いたものを閉じないため）。
     // 書きかけがあるときは折りたたまない（隠れて気づかなくなるため）。
@@ -847,7 +917,9 @@
       updateDraftFlag();
     }
     refresh();
-    return { card, details, refresh };
+    // 画面を離れるとき（アプリの切り替えなど）に、未保存の入力をすぐ保存する
+    const flush = () => requestSave({ auto: 'now' });
+    return { card, details, refresh, flush };
   }
 
   // カードは最初に1回だけ作り、絞り込みでは表示・非表示を切り替える。
@@ -875,6 +947,10 @@
     updateNextVisibility();
   }
 
+  // 画面が隠れたとき（アプリの切り替え、タブを閉じるなど）は、待たずに保存する
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') views.forEach(v => v.flush());
+  });
   qEl.addEventListener('input', applyFilters);
   renderProgress();
   renderNext();

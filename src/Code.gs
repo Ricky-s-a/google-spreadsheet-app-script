@@ -80,6 +80,55 @@ function updateText(no, field, text, baseText, viewer) {
   return saveRecord_(q, current => (normalizeNewlines_(current[field] || '') === normalizeNewlines_(baseText) ? { [field]: value } : null));
 }
 
+// カードの全項目（ステータス、自作日記メモ、添削後、表現）を、1回でまとめて保存する（画面から呼ぶ。#82）。
+// changes は、保存する項目だけを入れたオブジェクト：
+//   status: 新しいステータス（文字列）
+//   memo / corrected / expressions: { text: 新しい文章, base: 画面が持っている保存済みの値 }
+// 文章は、項目ごとに「今のセルの値 = base」のときだけ保存する。違う項目は、ほかの場所で変更されているので保存しない（競合）。
+// 競合した項目があっても、ほかの項目は保存する。返す値の conflicts は競合した項目、saved は保存した項目。
+// viewer は、画面を開いたときに渡した印（getViewerToken_）。
+function saveCard(no, changes, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
+  assertSameViewer_(viewer);
+  if (changes === null || typeof changes !== 'object' || Array.isArray(changes)) {
+    throw new Error('入力の形式が正しくありません。');
+  }
+  const keys = Object.keys(changes);
+  if (keys.length === 0 || keys.some(k => k !== 'status' && !EDITABLE_TEXT_FIELDS.includes(k))) {
+    throw new Error('この項目は編集できません。');
+  }
+  if (keys.includes('status') && !STATUSES.includes(changes.status)) {
+    throw new Error('ステータスの値が正しくありません。');
+  }
+  const texts = {}; // 項目 → { value: 新しい文章（改行をそろえたもの）, base: 基準値 }
+  for (const field of keys.filter(k => k !== 'status')) {
+    const c = changes[field];
+    if (c === null || typeof c !== 'object' || typeof c.text !== 'string' || typeof c.base !== 'string') {
+      throw new Error('入力の形式が正しくありません。');
+    }
+    const value = normalizeNewlines_(c.text);
+    if (value.length > MAX_TEXT_LENGTH) {
+      throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
+    }
+    texts[field] = { value, base: normalizeNewlines_(c.base) };
+  }
+  const q = requireQuestion_(no);
+  return saveRecordPartial_(q, current => {
+    const toWrite = {};
+    const conflicts = [];
+    if (keys.includes('status')) {
+      // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
+      toWrite.status = changes.status;
+      if (changes.status === '完了') toWrite.doneDate = today_();
+    }
+    for (const [field, { value, base }] of Object.entries(texts)) {
+      if (normalizeNewlines_(current[field] || '') === base) toWrite[field] = value;
+      else conflicts.push(field);
+    }
+    return { toWrite, conflicts };
+  });
+}
+
 // ---- 権限 ----
 
 // 使ってよい（閲覧・保存できる）メールアドレス（カンマ区切り）。
@@ -332,18 +381,23 @@ function getRecordColumns_(id) {
         headers = readRecordHeaderRow_(id);
       }
     }
-    const columns = {};
-    for (const { field, header } of RECORD_FIELDS) {
-      const index = headers.indexOf(header);
-      // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
-      if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
-        throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
-      }
-      if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
-      columns[field] = index;
-    }
-    return columns;
+    return columnsFromHeaders_(headers);
   });
+}
+
+// 見出し行（文字列の配列）から、フィールド名 → 列の位置（0始まり）を決める。見出しが重複・不足しているときは、分かるエラーにする。
+function columnsFromHeaders_(headers) {
+  const columns = {};
+  for (const { field, header } of RECORD_FIELDS) {
+    const index = headers.indexOf(header);
+    // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
+    if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
+      throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
+    }
+    if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
+    columns[field] = index;
+  }
+  return columns;
 }
 
 function readRecordHeaderRow_(id) {
@@ -361,27 +415,40 @@ function appendRecordHeader_(id, colIndex, header) {
 
 // 記録の行を、「言語＋No.」で探して、行番号（1始まり。見出し行は1行目）を返す。無ければ 0。
 // 言語が違えば、同じ No. でも別の記録として扱う。同じ「言語＋No.」が複数あるときは、更新できないのでエラーにする。
-function findRecordRow_(id, columns, lang, no) {
+// table は、記録シート全体の値（readRecordTable_ の返す値。0 行目が見出し）。
+function findRecordRowInTable_(table, columns, lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
   // 言語が空だと、言語の列が空の行に一致してしまうので、受け付けない
   if (typeof lang !== 'string' || lang.trim() === '') throw userError_('問題の言語が正しくありません。');
-  return withRecordErrors_(() => {
-    const langLetter = columnLetter_(columns.lang);
-    const noLetter = columnLetter_(columns.no);
-    const res = Sheets.Spreadsheets.Values.batchGet(id, {
-      ranges: [`'${RECORD_SHEET_NAME}'!${langLetter}:${langLetter}`, `'${RECORD_SHEET_NAME}'!${noLetter}:${noLetter}`],
-    });
-    const cells = i => ((res.valueRanges[i] && res.valueRanges[i].values) || []).map(r => String(r[0] === undefined ? '' : r[0]).trim());
-    const langs = cells(0);
-    const nos = cells(1);
-    const rows = [];
-    for (let i = 1; i < nos.length; i++) { // 0 行目は見出し
-      if (nos[i] === key && langs[i] === lang) rows.push(i + 1);
-    }
-    if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
-    return rows.length === 1 ? rows[0] : 0;
-  });
+  const text = (row, col) => String(row[col] === undefined || row[col] === null ? '' : row[col]).trim();
+  const rows = [];
+  for (let i = 1; i < table.length; i++) { // 0 行目は見出し
+    if (text(table[i], columns.no) === key && text(table[i], columns.lang) === lang) rows.push(i + 1);
+  }
+  if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
+  return rows.length === 1 ? rows[0] : 0;
+}
+
+// 記録シート全体の値を、1回で読む（見出し行も含む。0 行目が見出し）。
+function readRecordTable_(id) {
+  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'`);
+  return res.values || [];
+}
+
+// 保存のために、記録シートを1回だけ読んで、列の位置・その問題の行・今の記録をまとめて返す（#52）。
+// 見出しが空、または後から足した列（autoAdd）が無いときだけ、見出しを補ってから読み直す。
+function readRecordForSave_(id, q) {
+  let table = readRecordTable_(id);
+  let headers = (table[0] || []).map(v => String(v).trim());
+  if (headers.every(h => h === '') || RECORD_FIELDS.some(f => f.autoAdd && !headers.includes(f.header))) {
+    getRecordColumns_(id); // 見出しを補う
+    table = readRecordTable_(id);
+    headers = (table[0] || []).map(v => String(v).trim());
+  }
+  const columns = columnsFromHeaders_(headers);
+  const row = findRecordRowInTable_(table, columns, q.lang, q.no);
+  return { columns, row, current: row === 0 ? {} : recordFromRow_(table[row - 1] || [], columns) };
 }
 
 // 列の位置（0始まり）を、A1 形式の列の文字にする（0 → A、25 → Z、26 → AA）
@@ -476,28 +543,32 @@ function recordFromRow_(row, columns) {
 }
 
 // 1つの問題の記録を、更新して返す。decide(今の記録) が、書き換える項目（フィールド名 → 値）を返す。null を返すと競合（保存しない）。
-// 記録シートに「言語＋No.」の行が無ければ、行を追加する。ユーザーロックの中で、読んで、書くので、同じユーザーの2つの画面が混ざらない。
-// 返す値は、画面に渡す形（getRows_ の1行と同じ）。問題データは書き換えない。
+// 返す値は、画面に渡す形（getRows_ の1行と同じ）。
 function saveRecord_(q, decide) {
-  const id = getRecordSpreadsheetId_(); // 許可の確認と、記録シートの作成（ロックは、この中で取って放す）
-  return withUserLock_(() => withRecordErrors_(() => {
-    const columns = getRecordColumns_(id);
-    const row = findRecordRow_(id, columns, q.lang, q.no);
-    const current = row === 0 ? {} : readRecordRow_(id, columns, row);
-    const changes = decide(current);
-    if (changes === null) return { ok: false, conflict: true, row: toRowObject_(q, current) };
-    // 保存するたびに、最終更新日時を今の日時にする（並び替え「更新順」で使う。#44）
-    const changesWithTimestamp = Object.assign({}, changes, { updatedAt: nowTimestamp_() });
-    writeRecordChanges_(id, columns, row, q, changesWithTimestamp);
-    return { ok: true, row: toRowObject_(q, Object.assign({}, current, changesWithTimestamp)) };
-  }));
+  return saveRecordPartial_(q, current => {
+    const toWrite = decide(current);
+    return toWrite === null ? { toWrite: {}, conflicts: ['*'] } : { toWrite, conflicts: [] };
+  });
 }
 
-// 記録シートの1行（行番号は1始まり）を読む
-function readRecordRow_(id, columns, row) {
-  const last = columnLetter_(Math.max(...Object.values(columns)));
-  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A${row}:${last}${row}`);
-  return recordFromRow_((res.values && res.values[0]) || [], columns);
+// 1つの問題の記録を、更新して返す。decide(今の記録) が、書く項目 toWrite（フィールド名 → 値）と、競合した項目 conflicts（配列）を返す。
+// 書く項目が無ければ、何も書かない。競合があれば ok は false で、conflict は true、conflicts に競合した項目、saved に保存した項目が入る。
+// 記録シートに「言語＋No.」の行が無ければ、行を追加する。ユーザーロックの中で、読んで、書くので、同じユーザーの2つの画面が混ざらない。
+// 返す row は、画面に渡す形（getRows_ の1行と同じ）。問題データは書き換えない。
+function saveRecordPartial_(q, decide) {
+  const id = getRecordSpreadsheetId_(); // 許可の確認と、記録シートの作成（ロックは、この中で取って放す）
+  return withUserLock_(() => withRecordErrors_(() => {
+    const { columns, row, current } = readRecordForSave_(id, q);
+    const { toWrite, conflicts } = decide(current);
+    const saved = Object.keys(toWrite);
+    if (saved.length === 0) return { ok: false, conflict: true, conflicts, saved, row: toRowObject_(q, current) };
+    // 保存するたびに、最終更新日時を今の日時にする（並び替え「更新順」で使う。#44）
+    const changes = Object.assign({}, toWrite, { updatedAt: nowTimestamp_() });
+    writeRecordChanges_(id, columns, row, q, changes);
+    const result = { ok: conflicts.length === 0, row: toRowObject_(q, Object.assign({}, current, changes)) };
+    if (conflicts.length > 0) Object.assign(result, { conflict: true, conflicts, saved });
+    return result;
+  }));
 }
 
 // 値は RAW で書く（= や + で始まる文章が数式になったり、日付や数値に変換されたりしない）。
