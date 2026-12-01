@@ -1060,10 +1060,22 @@ test('絞り込みで0件のとき、解除のボタンが出る', { todo: 'Issu
   } finally { await close(); }
 });
 
-test('保存メッセージは14px以上', { todo: 'Issue #8' }, async () => {
+test('保存メッセージは14px以上', async () => {
   const { page, close } = await openPage();
   try {
-    const size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.msg')).fontSize));
-    assert.ok(size >= 14, `文字の大きさ ${size}px`);
+    await openCardDetails(page, 1);
+    const sizes = await page.evaluate(() => ['.msg', '.label', '.counter', '.done-date'].map(sel => {
+      const e = document.querySelector('#list .card ' + sel);
+      return [sel, e ? parseFloat(getComputedStyle(e).fontSize) : 14];
+    }));
+    for (const [sel, size] of sizes) assert.ok(size >= 14, `${sel} の文字の大きさ ${size}px`);
+  } finally { await close(); }
+});
+
+test('詳細の開閉の見出しは、押しやすい大きさ（44px 以上）（#8）', async () => {
+  const { page, close } = await openPage();
+  try {
+    const box = await page.locator('#list .card > details > summary').first().boundingBox();
+    assert.ok(box.height >= 44, `見出しの高さ ${Math.round(box.height)}px`);
   } finally { await close(); }
 });
