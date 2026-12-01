@@ -6,17 +6,17 @@
 <title>中国語3行日記</title>
 <style>
   :root { --bg:#f5f5f7; --card:#fff; --text:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea;
-          --accent:#0a7cff; --done:#1f9d55; --todo:#8e8e93; --review:#e08600; --study:#5856d6;
+          --accent:#0066cc; --link:#0066cc; --done:#157f42; --todo:#6e6e73; --review:#a35f00; --draft:#a35f00; --study:#5856d6;
           --error:#d70015;
           /* 危険な操作のボタンの背景。ダークモードでも変えない（白文字を読みやすくするため） */
           --danger:#d70015;
           --font-zh: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
-                                      --error:#ff6961; }
+                                      --link:#58a6ff; --draft:#ffb340; --error:#ff6961; }
   }
   :root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989d; --line:#38383a;
-                             --error:#ff6961; }
+                             --link:#58a6ff; --draft:#ffb340; --error:#ff6961; }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
   /* 下の余白は、右下の「一番上へ戻る」ボタンと最後のカードが重ならないようにするため */
@@ -58,7 +58,7 @@
           box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .meta { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--sub); margin-bottom:6px; }
   .meta-right { display:flex; align-items:center; gap:6px; }
-  .draft-flag { font-size:11px; color:var(--review); border:1px solid currentColor; border-radius:999px; padding:1px 8px; }
+  .draft-flag { font-size:11px; color:var(--draft); border:1px solid currentColor; border-radius:999px; padding:1px 8px; }
   .status { font-size:12px; padding:2px 10px; border-radius:999px; color:#fff; }
   .status.完了 { background:var(--done); }
   .status.未着手 { background:var(--todo); }
@@ -67,7 +67,7 @@
   .question { font-size:18px; font-weight:600; line-height:1.5; white-space:pre-wrap; }
   .pinyin { font-size:13px; color:var(--sub); white-space:pre-wrap; margin-top:4px; line-height:1.5; }
   details { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
-  summary { cursor:pointer; font-size:14px; color:var(--accent); padding:4px 0; }
+  summary { cursor:pointer; font-size:14px; color:var(--link); padding:4px 0; }
   .label { font-size:12px; color:var(--sub); margin:10px 0 2px; }
   .body { font-size:15px; line-height:1.6; white-space:pre-wrap; }
   .empty { text-align:center; color:var(--sub); padding:40px 0; }
@@ -92,7 +92,7 @@
                      background:var(--bg); color:var(--text); resize:vertical; }
   /* タップして欄に入ったら（:focus）、3行日記を書ける高さ（本文3行ぶん）まで広げる。
      box-sizing:border-box なので、余白10px×2と枠線1px×2の22pxを足す */
-  .editor textarea:focus { min-height:calc(4.8em + 22px); outline:2px solid var(--accent); outline-offset:-1px; }
+  .editor textarea:focus { min-height:calc(4.8em + 22px); outline:2px solid var(--link); outline-offset:-1px; }
   .editor-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; }
   /* 保存の行（文字数と保存ボタン）は、空のまま触っていない欄では隠す（詳細を1画面に収めるため） */
   .editor:not(.editing) .editor-foot { display:none; }
