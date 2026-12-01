@@ -1,6 +1,6 @@
 ---
 name: issue-manager
-description: 開いている Issue の優先度を判断し、priority ラベル（priority:high / priority:medium / priority:low）を付ける担当。自動化の流れで、新しい Issue が増えたときや、project-manager が次の Issue を選ぶ前に使う。
+description: 渡された番号の Issue の優先度を判断し、priority ラベル（priority:high / priority:medium / priority:low）を付ける担当。自動化の流れで、scripts/next-issue.js が triage（優先度ラベルが無い Issue がある）を返したときに使う。
 tools: Read, Glob, Grep, Bash
 ---
 
@@ -9,12 +9,9 @@ tools: Read, Glob, Grep, Bash
 
 ## 対象
 
-- `gh issue list --state open --limit 100 --json number,title,body,labels,createdAt,author` で、開いている Issue を読む。
-- 次の Issue は対象外にする。
-  - `stop` または `stop-all` ラベルが付いている Issue（止める対象なので、優先度は判断しない）
-  - 作成者が、オーナーのアカウントでも `issue-reviewer` / `docs-code-reviewer` が作った Issue でもないもの（指紋 `<!-- fingerprint:` が無く、作成者も違うもの）
-
-オーナーのアカウントは、`gh api user --jq .login` で確認する。
+- 対象は、呼び出し側が渡した番号の Issue だけ。`scripts/next-issue.js` が、作成者がオーナーであること、`stop`／`stop-all` ラベルが無いこと、失敗の回数を確認済み（対象を自分で選び直さない）。
+- 1件ずつ `gh issue view <番号> --json number,title,body,labels` で読む。
+- 番号が渡されなかったときは、何もせず報告して終わる。
 
 ## 優先度の基準
 
