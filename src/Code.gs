@@ -44,42 +44,6 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-// ステータスを変更する（画面から呼ぶ）。
-// 「完了」にしたら、完了日を今日の日付にする（最後に完了した日）。「完了」から別のステータスに戻しても、完了日は消さない。
-// viewer は、画面を開いたときに渡した印（getViewerToken_）。
-function updateStatus(no, status, viewer) {
-  assertAllowed_(VIEWER_MESSAGES.denied);
-  assertSameViewer_(viewer);
-  if (!STATUSES.includes(status)) {
-    throw new Error('ステータスの値が正しくありません。');
-  }
-  const q = requireQuestion_(no);
-  // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
-  return saveRecord_(q, () => (status === '完了' ? { status, doneDate: today_() } : { status }));
-}
-
-// 自作日記メモ・添削後・表現を更新する（画面から呼ぶ）。
-// baseText は、画面で編集を始めたとき（または前回保存したとき）の値。
-// 今のセルの値と違うときは、ほかの場所（PCなど）で変更されているので保存せず、最新の行を返す。
-// viewer は、画面を開いたときに渡した印（getViewerToken_）。
-function updateText(no, field, text, baseText, viewer) {
-  assertAllowed_(VIEWER_MESSAGES.denied);
-  assertSameViewer_(viewer);
-  if (!EDITABLE_TEXT_FIELDS.includes(field)) {
-    throw new Error('この項目は編集できません。');
-  }
-  if (typeof text !== 'string' || typeof baseText !== 'string') {
-    throw new Error('入力の形式が正しくありません。');
-  }
-  const value = normalizeNewlines_(text);
-  if (value.length > MAX_TEXT_LENGTH) {
-    throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
-  }
-  const q = requireQuestion_(no);
-  // 今の値が基準値と違えば、ほかの場所で変更されているので、保存しない（null → 競合）
-  return saveRecord_(q, current => (normalizeNewlines_(current[field] || '') === normalizeNewlines_(baseText) ? { [field]: value } : null));
-}
-
 // カードの全項目（ステータス、自作日記メモ、添削後、表現）を、1回でまとめて保存する（画面から呼ぶ。#82）。
 // changes は、保存する項目だけを入れたオブジェクト：
 //   status: 新しいステータス（文字列）
@@ -540,15 +504,6 @@ function recordFromRow_(row, columns) {
     memo: normalizeNewlines_(cell('memo')), corrected: normalizeNewlines_(cell('corrected')),
     expressions: normalizeNewlines_(cell('expressions')), updatedAt: cell('updatedAt'),
   };
-}
-
-// 1つの問題の記録を、更新して返す。decide(今の記録) が、書き換える項目（フィールド名 → 値）を返す。null を返すと競合（保存しない）。
-// 返す値は、画面に渡す形（getRows_ の1行と同じ）。
-function saveRecord_(q, decide) {
-  return saveRecordPartial_(q, current => {
-    const toWrite = decide(current);
-    return toWrite === null ? { toWrite: {}, conflicts: ['*'] } : { toWrite, conflicts: [] };
-  });
 }
 
 // 1つの問題の記録を、更新して返す。decide(今の記録) が、書く項目 toWrite（フィールド名 → 値）と、競合した項目 conflicts（配列）を返す。
