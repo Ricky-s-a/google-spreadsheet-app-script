@@ -80,6 +80,55 @@ function updateText(no, field, text, baseText, viewer) {
   return saveRecord_(q, current => (normalizeNewlines_(current[field] || '') === normalizeNewlines_(baseText) ? { [field]: value } : null));
 }
 
+// カードの全項目（ステータス、自作日記メモ、添削後、表現）を、1回でまとめて保存する（画面から呼ぶ。#82）。
+// changes は、保存する項目だけを入れたオブジェクト：
+//   status: 新しいステータス（文字列）
+//   memo / corrected / expressions: { text: 新しい文章, base: 画面が持っている保存済みの値 }
+// 文章は、項目ごとに「今のセルの値 = base」のときだけ保存する。違う項目は、ほかの場所で変更されているので保存しない（競合）。
+// 競合した項目があっても、ほかの項目は保存する。返す値の conflicts は競合した項目、saved は保存した項目。
+// viewer は、画面を開いたときに渡した印（getViewerToken_）。
+function saveCard(no, changes, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
+  assertSameViewer_(viewer);
+  if (changes === null || typeof changes !== 'object' || Array.isArray(changes)) {
+    throw new Error('入力の形式が正しくありません。');
+  }
+  const keys = Object.keys(changes);
+  if (keys.length === 0 || keys.some(k => k !== 'status' && !EDITABLE_TEXT_FIELDS.includes(k))) {
+    throw new Error('この項目は編集できません。');
+  }
+  if (keys.includes('status') && !STATUSES.includes(changes.status)) {
+    throw new Error('ステータスの値が正しくありません。');
+  }
+  const texts = {}; // 項目 → { value: 新しい文章（改行をそろえたもの）, base: 基準値 }
+  for (const field of keys.filter(k => k !== 'status')) {
+    const c = changes[field];
+    if (c === null || typeof c !== 'object' || typeof c.text !== 'string' || typeof c.base !== 'string') {
+      throw new Error('入力の形式が正しくありません。');
+    }
+    const value = normalizeNewlines_(c.text);
+    if (value.length > MAX_TEXT_LENGTH) {
+      throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
+    }
+    texts[field] = { value, base: normalizeNewlines_(c.base) };
+  }
+  const q = requireQuestion_(no);
+  return saveRecordPartial_(q, current => {
+    const toWrite = {};
+    const conflicts = [];
+    if (keys.includes('status')) {
+      // 完了日は消さない（「完了」から戻しても残す）。「完了」にするたびに今日の日付にする
+      toWrite.status = changes.status;
+      if (changes.status === '完了') toWrite.doneDate = today_();
+    }
+    for (const [field, { value, base }] of Object.entries(texts)) {
+      if (normalizeNewlines_(current[field] || '') === base) toWrite[field] = value;
+      else conflicts.push(field);
+    }
+    return { toWrite, conflicts };
+  });
+}
+
 // ---- 権限 ----
 
 // 使ってよい（閲覧・保存できる）メールアドレス（カンマ区切り）。
@@ -494,18 +543,31 @@ function recordFromRow_(row, columns) {
 }
 
 // 1つの問題の記録を、更新して返す。decide(今の記録) が、書き換える項目（フィールド名 → 値）を返す。null を返すと競合（保存しない）。
-// 記録シートに「言語＋No.」の行が無ければ、行を追加する。ユーザーロックの中で、読んで、書くので、同じユーザーの2つの画面が混ざらない。
-// 返す値は、画面に渡す形（getRows_ の1行と同じ）。問題データは書き換えない。
+// 返す値は、画面に渡す形（getRows_ の1行と同じ）。
 function saveRecord_(q, decide) {
+  return saveRecordPartial_(q, current => {
+    const toWrite = decide(current);
+    return toWrite === null ? { toWrite: {}, conflicts: ['*'] } : { toWrite, conflicts: [] };
+  });
+}
+
+// 1つの問題の記録を、更新して返す。decide(今の記録) が、書く項目 toWrite（フィールド名 → 値）と、競合した項目 conflicts（配列）を返す。
+// 書く項目が無ければ、何も書かない。競合があれば ok は false で、conflict は true、conflicts に競合した項目、saved に保存した項目が入る。
+// 記録シートに「言語＋No.」の行が無ければ、行を追加する。ユーザーロックの中で、読んで、書くので、同じユーザーの2つの画面が混ざらない。
+// 返す row は、画面に渡す形（getRows_ の1行と同じ）。問題データは書き換えない。
+function saveRecordPartial_(q, decide) {
   const id = getRecordSpreadsheetId_(); // 許可の確認と、記録シートの作成（ロックは、この中で取って放す）
   return withUserLock_(() => withRecordErrors_(() => {
     const { columns, row, current } = readRecordForSave_(id, q);
-    const changes = decide(current);
-    if (changes === null) return { ok: false, conflict: true, row: toRowObject_(q, current) };
+    const { toWrite, conflicts } = decide(current);
+    const saved = Object.keys(toWrite);
+    if (saved.length === 0) return { ok: false, conflict: true, conflicts, saved, row: toRowObject_(q, current) };
     // 保存するたびに、最終更新日時を今の日時にする（並び替え「更新順」で使う。#44）
-    const changesWithTimestamp = Object.assign({}, changes, { updatedAt: nowTimestamp_() });
-    writeRecordChanges_(id, columns, row, q, changesWithTimestamp);
-    return { ok: true, row: toRowObject_(q, Object.assign({}, current, changesWithTimestamp)) };
+    const changes = Object.assign({}, toWrite, { updatedAt: nowTimestamp_() });
+    writeRecordChanges_(id, columns, row, q, changes);
+    const result = { ok: conflicts.length === 0, row: toRowObject_(q, Object.assign({}, current, changes)) };
+    if (conflicts.length > 0) Object.assign(result, { conflict: true, conflicts, saved });
+    return result;
   }));
 }
 
