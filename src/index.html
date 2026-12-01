@@ -795,7 +795,8 @@
     answerFold.appendChild(el('summary', '', 'モデル回答を見る'));
     [
       section('3行モデル回答', r.answer, 'zh-CN'),
-      section('モデル回答ピンイン・和訳', r.answerPinyin),
+      section('モデル回答ピンイン', r.answerPinyin),
+      section('モデル回答の和訳', r.answerTranslation),
     ].forEach(s => s && answerFold.appendChild(s));
     const hasAnswer = answerFold.children.length > 1;
 
