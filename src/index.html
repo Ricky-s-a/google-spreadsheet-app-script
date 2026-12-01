@@ -42,14 +42,16 @@
           background:var(--card); color:var(--text); }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px;
-          padding:6px 14px; font-size:14px; cursor:pointer; }
+          min-height:44px; padding:0 16px; font-size:14px; cursor:pointer; }
   .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-  #chips { margin-bottom:8px; }
+  .filter-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .filter-row:last-child { margin-bottom:14px; }
+  .filter-label { flex:none; min-width:5.2em; font-size:13px; color:var(--sub); }
   /* ステータスとカテゴリーは、横にスクロールする1行のボタン（折り返して2行にならないようにする） */
   .chips.scroll { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -16px 14px; padding:0 16px; }
   .chips.scroll::-webkit-scrollbar { display:none; }
   .chips.scroll .chip { flex:none; }
-  #categories .chip.active { background:var(--text); border-color:var(--text); color:var(--card); }
+  .filter-row .chips.scroll { flex:1; min-width:0; margin:0 -16px 0 0; padding:0 16px 0 0; }
   /* 自動でスクロールする先が、画面の上ぎりぎりに来ないようにする（カードも入力欄も） */
   html { scroll-padding-top:8px; }
   .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:12px;
@@ -150,8 +152,14 @@
     <input id="q" type="search" placeholder="質問・回答・メモを検索">
     <select id="sort" aria-label="並び順"></select>
   </div>
-  <div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
-  <div class="chips scroll" id="categories" role="group" aria-label="カテゴリーで絞り込み"></div>
+  <div class="filter-row">
+    <span class="filter-label" aria-hidden="true">ステータス</span>
+    <div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label" aria-hidden="true">カテゴリー</span>
+    <div class="chips scroll" id="categories" role="group" aria-label="カテゴリーで絞り込み"></div>
+  </div>
 </div>
 <!-- 「続きから」は検索・チップより下に置く（出し入れしても、上の部品の位置が動かないようにする） -->
 <div class="next" id="next" hidden></div>

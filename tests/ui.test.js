@@ -230,11 +230,34 @@ test('該当がないときは、案内が出る', async () => {
 
 // ---- スマホ表示 ----
 
-test('幅360pxで、ステータスのチップが1行に収まる', async () => {
+test('幅360pxで、ステータスのチップが1行に収まり、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
-    const height = await page.evaluate(() => Math.round(document.getElementById('chips').getBoundingClientRect().height));
-    assert.ok(height <= 40, `ステータスのチップの高さ ${height}px（2行になっている）`);
+    const metrics = await page.evaluate(() => {
+      const chips = [...document.querySelectorAll('#chips .chip')];
+      const tops = new Set(chips.map(c => Math.round(c.getBoundingClientRect().top)));
+      return {
+        rowCount: tops.size,
+        chipHeight: Math.round(chips[0].getBoundingClientRect().height),
+        categoryHeight: Math.round(document.querySelector('#categories .chip').getBoundingClientRect().height),
+      };
+    });
+    assert.equal(metrics.rowCount, 1, 'ステータスのチップが1行に収まる');
+    assert.ok(metrics.chipHeight >= 44, `ステータスのチップの高さ ${metrics.chipHeight}px`);
+    assert.ok(metrics.categoryHeight >= 44, `カテゴリーのチップの高さ ${metrics.categoryHeight}px`);
+  } finally { await close(); }
+});
+
+test('ステータスとカテゴリーの選択中の色が揃い、ラベルが付いている', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const labels = await page.locator('.filters .filter-label').allTextContents();
+    assert.deepEqual(labels, ['ステータス', 'カテゴリー']);
+    const colors = await page.evaluate(() => [
+      getComputedStyle(document.querySelector('#chips .chip.active')).backgroundColor,
+      getComputedStyle(document.querySelector('#categories .chip.active')).backgroundColor,
+    ]);
+    assert.equal(colors[0], colors[1]);
   } finally { await close(); }
 });
 
