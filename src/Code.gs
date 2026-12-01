@@ -332,18 +332,23 @@ function getRecordColumns_(id) {
         headers = readRecordHeaderRow_(id);
       }
     }
-    const columns = {};
-    for (const { field, header } of RECORD_FIELDS) {
-      const index = headers.indexOf(header);
-      // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
-      if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
-        throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
-      }
-      if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
-      columns[field] = index;
-    }
-    return columns;
+    return columnsFromHeaders_(headers);
   });
+}
+
+// 見出し行（文字列の配列）から、フィールド名 → 列の位置（0始まり）を決める。見出しが重複・不足しているときは、分かるエラーにする。
+function columnsFromHeaders_(headers) {
+  const columns = {};
+  for (const { field, header } of RECORD_FIELDS) {
+    const index = headers.indexOf(header);
+    // 同じ見出しが2つ以上あると、どちらの列を使うか決められない（記録シートを手で編集したときに起きる）
+    if (index !== -1 && headers.indexOf(header, index + 1) !== -1) {
+      throw userError_(`記録の表に、列「${header}」が複数あります。1つだけ残してください。`);
+    }
+    if (index === -1) throw userError_(`記録の表に、列「${header}」が見つかりません。記録を保存した表の1行目を確認してください。`);
+    columns[field] = index;
+  }
+  return columns;
 }
 
 function readRecordHeaderRow_(id) {
@@ -361,27 +366,40 @@ function appendRecordHeader_(id, colIndex, header) {
 
 // 記録の行を、「言語＋No.」で探して、行番号（1始まり。見出し行は1行目）を返す。無ければ 0。
 // 言語が違えば、同じ No. でも別の記録として扱う。同じ「言語＋No.」が複数あるときは、更新できないのでエラーにする。
-function findRecordRow_(id, columns, lang, no) {
+// table は、記録シート全体の値（readRecordTable_ の返す値。0 行目が見出し）。
+function findRecordRowInTable_(table, columns, lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
   // 言語が空だと、言語の列が空の行に一致してしまうので、受け付けない
   if (typeof lang !== 'string' || lang.trim() === '') throw userError_('問題の言語が正しくありません。');
-  return withRecordErrors_(() => {
-    const langLetter = columnLetter_(columns.lang);
-    const noLetter = columnLetter_(columns.no);
-    const res = Sheets.Spreadsheets.Values.batchGet(id, {
-      ranges: [`'${RECORD_SHEET_NAME}'!${langLetter}:${langLetter}`, `'${RECORD_SHEET_NAME}'!${noLetter}:${noLetter}`],
-    });
-    const cells = i => ((res.valueRanges[i] && res.valueRanges[i].values) || []).map(r => String(r[0] === undefined ? '' : r[0]).trim());
-    const langs = cells(0);
-    const nos = cells(1);
-    const rows = [];
-    for (let i = 1; i < nos.length; i++) { // 0 行目は見出し
-      if (nos[i] === key && langs[i] === lang) rows.push(i + 1);
-    }
-    if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
-    return rows.length === 1 ? rows[0] : 0;
-  });
+  const text = (row, col) => String(row[col] === undefined || row[col] === null ? '' : row[col]).trim();
+  const rows = [];
+  for (let i = 1; i < table.length; i++) { // 0 行目は見出し
+    if (text(table[i], columns.no) === key && text(table[i], columns.lang) === lang) rows.push(i + 1);
+  }
+  if (rows.length > 1) throw userError_(`記録に、同じ問題（No.${key}）の行が複数あります。1つだけ残してください。`);
+  return rows.length === 1 ? rows[0] : 0;
+}
+
+// 記録シート全体の値を、1回で読む（見出し行も含む。0 行目が見出し）。
+function readRecordTable_(id) {
+  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'`);
+  return res.values || [];
+}
+
+// 保存のために、記録シートを1回だけ読んで、列の位置・その問題の行・今の記録をまとめて返す（#52）。
+// 見出しが空、または後から足した列（autoAdd）が無いときだけ、見出しを補ってから読み直す。
+function readRecordForSave_(id, q) {
+  let table = readRecordTable_(id);
+  let headers = (table[0] || []).map(v => String(v).trim());
+  if (headers.every(h => h === '') || RECORD_FIELDS.some(f => f.autoAdd && !headers.includes(f.header))) {
+    getRecordColumns_(id); // 見出しを補う
+    table = readRecordTable_(id);
+    headers = (table[0] || []).map(v => String(v).trim());
+  }
+  const columns = columnsFromHeaders_(headers);
+  const row = findRecordRowInTable_(table, columns, q.lang, q.no);
+  return { columns, row, current: row === 0 ? {} : recordFromRow_(table[row - 1] || [], columns) };
 }
 
 // 列の位置（0始まり）を、A1 形式の列の文字にする（0 → A、25 → Z、26 → AA）
@@ -481,9 +499,7 @@ function recordFromRow_(row, columns) {
 function saveRecord_(q, decide) {
   const id = getRecordSpreadsheetId_(); // 許可の確認と、記録シートの作成（ロックは、この中で取って放す）
   return withUserLock_(() => withRecordErrors_(() => {
-    const columns = getRecordColumns_(id);
-    const row = findRecordRow_(id, columns, q.lang, q.no);
-    const current = row === 0 ? {} : readRecordRow_(id, columns, row);
+    const { columns, row, current } = readRecordForSave_(id, q);
     const changes = decide(current);
     if (changes === null) return { ok: false, conflict: true, row: toRowObject_(q, current) };
     // 保存するたびに、最終更新日時を今の日時にする（並び替え「更新順」で使う。#44）
@@ -491,13 +507,6 @@ function saveRecord_(q, decide) {
     writeRecordChanges_(id, columns, row, q, changesWithTimestamp);
     return { ok: true, row: toRowObject_(q, Object.assign({}, current, changesWithTimestamp)) };
   }));
-}
-
-// 記録シートの1行（行番号は1始まり）を読む
-function readRecordRow_(id, columns, row) {
-  const last = columnLetter_(Math.max(...Object.values(columns)));
-  const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A${row}:${last}${row}`);
-  return recordFromRow_((res.values && res.values[0]) || [], columns);
 }
 
 // 値は RAW で書く（= や + で始まる文章が数式になったり、日付や数値に変換されたりしない）。

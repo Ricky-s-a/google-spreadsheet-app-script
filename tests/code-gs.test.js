@@ -397,6 +397,22 @@ test('最終更新日時の保存は、状態や本文の保存と同じ1回の�
   assert.ok(m.writes.length >= 2);
 });
 
+test('保存の API 呼び出しは、ファイルの確認 1 回、記録シートの読み取り 1 回、書き込み 1 回だけ（#52）', () => {
+  const { m } = setup([['zh-CN', '1', '未着手'], ['zh-CN', '2', '未着手']]);
+  m.log.length = 0;
+  m.api.updateText('2', 'memo', 'メモ', '');
+  const api = m.log.filter(x => ['driveGet', 'valuesGet', 'batchGet', 'update', 'batchUpdate', 'append'].includes(x));
+  assert.deepEqual(api, ['driveGet', 'valuesGet', 'batchUpdate']);
+});
+
+test('記録に行が無い問題を保存するときも、読み取りは 1 回（行の追加は append 1 回）', () => {
+  const { m } = setup([]);
+  m.log.length = 0;
+  m.api.updateStatus('1', '勉強中');
+  const api = m.log.filter(x => ['driveGet', 'valuesGet', 'batchGet', 'update', 'batchUpdate', 'append'].includes(x));
+  assert.deepEqual(api, ['driveGet', 'valuesGet', 'append']);
+});
+
 // ---- 競合 ----
 
 test('記録の値が、画面の基準値と違うなら保存しない（競合）。最新の行を返す', () => {
