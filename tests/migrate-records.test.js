@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { createMock } = require('./helpers/record-sheet-mock');
 
 const OTHER = 'someone-else@example.com';
-const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現'];
+const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現', '最終更新日時'];
 
 function q(no, lang = 'zh-CN') {
   return {
@@ -31,7 +31,8 @@ function setup(rows, opts = {}) {
 }
 
 // 記録シートの、見出し以外の行
-const dataRows = (m, id) => JSON.parse(JSON.stringify(m.getGrid(id).slice(1))); // vm の中で作られた配列を、普通の配列にする
+// 移行は「最終更新日時」を書かない（空のまま）ので、比べるのは先頭の7列
+const dataRows = (m, id) => JSON.parse(JSON.stringify(m.getGrid(id).slice(1).map(r => r.slice(0, 7)))); // vm の中で作られた配列を、普通の配列にする
 
 test('記録の項目が、「言語＋No.」の行と、見出しの列に移る', () => {
   const { m, id } = setup([oldRow('2', '完了', '2026-11-20', 'メモ2', '添削2', '表現2')]);

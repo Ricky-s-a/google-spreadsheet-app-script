@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createMock } = require('./helpers/record-sheet-mock');
 
-const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現'];
+const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現', '最終更新日時'];
 
 // 記録シートを作って、ID と、見出しの名前で探した列を返す
 function setup() {
@@ -18,7 +18,7 @@ function setup() {
 
 test('作ったばかりの記録シートでは、見出しの並びどおりの列が見つかる', () => {
   const { columns } = setup();
-  assert.deepEqual(columns, { lang: 0, no: 1, status: 2, doneDate: 3, memo: 4, corrected: 5, expressions: 6 });
+  assert.deepEqual(columns, { lang: 0, no: 1, status: 2, doneDate: 3, memo: 4, corrected: 5, expressions: 6, updatedAt: 7 });
 });
 
 test('列の並びを入れ替えても、見出しの名前で正しい列が見つかる', () => {
@@ -26,7 +26,7 @@ test('列の並びを入れ替えても、見出しの名前で正しい列が�
   // 見出しを逆の並びにして、さらに間に別の列（見出しなし）を挟む
   m.setGrid(id, [['表現', '添削後', '自作日記メモ', '完了日', 'ステータス', '', 'No.', '言語']]);
   assert.deepEqual(m.api.getRecordColumns_(id), {
-    expressions: 0, corrected: 1, memo: 2, doneDate: 3, status: 4, no: 6, lang: 7,
+    expressions: 0, corrected: 1, memo: 2, doneDate: 3, status: 4, no: 6, lang: 7, updatedAt: 8, // 見出しが無い「最終更新日時」は、末尾に足される
   });
 });
 
@@ -37,7 +37,7 @@ test('見出しの前後の空白があっても、列が見つかる', () => {
 });
 
 test('必要な見出しが無いとき：どの見出しかが分かるエラーになる（「言語」も同じ）', () => {
-  for (const missing of HEADERS) {
+  for (const missing of HEADERS.filter(h => h !== '最終更新日時')) { // 最終更新日時だけは、無ければ自動で足す（#44）
     const { m, id } = setup();
     m.setGrid(id, [HEADERS.filter(h => h !== missing)]);
     assert.throws(() => m.api.getRecordColumns_(id), err => {
@@ -61,6 +61,28 @@ test('見出し行が空のとき（作成の途中で失敗した場合）は�
   m.setGrid(id, []);
   assert.equal(m.api.getRecordColumns_(id).lang, 0);
   assert.deepEqual(m.getGrid(id)[0], HEADERS);
+});
+
+test('「最終更新日時」の見出しが無い（この列ができる前の）記録シートでは、見出し行の末尾に足して補う（#44）', () => {
+  const { m, id } = setup();
+  m.setGrid(id, [HEADERS.slice(0, 7), ['zh-CN', '1', '完了']]);
+  assert.equal(m.api.getRecordColumns_(id).updatedAt, 7);
+  assert.deepEqual(m.getGrid(id)[0], HEADERS);
+  assert.deepEqual(m.getGrid(id)[1], ['zh-CN', '1', '完了']); // 既存の行は変えない
+});
+
+test('「最終更新日時」が既にあるときは、見出しを足さない', () => {
+  const { m, id } = setup();
+  m.writes.length = 0;
+  m.api.getRecordColumns_(id);
+  assert.deepEqual(m.writes, []);
+});
+
+test('列の並びを入れ替えたシートで見出しを足すと、今ある列の右隣に入る（ほかの列を上書きしない）', () => {
+  const { m, id } = setup();
+  m.setGrid(id, [['表現', '添削後', '自作日記メモ', '完了日', 'ステータス', 'No.', '言語']]);
+  assert.equal(m.api.getRecordColumns_(id).updatedAt, 7);
+  assert.deepEqual(m.getGrid(id)[0], ['表現', '添削後', '自作日記メモ', '完了日', 'ステータス', 'No.', '言語', '最終更新日時']);
 });
 
 // ---- 行を「言語＋No.」で探す ----
