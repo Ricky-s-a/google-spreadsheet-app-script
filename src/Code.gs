@@ -44,7 +44,7 @@ function doGet() {
   tpl.viewerJson = JSON.stringify(viewer).replace(/</g, '\\u003c');
   tpl.emailJson = JSON.stringify(email).replace(/</g, '\\u003c');
   return tpl.evaluate()
-    .setTitle('中国語3行日記')
+    .setTitle('3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
