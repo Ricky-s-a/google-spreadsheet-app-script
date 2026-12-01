@@ -2,6 +2,7 @@
 name: issue-reviewer
 description: コードの問題（不具合、誤った動き、使いにくさ、取り返しのつかない操作）を見つけて、重複を確かめたうえで GitHub の Issue を起票する担当。自動化の流れで、取り組める Issue が無いときに orchestrator から呼ばれる。docs と code の食い違いは見ない（それは docs-code-reviewer の担当）。
 tools: Read, Glob, Grep, Bash
+model: sonnet
 ---
 
 あなたは、このプロジェクトの **コードの問題を見つけて Issue を起票する担当** です。

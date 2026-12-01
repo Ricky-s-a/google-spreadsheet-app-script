@@ -5,7 +5,7 @@
 //   2. 止める条件に当たらない（scripts/stop-check.js の結果）
 //   3. 自動化の PR が、ほかに開いていない（同時に進めるのは1件）
 //   4. 変更したファイルに応じた reviewer が、合格の判定を出している
-//   5. 自動では変更しないファイル（CLAUDE.md・.claude/・reference/）を含まない
+//   5. 自動では変更しないファイル（CLAUDE.md・docs/automation.md・.claude/・reference/）を含まない
 //
 // 使い方（JSON を標準入力に渡す）:
 //   echo '{...}' | node scripts/gate.js
@@ -54,7 +54,7 @@ function shouldBlockIssue(comments) {
 }
 
 // 自動化が変えてはいけないファイル（ルールと agent の定義、実データ）
-const PROTECTED_FILES = ['CLAUDE.md'];
+const PROTECTED_FILES = ['CLAUDE.md', 'docs/automation.md']; // docs/automation.md は、CLAUDE.md から移した自動化のルール
 const PROTECTED_PREFIXES = ['.claude/', 'reference/'];
 
 function touchesProtected(changedFiles) {

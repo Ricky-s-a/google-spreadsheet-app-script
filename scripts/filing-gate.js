@@ -1,7 +1,7 @@
 // Issue を起票してよいかを判定する（issue-reviewer と docs-code-reviewer の起票を制御する）。
 //
 // 決まり（CLAUDE.md・オーナーの承認どおり）:
-//   1. 起票は、取り組める Issue が無いとき（project-manager が「無し」）だけ行う
+//   1. 起票は、取り組める Issue が無いとき（scripts/next-issue.js が「無し」）だけ行う
 //   2. 起票は、前回から6時間以上たってから行う（最後に行った時刻は .automation-state.json に書く）
 //   3. 1回の起票は、合計で最大3件（issue-reviewer と docs-code-reviewer の合計）
 //   4. 指紋（<!-- fingerprint: ... -->）が既存の Issue と同じものは起票しない
@@ -64,7 +64,7 @@ module.exports = {
 
 if (require.main === module) {
   const state = readState();
-  // 「無し」の判定は、この CLI の外（project-manager）で行うので、ここでは時間の条件だけを見る
+  // 「無し」の判定は、この CLI の外（scripts/next-issue.js）で行うので、ここでは時間の条件だけを見る
   const decision = canFileNow({ queueEmpty: true, lastFiledAt: state.lastFiledAt });
   console.log(JSON.stringify({ state, ...decision }, null, 2));
   process.exitCode = decision.allowed ? 0 : 2;

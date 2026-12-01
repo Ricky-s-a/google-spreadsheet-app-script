@@ -4,7 +4,8 @@
   "private": true,
   "description": "src/Code.gs と src/index.html のテスト（Node.js 組み込みのテストランナーを使う）",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test --test-reporter=./scripts/quiet-reporter.js",
+    "test:verbose": "node --test"
   },
   "engines": {
     "node": ">=20"

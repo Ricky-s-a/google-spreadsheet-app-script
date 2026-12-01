@@ -7,6 +7,9 @@ node_modules/
 # 起票の間隔を管理する状態（ローカル。コミットしない）
 .automation-state.json
 
+# 自動化の入口（scripts/auto-run.ps1）の記録（ローカル。コミットしない）
+.automation.log
+
 # clasp の設定（スクリプト ID が入る。公開リポジトリに入れない）
 .clasp.json
 .clasp-deployment-id
