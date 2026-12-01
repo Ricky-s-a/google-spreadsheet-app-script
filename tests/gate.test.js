@@ -168,3 +168,9 @@ test('複数の理由が重なれば、すべて報告する', () => {
   assert.equal(r.allowed, false);
   assert.equal(r.reasons.length, 2);
 });
+
+test('自動化のルール（docs/automation.md）も、自動では変更しない', () => {
+  assert.deepEqual(gate.touchesProtected(['docs/automation.md', 'docs/migration.md']), ['docs/automation.md']);
+  const r = gate.canMerge(base({ changedFiles: ['docs/automation.md'], verdicts: { 'security-reviewer': '問題なし' } }));
+  assert.equal(r.allowed, false);
+});
