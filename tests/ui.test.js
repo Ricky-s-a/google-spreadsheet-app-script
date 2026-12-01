@@ -473,6 +473,16 @@ test('最初から「完了」のカードでは、自作日記メモを折り�
   } finally { await close(); }
 });
 
+test('最初から「復習中」のカードでも、自作日記メモを折りたたむ（#59）', async () => {
+  const { page, close } = await openWithRows([{ ...SAMPLE_ROWS[0], status: '復習中' }]);
+  try {
+    await page.locator('#list .card > details').first().evaluate(d => { d.open = true; });
+    const fold = page.locator('#list .card').first().locator('.memo-fold');
+    assert.equal(await fold.evaluate(d => d.open), false, '「復習中」でも折りたたむ');
+    assert.equal(await fold.locator('.editor textarea').isVisible(), false);
+  } finally { await close(); }
+});
+
 test('自作日記メモの見出しは、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage();
   try {
