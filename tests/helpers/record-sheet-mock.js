@@ -238,7 +238,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, updateStatus, updateText, saveCard, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, saveCard, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -257,8 +257,6 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   return {
     api: {
       getRows_: () => plain(api.getRows_()),
-      updateStatus: (no, status, ...viewer) => plain(api.updateStatus(no, status, ...viewerArgs(viewer))),
-      updateText: (no, field, text, base, ...viewer) => plain(api.updateText(no, field, text, base, ...viewerArgs(viewer))),
       saveCard: (no, changes, ...viewer) => plain(api.saveCard(no, changes, ...viewerArgs(viewer))),
       doGet: () => plain(api.doGet()),
       migrateRecords_: () => plain(api.migrateRecords_()),
