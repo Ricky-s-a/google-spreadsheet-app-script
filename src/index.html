@@ -183,6 +183,7 @@
 <script>
   // シートの入力規則（H列）と同じ順番
   const STATUSES = ['未着手', '勉強中', '復習中', '完了'];
+  const FOLDED_STATUSES = ['復習中', '完了']; // 自作日記メモを折りたたむステータス
   // 画面から編集できる列（J〜L列）
   // counter: 文字数と文の数を表示する（3行日記の目安）
   const TEXT_FIELDS = [
@@ -843,7 +844,7 @@
     const updateDraftFlag = () => { draftFlag.hidden = !editors.some(e => e.isDirty()); };
     const editors = TEXT_FIELDS.map(f => textEditor(r, f.field, f.label, f.counter, updateDraftFlag, opts => requestSave(opts)));
     // 並び順：自作日記メモ → モデル回答 → 添削後 → 表現
-    // 自作日記メモは折りたためるようにする（ステータスが「完了」なら閉じた状態で出す）
+    // 自作日記メモは折りたためるようにする（ステータスが「完了」か「復習中」なら閉じた状態で出す）
     let memoFold = null;
     const memoEditor = editors.find(e => e.el.dataset.field === 'memo');
     editors.forEach(e => {
@@ -921,7 +922,7 @@
       }
     }
 
-    // 「完了」のときは自作日記メモを折りたたみ、添削後と表現をすぐ見られるようにする。
+    // 「完了」「復習中」のときは自作日記メモを折りたたみ、添削後と表現をすぐ見られるようにする。
     // ステータスが変わったときだけ切り替える（手で開いたものを閉じないため）。
     // 書きかけがあるときは折りたたまない（隠れて気づかなくなるため）。
     let foldedFor = null;
@@ -930,7 +931,7 @@
       const initial = foldedFor === null;
       foldedFor = r.status;
       if (initial && memoEditor.isDirty()) memoFold.open = true;
-      else if (!memoEditor.isDirty()) memoFold.open = r.status !== '完了';
+      else if (!memoEditor.isDirty()) memoFold.open = !FOLDED_STATUSES.includes(r.status);
     }
 
     function refresh() {
