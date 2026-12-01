@@ -149,6 +149,77 @@ test('カテゴリーで絞り込める', async () => {
   } finally { await close(); }
 });
 
+// ---- 並び替え（質問順 / 更新順。#44）----
+
+const SORT_ROWS = [
+  { ...SAMPLE_ROWS[0], no: '1', updatedAt: '' },
+  { ...SAMPLE_ROWS[1], no: '2', updatedAt: '2026-11-28 09:00' },
+  { ...SAMPLE_ROWS[2], no: '3', updatedAt: '2026-11-29 18:30' },
+  { ...SAMPLE_ROWS[2], no: '4', updatedAt: '2026-11-28 09:00' },
+];
+const visibleNos = page => page.locator('#list .card:visible .meta > span:first-child').evaluateAll(
+  els => els.map(e => e.textContent.match(/No\.(\d+)/)[1]));
+
+test('並び順の初期値は質問順（問題データの並び）', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    assert.deepEqual(await visibleNos(page), ['1', '2', '3', '4']);
+    assert.equal(await page.locator('#sort').inputValue(), 'question');
+  } finally { await close(); }
+});
+
+test('更新順にすると、最終更新日時の新しい順になる（未編集は最後、同じ日時は質問順）', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    await page.selectOption('#sort', 'updated');
+    assert.deepEqual(await visibleNos(page), ['3', '2', '4', '1']);
+    await page.selectOption('#sort', 'question');
+    assert.deepEqual(await visibleNos(page), ['1', '2', '3', '4']);
+  } finally { await close(); }
+});
+
+test('更新順のまま絞り込んでも、並びは更新順', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    await page.selectOption('#sort', 'updated');
+    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    assert.deepEqual(await visibleNos(page), ['3', '4']);
+  } finally { await close(); }
+});
+
+test('選んだ並び順は、開き直しても残る', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    await page.selectOption('#sort', 'updated');
+    await page.reload();
+    assert.equal(await page.locator('#sort').inputValue(), 'updated');
+    assert.deepEqual(await visibleNos(page), ['3', '2', '4', '1']);
+  } finally { await close(); }
+});
+
+test('保存しても、その場でカードが動かない（並べ直すのは、切り替えや絞り込みのとき）', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    await page.selectOption('#sort', 'updated');
+    await openCardDetails(page, 3);
+    await page.evaluate(() => { window.__serverReply = (name, args) => ({ value: { ok: true, row: { no: String(args[0]), status: args[1], doneDate: '', updatedAt: '2026-12-01 12:00' } } }); });
+    await page.locator('#list .card:visible').nth(3).locator('.status-buttons button', { hasText: '勉強中' }).click();
+    await page.waitForFunction(() => window.__calls.length > 0);
+    assert.deepEqual(await visibleNos(page), ['3', '2', '4', '1']);
+    await page.selectOption('#sort', 'question');
+    await page.selectOption('#sort', 'updated');
+    assert.deepEqual(await visibleNos(page), ['1', '3', '2', '4']);
+  } finally { await close(); }
+});
+
+test('検索は、最終更新日時の文字には一致しない', async () => {
+  const { page, close } = await openWithRows(SORT_ROWS);
+  try {
+    await page.fill('#q', '2026-11-29');
+    assert.equal(await page.isVisible('#empty'), true);
+  } finally { await close(); }
+});
+
 test('該当がないときは、案内が出る', async () => {
   const { page, close } = await openPage();
   try {

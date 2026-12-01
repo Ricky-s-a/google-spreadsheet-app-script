@@ -34,8 +34,12 @@
   .to-top { position:fixed; right:16px; bottom:16px; z-index:5; width:48px; height:48px; border-radius:50%;
             border:1px solid var(--sub); background:var(--card); color:var(--text); font-size:20px;
             box-shadow:0 2px 10px rgba(0,0,0,.28); cursor:pointer; }
-  input[type="search"] { width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
-                         border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
+  /* 検索欄と並び順は同じ行に置く（行を増やして、最初のカードを下に押し出さない） */
+  .search-row { display:flex; gap:8px; margin-bottom:10px; }
+  input[type="search"] { flex:1; min-width:0; padding:12px; font-size:16px; border:1px solid var(--line);
+                         border-radius:10px; background:var(--card); color:var(--text); }
+  #sort { flex:none; padding:0 8px; font-size:16px; border:1px solid var(--line); border-radius:10px;
+          background:var(--card); color:var(--text); }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px;
           padding:6px 14px; font-size:14px; cursor:pointer; }
@@ -142,7 +146,10 @@
 </header>
 <!-- 検索と絞り込みのまとまり（固定はしない。tests/ui.test.js がこのクラスを手がかりにしている） -->
 <div class="filters">
-  <input id="q" type="search" placeholder="質問・回答・メモを検索">
+  <div class="search-row">
+    <input id="q" type="search" placeholder="質問・回答・メモを検索">
+    <select id="sort" aria-label="並び順"></select>
+  </div>
   <div class="chips scroll" id="chips" role="group" aria-label="ステータスで絞り込み"></div>
   <div class="chips scroll" id="categories" role="group" aria-label="カテゴリーで絞り込み"></div>
 </div>
@@ -172,6 +179,7 @@
   const listEl = document.getElementById('list');
   const qEl = document.getElementById('q');
   const chipsEl = document.getElementById('chips');
+  const sortEl = document.getElementById('sort');
   const progressEl = document.getElementById('progress');
   const emptyEl = document.getElementById('empty');
   const nextEl = document.getElementById('next');
@@ -350,11 +358,56 @@
     });
   }
 
+  // ---- 並び順（質問順 / 更新順）----
+  // 質問順：問題データの並び（No. 順）。更新順：最終更新日時の新しい順（まだ編集していない問題は最後。同じ日時は質問順）。
+  const SORTS = [{ key: 'question', label: '質問順' }, { key: 'updated', label: '更新順' }];
+  const SORT_STORAGE_KEY = 'sortOrder';
+  const originalIndex = new Map(rows.map((r, i) => [r, i]));
+  let currentSort = loadSort();
+
+  function loadSort() {
+    try {
+      const v = localStorage.getItem(SORT_STORAGE_KEY);
+      return SORTS.some(s => s.key === v) ? v : 'question';
+    } catch (e) { return 'question'; }
+  }
+
+  function saveSort() {
+    try { localStorage.setItem(SORT_STORAGE_KEY, currentSort); } catch (e) { /* 保存できなくても、画面は動く */ }
+  }
+
+  function compareRows(a, b) {
+    if (currentSort === 'updated') {
+      const ua = a.updatedAt || '', ub = b.updatedAt || '';
+      if (ua !== ub) {
+        if (!ua) return 1;
+        if (!ub) return -1;
+        return ua < ub ? 1 : -1;
+      }
+    }
+    return originalIndex.get(a) - originalIndex.get(b);
+  }
+
+  function buildSorts() {
+    SORTS.forEach(({ key, label }) => {
+      const o = el('option', '', label);
+      o.value = key;
+      sortEl.appendChild(o);
+    });
+    sortEl.value = currentSort;
+    sortEl.addEventListener('change', () => { currentSort = sortEl.value; saveSort(); applyFilters(); });
+  }
+
+  // カードの要素を、今の並び順に並べ直す（作り直さないので、開閉や入力中の状態は残る）
+  function reorderCards() {
+    [...rows].sort(compareRows).forEach(r => listEl.appendChild(views.get(r).card));
+  }
+
   function matches(r, keyword) {
     if (currentStatus !== 'すべて' && r.status !== currentStatus) return false;
     if (currentCategory !== 'すべて' && r.category !== currentCategory) return false;
     if (!keyword) return true;
-    return Object.keys(r).filter(key => key !== 'lang').map(key => r[key]).join(' ').toLowerCase().includes(keyword);
+    return Object.keys(r).filter(key => key !== 'lang' && key !== 'updatedAt').map(key => r[key]).join(' ').toLowerCase().includes(keyword);
   }
 
   // ---- サーバーとの通信 ----
@@ -420,7 +473,7 @@
       showMsg(msg, '保存中…');
       try {
         const res = await callServer('updateStatus', r.no, s, VIEWER);
-        applyServerRow(r, res.row, ['status', 'doneDate']);
+        applyServerRow(r, res.row, ['status', 'doneDate', 'updatedAt']);
         showMsg(msg, '保存しました', 'ok');
       } catch (err) {
         showMsg(msg, errorText(err), 'error');
@@ -601,7 +654,7 @@
       showMsg(msg, '保存中…');
       try {
         const res = await callServer('updateText', r.no, field, ta.value, base, VIEWER);
-        applyServerRow(r, res.row, [field]);
+        applyServerRow(r, res.row, [field, 'updatedAt']);
         base = res.row[field];
         if (res.ok || !isDirty()) {
           // 保存中にさらに入力していたら、その分を下書きとして残す
@@ -802,6 +855,7 @@
     const keyword = qEl.value.trim().toLowerCase();
     updateStatusChips();
     updateCategoryChips();
+    reorderCards();
     let shown = 0;
     rows.forEach(r => {
       const show = matches(r, keyword);
@@ -817,6 +871,7 @@
   renderNext();
   buildStatusChips();
   buildCategories();
+  buildSorts();
   buildList();
   applyFilters();
   updateToTop();
