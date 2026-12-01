@@ -696,7 +696,77 @@ test('保存（文章・ステータス）では、画面を開いたときに�
     await page.locator('.status-buttons button[data-status="勉強中"]').first().click();
     await page.waitForFunction(() => window.__calls.length === 2);
     const calls = await page.evaluate(() => window.__calls.map(c => [c.name, c.args[c.args.length - 1]]));
-    assert.deepEqual(calls, [['updateText', SAMPLE_VIEWER], ['updateStatus', SAMPLE_VIEWER]]);
+    assert.deepEqual(calls, [['saveCard', SAMPLE_VIEWER], ['saveCard', SAMPLE_VIEWER]]);
+  } finally { await close(); }
+});
+
+test('ステータスを押すと、書きかけの文章も、同じ1回の保存でまとめて送る（#82）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await openCardDetails(page);
+    await page.locator('.editor textarea').nth(0).fill('メモの内容');
+    await page.locator('.editor textarea').nth(1).fill('添削後の内容');
+    await page.locator('.status-buttons button[data-status="復習中"]').first().click();
+    await page.waitForFunction(() => document.querySelector('.editor-foot .msg').textContent === '保存しました');
+    const calls = await page.evaluate(() => window.__calls);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].name, 'saveCard');
+    assert.deepEqual(calls[0].args[1], { status: '復習中', memo: { text: 'メモの内容', base: '' }, corrected: { text: '添削後の内容', base: '' } });
+  } finally { await close(); }
+});
+
+test('どれかの「保存」を押すと、ほかの書きかけの欄もまとめて保存し、どの欄にも「保存しました」が出る（#82）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await openCardDetails(page);
+    await page.locator('.editor textarea').nth(0).fill('メモの内容');
+    await page.locator('.editor textarea').nth(2).fill('表現の内容');
+    await page.locator('.save').nth(2).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.editor-foot .msg')].slice(0, 3).filter(m => m.textContent === '保存しました').length === 2);
+    const calls = await page.evaluate(() => window.__calls);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(Object.keys(calls[0].args[1]).sort(), ['expressions', 'memo']);
+    assert.equal(await page.locator('.draft-flag:visible').count(), 0);
+  } finally { await close(); }
+});
+
+test('一部の項目だけが競合したときは、競合した欄だけ「上書き保存」になり、ほかの欄は保存される（#82）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.evaluate(() => {
+      window.__serverReply = () => ({ value: { ok: false, conflict: true, conflicts: ['memo'], saved: ['corrected'],
+        row: { no: '1', memo: 'ほかの場所の内容', corrected: '添削後の内容' } } });
+    });
+    await openCardDetails(page);
+    await page.locator('.editor textarea').nth(0).fill('メモの内容');
+    await page.locator('.editor textarea').nth(1).fill('添削後の内容');
+    await page.locator('.save').nth(0).click();
+    await page.waitForSelector('.msg.conflict');
+    assert.equal(await page.locator('.save').nth(0).textContent(), '上書き保存');
+    assert.equal(await page.locator('.save').nth(1).textContent(), '保存');
+    assert.equal(await page.locator('.editor-foot .msg').nth(1).textContent(), '保存しました');
+    assert.equal(await page.locator('.editor textarea').nth(0).inputValue(), 'メモの内容'); // 入力は残す
+  } finally { await close(); }
+});
+
+test('競合中の欄は、ほかの欄の保存では送らない。その欄の「上書き保存」を押したときだけ送る（#82）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.evaluate(() => {
+      window.__serverReply = (name, args) => args[1].memo && args[1].memo.base === ''
+        ? { value: { ok: false, conflict: true, conflicts: ['memo'], saved: [], row: { no: '1', memo: 'ほかの場所の内容' } } } : null;
+    });
+    await openCardDetails(page);
+    await page.locator('.editor textarea').nth(0).fill('メモの内容');
+    await page.locator('.save').nth(0).click();
+    await page.waitForSelector('.msg.conflict');
+    await page.locator('.editor textarea').nth(1).fill('添削後の内容');
+    await page.locator('.save').nth(1).click();
+    await page.waitForFunction(() => window.__calls.length === 2);
+    assert.deepEqual(Object.keys(await page.evaluate(() => window.__calls[1].args[1])), ['corrected']);
+    await page.locator('.save').nth(0).click();
+    await page.waitForFunction(() => window.__calls.length === 3);
+    assert.deepEqual(await page.evaluate(() => window.__calls[2].args[1]), { memo: { text: 'メモの内容', base: 'ほかの場所の内容' } });
   } finally { await close(); }
 });
 
@@ -761,7 +831,7 @@ test('競合後の再読み込みでも、最新内容を確認してから上�
     await page.reload();
     await openCardDetails(page);
     await page.evaluate(value => {
-      window.__serverReply = (name, args) => name === 'updateText' && args[3] !== value
+      window.__serverReply = (name, args) => name === 'saveCard' && args[1].memo && args[1].memo.base !== value
         ? { value: { ok: false, conflict: true, row: { no: '1', memo: value } } } : null;
     }, latest);
     await page.locator('.save').first().tap();
@@ -776,7 +846,7 @@ test('競合後の再読み込みでも、最新内容を確認してから上�
     assert.equal(await page.evaluate(() => window.__calls.length), 0);
     await page.locator('.save').first().tap();
     await page.waitForFunction(() => document.querySelector('.editor .msg').classList.contains('ok'));
-    assert.equal(await page.evaluate(() => window.__calls[0].args[3]), latest);
+    assert.equal(await page.evaluate(() => window.__calls[0].args[1].memo.base), latest);
     assert.equal(await page.evaluate(() => localStorage.getItem('cn3diary:draft:zh-CN:1:memo')), null);
   } finally { await close(); }
 });
@@ -797,7 +867,7 @@ test('競合中に読み直した後は、新しく取得した最新内容を�
     });
     await page.locator('.save').first().click();
     await page.waitForFunction(() => document.querySelector('.latest-body').textContent === 'さらに変更された内容');
-    assert.equal(await page.evaluate(() => window.__calls[0].args[3]), '読み直し後の最新内容');
+    assert.equal(await page.evaluate(() => window.__calls[0].args[1].memo.base), '読み直し後の最新内容');
     assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
     assert.equal(await page.locator('.editor textarea').first().inputValue(), '手元の下書き');
   } finally { await close(); }
