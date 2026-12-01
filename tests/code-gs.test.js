@@ -7,7 +7,7 @@ const path = require('node:path');
 const { createMock, apiError } = require('./helpers/record-sheet-mock');
 
 const OTHER = 'someone-else@example.com';
-const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現'];
+const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現', '最終更新日時'];
 const TODAY = '2026-11-29'; // モックの今日（Asia/Tokyo）
 
 function q(no, lang = 'zh-CN') {
@@ -30,6 +30,11 @@ function setup(records = [], opts = {}) {
 function rec(m, id, row) {
   const v = m.getGrid(id)[row - 1] || [];
   return { lang: v[0], no: v[1], status: v[2], doneDate: v[3], memo: v[4], corrected: v[5], expressions: v[6] };
+}
+
+// 記録シートの行（1始まり）の最終更新日時
+function stamp(m, id, row) {
+  return (m.getGrid(id)[row - 1] || [])[7];
 }
 
 // ---- 権限 ----
@@ -220,7 +225,7 @@ test('ステータスの更新は、更新後の行（画面に渡す形）を�
   const res = m.api.updateStatus('1', '勉強中');
   assert.deepEqual(res.row, {
     lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1',
-    status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '',
+    status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '', updatedAt: `${TODAY} 09:05`,
   });
 });
 
@@ -361,8 +366,35 @@ test('行の追加も、ステータスの更新も、RAW で書く（日付や�
   const { m } = setup([]);
   m.api.updateStatus('1', '完了'); // 追加
   m.api.updateStatus('1', '勉強中'); // 更新
-  assert.deepEqual(m.writes.map(w => w.kind), ['append', 'batchUpdate']);
+  assert.deepEqual(m.writes.map(w => w.kind), ['append', 'batchUpdate', 'batchUpdate']); // 更新は、状態と更新日時の2つの範囲（API は1回）
   assert.ok(m.writes.every(w => w.valueInputOption === 'RAW'));
+});
+
+// ---- 最終更新日時（並び替え「更新順」で使う。#44）----
+
+test('保存するたびに、最終更新日時が今の日時（スクリプトのタイムゾーン）になる。行の追加も更新も同じ', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手']]);
+  m.api.updateStatus('1', '勉強中');
+  assert.equal(stamp(m, id, 2), `${TODAY} 09:05`);
+  m.clock.time = '10:30';
+  const res = m.api.updateText('2', 'memo', 'メモ', '');
+  assert.equal(stamp(m, id, 3), `${TODAY} 10:30`); // 新しい行
+  assert.equal(res.row.updatedAt, `${TODAY} 10:30`);
+  assert.equal(stamp(m, id, 2), `${TODAY} 09:05`); // ほかの問題は変わらない
+});
+
+test('競合で保存しなかったときは、最終更新日時を変えない', () => {
+  const { m, id } = setup([['zh-CN', '1', '未着手', '', 'PCで変更', '', '', '2026-11-01 08:00']]);
+  m.api.updateText('1', 'memo', '画面の内容', '古い内容');
+  assert.equal(stamp(m, id, 2), '2026-11-01 08:00');
+});
+
+test('最終更新日時の保存は、状態や本文の保存と同じ1回の書き込みで行う（API 呼び出しを増やさない）', () => {
+  const { m } = setup([['zh-CN', '1', '未着手']]);
+  m.log.length = 0;
+  m.api.updateStatus('1', '勉強中');
+  assert.equal(m.log.filter(x => x === 'batchUpdate').length, 1);
+  assert.ok(m.writes.length >= 2);
 });
 
 // ---- 競合 ----

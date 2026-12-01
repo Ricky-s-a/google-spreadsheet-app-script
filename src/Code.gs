@@ -180,6 +180,7 @@ const RECORD_SHEET_NAME = '記録';
 const RECORD_ID_KEY = 'RECORD_SHEET_ID'; // ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
 
 // 記録シートの見出し行（この並びで作る）。列は、位置ではなく見出しの名前で探す。
+// autoAdd: 後から足した列。見出しが無いユーザーの記録シートでは、エラーにせず、見出し行の末尾に自動で1列足す（#44）
 const RECORD_FIELDS = [
   { field: 'lang', header: '言語' },
   { field: 'no', header: 'No.' },
@@ -188,6 +189,7 @@ const RECORD_FIELDS = [
   { field: 'memo', header: '自作日記メモ' },
   { field: 'corrected', header: '添削後' },
   { field: 'expressions', header: '表現' },
+  { field: 'updatedAt', header: '最終更新日時', autoAdd: true },
 ];
 
 // 利用者に見せるメッセージ。記録シートの ID や内部の詳細（権限の URL、エラーの本文）は含めない。
@@ -321,6 +323,15 @@ function getRecordColumns_(id) {
       writeRecordHeaders_(id);
       headers = readRecordHeaderRow_(id);
     }
+    // 後から足した列（autoAdd）で、まだ見出しが無いものは、末尾に1列足して補う（#44）。
+    // 同時に開いた2つの画面が同じ列を足しても、同じ位置（末尾）に同じ見出し名を書くだけなので、壊れない。
+    // ただし、これは autoAdd の列が1つだけの間の前提（2列以上になると、位置がずれて見出しが重複しうる。そのときはロックで囲むこと）。
+    for (const { header, autoAdd } of RECORD_FIELDS) {
+      if (autoAdd && !headers.includes(header)) {
+        appendRecordHeader_(id, headers.length, header);
+        headers = readRecordHeaderRow_(id);
+      }
+    }
     const columns = {};
     for (const { field, header } of RECORD_FIELDS) {
       const index = headers.indexOf(header);
@@ -338,6 +349,14 @@ function getRecordColumns_(id) {
 function readRecordHeaderRow_(id) {
   const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!1:1`);
   return ((res.values && res.values[0]) || []).map(v => String(v).trim());
+}
+
+// 見出し行の末尾（0始まりの列位置）に、1つの見出しを足す
+function appendRecordHeader_(id, colIndex, header) {
+  Sheets.Spreadsheets.Values.update(
+    { values: [[header]] }, id, `'${RECORD_SHEET_NAME}'!${columnLetter_(colIndex)}1`,
+    { valueInputOption: 'RAW' },
+  );
 }
 
 // 記録の行を、「言語＋No.」で探して、行番号（1始まり。見出し行は1行目）を返す。無ければ 0。
@@ -428,6 +447,7 @@ function toRowObject_(q, rec) {
     memo: rec.memo || '',
     corrected: rec.corrected || '',
     expressions: rec.expressions || '',
+    updatedAt: rec.updatedAt || '',
   };
 }
 
@@ -450,7 +470,7 @@ function recordFromRow_(row, columns) {
   return {
     status: cell('status').trim(), doneDate: cell('doneDate'),
     memo: normalizeNewlines_(cell('memo')), corrected: normalizeNewlines_(cell('corrected')),
-    expressions: normalizeNewlines_(cell('expressions')),
+    expressions: normalizeNewlines_(cell('expressions')), updatedAt: cell('updatedAt'),
   };
 }
 
@@ -465,8 +485,10 @@ function saveRecord_(q, decide) {
     const current = row === 0 ? {} : readRecordRow_(id, columns, row);
     const changes = decide(current);
     if (changes === null) return { ok: false, conflict: true, row: toRowObject_(q, current) };
-    writeRecordChanges_(id, columns, row, q, changes);
-    return { ok: true, row: toRowObject_(q, Object.assign({}, current, changes)) };
+    // 保存するたびに、最終更新日時を今の日時にする（並び替え「更新順」で使う。#44）
+    const changesWithTimestamp = Object.assign({}, changes, { updatedAt: nowTimestamp_() });
+    writeRecordChanges_(id, columns, row, q, changesWithTimestamp);
+    return { ok: true, row: toRowObject_(q, Object.assign({}, current, changesWithTimestamp)) };
   }));
 }
 
@@ -504,6 +526,11 @@ function normalizeNewlines_(s) {
 // スクリプトのタイムゾーンでの今日の日付（例：2026-11-28）
 function today_() {
   return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+// スクリプトのタイムゾーンでの今の日時（例：2026-11-28 09:05）。文字列として新しい順に並べられる形。
+function nowTimestamp_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
 }
 
 // ---- 記録の移行（1回きり。Apps Script エディタから手動で実行する） ----

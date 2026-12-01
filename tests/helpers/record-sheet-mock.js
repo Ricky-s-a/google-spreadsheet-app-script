@@ -46,7 +46,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   const scriptProps = new Map([['ALLOWED_USERS', allowedUsers]]);
   const counters = { create: 0, standardServices: 0 };
   const writes = [];              // 書き込みの記録（kind、range、valueInputOption、values）
-  const clock = { zone: 'Asia/Tokyo', dates: { 'Asia/Tokyo': '2026-11-29' }, zones: [] }; // 今日の日付と、使われたタイムゾーン
+  const clock = { zone: 'Asia/Tokyo', dates: { 'Asia/Tokyo': '2026-11-29' }, time: '09:05', zones: [] }; // 今日の日付・時刻と、使われたタイムゾーン
   const faults = {};              // { create: Error, get: Error, update: Error } を入れると、その呼び出しで投げる
   const hooks = {};               // { beforeCreate: fn, afterGetProperty: fn } を入れると、その呼び出しの途中で動かす（別の画面が同時に開いた場面を作る）
   const consoleLogs = [];
@@ -179,10 +179,12 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     // 今日の日付は、テストが決める（clock.now）。どのタイムゾーンで文字列にしたかを、clock.zones に残す
     Session: { getActiveUser: () => ({ getEmail: () => env.activeUser }), getScriptTimeZone: () => clock.zone },
     Utilities: {
-      formatDate(date, zone, fmt) {
+      formatDate(_d, zone, fmt) {
         clock.zones.push(zone);
+        const date = clock.dates[zone] || '0000-00-00';
+        if (fmt === 'yyyy-MM-dd HH:mm') return `${date} ${clock.time}`;
         if (fmt !== 'yyyy-MM-dd') throw new Error(`モック未対応の書式: ${fmt}`);
-        return clock.dates[zone] || '0000-00-00';
+        return date;
       },
       getUuid: () => `uuid-${nextUuid++}`,
     },
