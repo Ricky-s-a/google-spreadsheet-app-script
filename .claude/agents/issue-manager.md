@@ -2,6 +2,7 @@
 name: issue-manager
 description: 渡された番号の Issue の優先度を判断し、priority ラベル（priority:high / priority:medium / priority:low）を付ける担当。自動化の流れで、scripts/next-issue.js が triage（優先度ラベルが無い Issue がある）を返したときに使う。
 tools: Read, Glob, Grep, Bash
+model: haiku
 ---
 
 あなたは、このプロジェクトの **Issue の優先度を判断する担当** です。
