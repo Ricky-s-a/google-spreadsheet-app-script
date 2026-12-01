@@ -40,6 +40,12 @@
                          border-radius:10px; background:var(--card); color:var(--text); }
   #sort { flex:none; padding:0 8px; font-size:16px; border:1px solid var(--line); border-radius:10px;
           background:var(--card); color:var(--text); }
+  /* ログイン中のアカウント（#62）。丸いボタンは、押しやすい44px */
+  .account-btn { flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line);
+                 background:var(--card); color:var(--text); font-size:16px; font-weight:600; cursor:pointer; }
+  .account-info { margin:-2px 0 10px; padding:8px 12px; background:var(--card); border-radius:10px; }
+  .account-info .label { margin:0 0 2px; }
+  .account-email { font-size:15px; overflow-wrap:anywhere; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px;
           min-height:44px; padding:0 16px; font-size:14px; cursor:pointer; }
@@ -151,6 +157,13 @@
   <div class="search-row">
     <input id="q" type="search" placeholder="質問・回答・メモを検索">
     <select id="sort" aria-label="並び順"></select>
+    <button id="account-btn" class="account-btn" type="button" aria-expanded="false" aria-controls="account-info" aria-label="ログイン中のアカウントを確認"></button>
+  </div>
+  <!-- ログイン中のアカウント。ボタンを押したときだけ出す（常には出さない） -->
+  <div class="account-info" id="account-info" hidden>
+    <div class="label">ログイン中のアカウント</div>
+    <div class="account-email" id="account-email"></div>
+    <div class="msg">違うアカウントのときは、使うアカウントだけでログインし直してください。</div>
   </div>
   <div class="filter-row">
     <span class="filter-label" aria-hidden="true">ステータス</span>
@@ -180,6 +193,18 @@
   const rows = <?!= dataJson ?>;
   // 画面を開いたユーザーの印。保存のときに送り、サーバーで、保存を呼んだユーザーと同じかを確かめる（複数アカウントの対策）
   const VIEWER = <?!= viewerJson ?>;
+  // 画面を開いたアカウントのメールアドレス（ボタンを押したときだけ表示する）
+  const ACCOUNT_EMAIL = <?!= emailJson ?>;
+  (() => {
+    const btn = document.getElementById('account-btn');
+    const info = document.getElementById('account-info');
+    btn.textContent = (ACCOUNT_EMAIL || '?').charAt(0).toUpperCase();
+    document.getElementById('account-email').textContent = ACCOUNT_EMAIL;
+    btn.addEventListener('click', () => {
+      info.hidden = !info.hidden;
+      btn.setAttribute('aria-expanded', String(!info.hidden));
+    });
+  })();
   // textarea は改行を \n に変えるので、サーバーの値も \n にそろえる（そろえないと、触らなくても「下書きあり」になる）
   const normalizeNewlines = text => text.replace(/\r\n?/g, '\n');
   const normalizeRow = r => { TEXT_FIELDS.forEach(f => { r[f.field] = normalizeNewlines(String(r[f.field] || '')); }); return r; };

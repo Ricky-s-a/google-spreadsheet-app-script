@@ -29,9 +29,12 @@ function doGet() {
   // </script> などで画面が壊れないように < をエスケープする
   let rows;
   let viewer;
+  let email;
   try {
     rows = getRows_();
     viewer = getViewerToken_();
+    // 画面に「ログイン中のアカウント」を出すための、本人のアドレス（許可の確認のあとなので、許可された本人のものだけ。#62）
+    email = Session.getActiveUser().getEmail();
   } catch (err) {
     // 利用者に見せてよいメッセージ（権限の不足など）だけを画面に出す。それ以外は、内部の詳細を見せずに、そのまま投げる
     if (err && err.userFacing) return HtmlService.createHtmlOutput(String(err.message).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'));
@@ -39,6 +42,7 @@ function doGet() {
   }
   tpl.dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   tpl.viewerJson = JSON.stringify(viewer).replace(/</g, '\\u003c');
+  tpl.emailJson = JSON.stringify(email).replace(/</g, '\\u003c');
   return tpl.evaluate()
     .setTitle('中国語3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');

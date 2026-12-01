@@ -89,6 +89,20 @@ test('ALLOWED_USERS が「*」でも、メールアドレスが空なら拒否�
   assert.equal(m.counters.create, 0);
 });
 
+// ---- ログイン中のアカウントの表示（#62） ----
+
+test('画面を開くと、画面を開いたユーザー本人のメールアドレスが画面に渡される', () => {
+  const { m } = setup([['zh-CN', '1', '未着手', '', 'メモ']]);
+  m.api.doGet();
+  assert.equal(JSON.parse(m.templates[m.templates.length - 1].emailJson), 'tester@example.com');
+});
+
+test('許可されていないユーザーには、メールアドレスを画面に渡さない（画面自体を作らない）', () => {
+  const m = createMock({ activeUser: OTHER, questions: [q(1)] });
+  m.api.doGet();
+  assert.equal(m.templates.length, 0);
+});
+
 // ---- 画面を開いたアカウントと、保存を呼んだアカウント（#60） ----
 
 // 画面（doGet）が渡した印
