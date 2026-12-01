@@ -72,6 +72,8 @@ ui-reviewer の報告を、次の形式で一つにまとめる。
    - `src/Code.gs` を変えた：`apps-script-reviewer`
    - `src/index.html` を変えた：`ui-reviewer`
    - `src/index.html`、`src/Code.gs`、`README.md` のどれかを変えた：`copy-reviewer`
+   - プロンプトには、Issue 番号、比較の基準（`main...HEAD`）、手順 8 の `npm test` の結果（通った件数と失敗の有無の1〜2行）を書く。reviewer に `npm test` を実行し直させない。
+   - 呼ぶ reviewer が2つ以上なら、1つのメッセージでまとめて呼ぶ（同時に動かす）。
    - 各 reviewer の「総合判定」の1行を控える。
 10. 判定が「要修正」「要相談」などの合格ではないものがあれば、「失敗の記録」をして、ブランチは捨てず push して残して終了する（次の回で、その指摘を直して続ける）。
 

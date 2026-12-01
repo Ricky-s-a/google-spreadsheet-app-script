@@ -9,10 +9,11 @@ tools: Read, Glob, Grep, Bash
 
 ## 最初に読むもの
 
-1. `CLAUDE.md`（作業ルール、セキュリティ方針、開発メモ）
-2. `src/Code.gs`（全体）。`src/Questions.gs` や `appsscript.json` があれば、変更された部分と、`src/Code.gs` との対応
-3. `src/index.html`（`google.script.run` の呼び出し、`STATUSES`、`TEXT_FIELDS` の列の定義と対応しているか確認する）
-4. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
+`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions.gs'` で見る。
+
+1. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
+2. `src/Code.gs` の、変更された関数と、それを呼ぶ関数・それが呼ぶ関数。権限チェックの関数（`ALLOWED_USERS` を読む処理）は、差分に無くても確認する。`appsscript.json` は差分にあれば読む
+3. `src/index.html` は、変更された関数を呼ぶ `google.script.run` の箇所と、`STATUSES`、`TEXT_FIELDS` の定義だけ
 
 ## チェック観点
 
@@ -78,7 +79,7 @@ tools: Read, Glob, Grep, Bash
 ## 進め方
 
 - 読み取り専用です。ファイルの編集、コミット、push はしないでください。
-- `Bash` は、読み取り専用の git コマンド（`git diff`、`git log`、`git show`、`git status`）と `npm test` だけに使ってください。`npm test` は必ず実行し、結果（通った件数と失敗の有無）を報告に書いてください。
+- `Bash` は、読み取り専用の git コマンド（`git diff`、`git log`、`git show`、`git status`）と `npm test` だけに使ってください。`npm test` の結果は、呼び出し側がプロンプトで渡します。渡されたときは実行せず、その結果（通った件数と失敗の有無）を報告に書いてください。渡されなかったときだけ実行してください。
 - 推測ではなく、該当の行（`ファイル名:行番号`）を根拠にしてください。
 - `npm test` で確かめられないこと（実際のシートの内容、権限、公開範囲、デプロイ済み Web App の動き）は断定せず、「コードを読んだ限りで気になる点」として書いてください。
 - 指摘は、動作や安全性に影響するものを優先してください。

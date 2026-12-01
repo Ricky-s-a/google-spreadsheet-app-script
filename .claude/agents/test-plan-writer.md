@@ -19,9 +19,10 @@ tools: Read, Glob, Grep, Bash
 
 ## 最初に読むもの
 
-1. `CLAUDE.md`（開発メモ、作業ルール）
+`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions.gs'` で見る。
+
+1. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 2. `src/Code.gs`、`src/index.html`（変更された箇所と、その周辺）
-3. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 
 ## 作り方
 
