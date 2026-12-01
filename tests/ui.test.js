@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
-const { startServer, SAMPLE_ROWS, SAMPLE_VIEWER } = require('./helpers/app-server');
+const { startServer, SAMPLE_ROWS, SAMPLE_VIEWER, SAMPLE_EMAIL } = require('./helpers/app-server');
 
 let browser;
 let server;
@@ -48,6 +48,33 @@ test('進捗（完了数・今週・連続）が表示される', async () => {
   try {
     const stats = await page.locator('#progress .stat').allTextContents();
     assert.deepEqual(stats, ['完了 1/3', '今週 0問', '連続 0日']);
+  } finally { await close(); }
+});
+
+test('ログイン中のアカウントは、ボタンを押したときだけ表示され、もう一度押すと閉じる（#62）', async () => {
+  const { page, close } = await openPage();
+  try {
+    const btn = page.locator('#account-btn');
+    assert.equal(await btn.textContent(), SAMPLE_EMAIL.charAt(0).toUpperCase());
+    assert.equal(await page.locator('#account-info').isVisible(), false);
+    assert.equal(await btn.getAttribute('aria-expanded'), 'false');
+    await btn.click();
+    assert.equal(await page.locator('#account-info').isVisible(), true);
+    assert.equal(await page.locator('#account-email').textContent(), SAMPLE_EMAIL);
+    assert.equal(await btn.getAttribute('aria-expanded'), 'true');
+    await btn.click();
+    assert.equal(await page.locator('#account-info').isVisible(), false);
+  } finally { await close(); }
+});
+
+test('アカウントのボタンは、押しやすい大きさで、幅360pxでも検索欄と並ぶ（#62）', async () => {
+  const { page, close } = await openPage({ width: 360, height: 740 });
+  try {
+    const box = await page.locator('#account-btn').boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44, `ボタンの大きさ ${box.width}x${box.height}`);
+    const q = await page.locator('#q').boundingBox();
+    assert.ok(Math.abs(q.y - box.y) < 20, '検索欄と同じ行に並んでいない');
+    assert.ok(q.width >= 120, `検索欄が狭い ${q.width}px`);
   } finally { await close(); }
 });
 
