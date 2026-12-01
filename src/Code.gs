@@ -324,7 +324,8 @@ function getRecordColumns_(id) {
       headers = readRecordHeaderRow_(id);
     }
     // 後から足した列（autoAdd）で、まだ見出しが無いものは、末尾に1列足して補う（#44）。
-    // 同じ列を同時に足しても、書く中身（見出し名）は同じなので、競合しても壊れない。
+    // 同時に開いた2つの画面が同じ列を足しても、同じ位置（末尾）に同じ見出し名を書くだけなので、壊れない。
+    // ただし、これは autoAdd の列が1つだけの間の前提（2列以上になると、位置がずれて見出しが重複しうる。そのときはロックで囲むこと）。
     for (const { header, autoAdd } of RECORD_FIELDS) {
       if (autoAdd && !headers.includes(header)) {
         appendRecordHeader_(id, headers.length, header);
