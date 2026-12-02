@@ -1,4 +1,4 @@
-// src/Questions.gs（問題データ）の形式を確かめるテスト。形式は docs/questions-format.md を見ること。
+// src/Questions_zh-CN.gs（問題データ）の形式を確かめるテスト。形式は docs/questions-format.md を見ること。
 // 実際のデータを読むが、中身は表示しない（失敗したときも、No. と項目名だけを出す）。
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const QUESTIONS_GS = path.join(__dirname, '..', 'src', 'Questions.gs');
+const QUESTIONS_GS = path.join(__dirname, '..', 'src', 'Questions_zh-CN.gs');
 
 // 形式で決めた9項目（これ以外の項目は入れない）
 const FIELDS = [
@@ -22,13 +22,13 @@ const KNOWN_LANGS = ['zh-CN'];
 function loadQuestions() {
   const sandbox = {};
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(QUESTIONS_GS, 'utf8') + '\n;this.__q = QUESTIONS;', sandbox, { filename: 'src/Questions.gs' });
+  vm.runInContext(fs.readFileSync(QUESTIONS_GS, 'utf8') + '\n;this.__q = QUESTIONS_ZH_CN;', sandbox, { filename: 'src/Questions_zh-CN.gs' });
   return JSON.parse(JSON.stringify(sandbox.__q)); // vm の外の assert で比べられる形にする
 }
 
 const questions = loadQuestions();
 
-test('QUESTIONS は、1問以上の配列', () => {
+test('QUESTIONS_ZH_CN は、1問以上の配列', () => {
   assert.ok(Array.isArray(questions));
   assert.ok(questions.length > 0);
 });

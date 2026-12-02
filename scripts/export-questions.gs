@@ -1,6 +1,6 @@
 // 問題データの書き出し（ユーザーが手動で行う。リポジトリのコードとしては動かさない）。
 //
-// 今のスプレッドシートから、問題データ（全員で共通）を読み、`src/Questions.gs` の本文を作る。
+// 今のスプレッドシートから、問題データ（全員で共通）を読み、`src/Questions_zh-CN.gs` の本文を作る。
 // 使い方は docs/questions-format.md を見ること。
 //
 // 前提：同じ Apps Script プロジェクトに src/Code.gs が入っていること（CONFIG を使う）。
@@ -122,12 +122,18 @@ function buildQuestions_(rows, lang) {
   return { questions, problems };
 }
 
-// src/Questions.gs の本文を作る
+// 言語コード → 定数の名前（zh-CN → QUESTIONS_ZH_CN）。ファイルの名前は src/Questions_<言語コード>.gs（例：src/Questions_zh-CN.gs）
+function questionsConstName_(lang) {
+  return 'QUESTIONS_' + String(lang).toUpperCase().replace(/[^A-Z0-9]/g, '_');
+}
+
+// src/Questions_<言語コード>.gs の本文を作る（言語は、問題の lang から決める）
 function formatQuestionsSource_(questions) {
+  const lang = questions.length > 0 ? questions[0].lang : 'zh-CN';
   return [
     '// 問題データ（全員で共通）。形式は docs/questions-format.md を見ること。',
     '// 個人の記録（状態、完了日、自作日記メモ、添削後、表現）は入れない。',
-    'const QUESTIONS = ' + JSON.stringify(questions, null, 2) + ';',
+    'const ' + questionsConstName_(lang) + ' = ' + JSON.stringify(questions, null, 2) + ';',
     '',
   ].join('\n');
 }
@@ -166,7 +172,7 @@ function exportQuestions() {
         '<li>No.' + escapeHtml_(p.no) + '：' + escapeHtml_(p.field) + '（' + escapeHtml_(p.reason) + '）</li>').join('') +
       '</ul></div>';
   const html = HtmlService.createHtmlOutput(
-    '<p>' + result.questions.length + '件の問題を書き出しました。下の文を、src/Questions.gs として保存してください。</p>' +
+    '<p>' + result.questions.length + '件の問題を書き出しました。下の文を、src/Questions_' + (result.questions.length ? result.questions[0].lang : 'zh-CN') + '.gs として保存してください。</p>' +
     problemList +
     '<textarea readonly style="width:100%;height:320px" onfocus="this.select()">' + escapeHtml_(source) + '</textarea>',
   ).setWidth(800).setHeight(600);

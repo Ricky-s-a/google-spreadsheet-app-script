@@ -607,7 +607,7 @@ test('書き込みで、標準のサービス（SpreadsheetApp、DriveApp）を�
   assert.equal(m.counters.standardServices, 0);
 });
 
-test('問題データ（QUESTIONS）は、書き込みで変わらない', () => {
+test('問題データ（QUESTIONS_ZH_CN など）は、書き込みで変わらない', () => {
   const m = createMock({ questions: [q(1), q(2)] });
   const before = JSON.stringify(m.questions());
   m.api.saveCard('zh-CN', '1', { status: '完了' });
@@ -626,7 +626,7 @@ test('src/Code.gs に、SpreadsheetApp.getActive() の呼び出しが残って�
 
 // ---- 言語（lang）の確認（#96） ----
 
-const BAD_LANGS = ['en', 'xx', 'zh-cn', ' zh-CN', '', null, undefined, 1, {}, ['zh-CN'], '__proto__'];
+const BAD_LANGS = ['fr', 'xx', 'zh-cn', ' zh-CN', '', null, undefined, 1, {}, ['zh-CN'], '__proto__'];
 
 test('登録表にない言語は、保存できない（記録シートを開かない・作らない・書かない）', () => {
   const m = createMock({ questions: [q(1), q(1, 'en')] });

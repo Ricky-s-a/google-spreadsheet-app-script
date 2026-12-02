@@ -1,6 +1,6 @@
 // 問題データ（全員で共通）。形式は docs/questions-format.md を見ること。
 // 個人の記録（状態、完了日、自作日記メモ、添削後、表現）は入れない。
-const QUESTIONS = [
+const QUESTIONS_ZH_CN = [
   {
     "lang": "zh-CN",
     "no": 1,

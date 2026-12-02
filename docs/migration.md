@@ -19,7 +19,7 @@
 
 | 確認すること | 確かめ方 | 欠けていたら |
 |---|---|---|
-| 最新の `main` のコードが、Apps Script に貼ってある（`Code.gs`、`Questions.gs`、`index.html`、`appsscript.json`） | エディタの `Code.gs` の末尾に、`function migrateRecords_()` がある | リポジトリの `src/` の内容を貼り直す（貼り付けは、ユーザーが行う） |
+| 最新の `main` のコードが、Apps Script に貼ってある（`Code.gs`、`Questions_zh-CN.gs`、`index.html`、`appsscript.json`） | エディタの `Code.gs` の末尾に、`function migrateRecords_()` がある | リポジトリの `src/` の内容を貼り直す（貼り付けは、ユーザーが行う） |
 | 高度なサービスが有効（Sheets v4、Drive v3） | エディタの左の「サービス」に、`Sheets` と `Drive` がある | 「サービス」の「＋」から追加する（ID `Sheets`・v4、ID `Drive`・v3） |
 | `ALLOWED_USERS` に、自分のアドレスが入っている | 「プロジェクトの設定」→「スクリプト プロパティ」に、`ALLOWED_USERS` がある | 追加して保存する（複数のときはカンマ区切り） |
 | 今のスプレッドシートのシート名が、`Code.gs` の `CONFIG.SHEET_NAME` と同じ | 今のスプレッドシートの下のタブの名前と、`SHEET_NAME` を見比べる | 名前を合わせる（シートの名前を変えると、書き出しにも影響するので、`CONFIG` の側を直す） |

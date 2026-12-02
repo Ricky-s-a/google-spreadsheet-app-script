@@ -176,10 +176,18 @@ function assertSameViewer_(viewer) {
 
 // ---- 問題データ ----
 
-// 問題データ（全員で共通）は、src/Questions.gs の QUESTIONS にある（同じプロジェクトのファイルは、1つの共通の空間で動くので、別ファイルの定数をそのまま使える）。
+// 問題データ（全員で共通）は、言語ごとのファイル src/Questions_<言語コード>.gs にある（例：src/Questions_zh-CN.gs の QUESTIONS_ZH_CN）。
+// 同じプロジェクトのファイルは、1つの共通の空間で動くので、別ファイルの定数をそのまま使える。
 // 形式は docs/questions-format.md を見ること。個人の記録は含まない（記録は、ユーザーごとの記録シート）。
-// 将来ほかの言語を足せるように、問題は言語コード（lang）を持つ。今は 'zh-CN' だけ。
+// 問題は言語コード（lang）を持つ。使える言語は LANGUAGES（下）にある。
 const DEFAULT_LANG = 'zh-CN';
+
+// 言語コード → その言語の問題の一覧を返す関数。選んだ言語の分だけを読む（関数にして、呼ばれるまで読まない。
+// ファイルの読み込み順に左右されないし、ほかの言語のファイルが無くても、その言語を選ばなければ動く）。
+// 言語を足すときは、LANGUAGES に1行、ここに1行、問題データのファイルを1つ足す。
+const QUESTION_SOURCES = {
+  'zh-CN': () => QUESTIONS_ZH_CN,
+};
 
 // 使える言語の登録表（#96）。言語コードは BCP 47（方言は私用サブタグ。例：ja-x-osaka）。
 // code：言語コード。name：画面に出す名前。readingLabel：「読み」の呼び名（ピンイン、ふりがな、ローマ字など）。
@@ -208,12 +216,21 @@ function getLanguage_(lang) {
 const LANG_KEY = 'USER_LANG'; // 選んだ言語を入れる、ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
 const LANG_MESSAGE = '言語が正しくありません。';
 
-// 注意：返す問題は QUESTIONS の要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
-// QUESTIONS が無い（src/Questions.gs の貼り忘れ）と、下の関数を呼んだときに ReferenceError になる。
+// 注意：返す問題は 問題データの要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
+// その言語の問題データのファイル（src/Questions_zh-CN.gs など）の貼り忘れは、下の関数を呼んだときに ReferenceError になる。
 
-// 指定した言語の問題の一覧（並びは QUESTIONS のまま）
+// 指定した言語の問題の一覧（並びは問題データのまま）。登録表にない言語は、空の一覧
 function getQuestions_(lang) {
-  return QUESTIONS.filter(q => q.lang === lang);
+  if (!isSupportedLang_(lang) || !Object.prototype.hasOwnProperty.call(QUESTION_SOURCES, lang)) return [];
+  let list;
+  try {
+    list = QUESTION_SOURCES[lang]();
+  } catch (err) {
+    // 問題データのファイルの貼り忘れ（その定数が無い）は、利用者に分かる文にする。それ以外のエラーは、そのまま投げる
+    if (err instanceof ReferenceError) throw userError_(`${lang} の問題データがありません。問題データのファイル（Questions_${lang}）が貼り付けてあるか確かめてください。`);
+    throw err;
+  }
+  return list.filter(q => q.lang === lang);
 }
 
 // 「言語＋No.」で、問題を1つ引く。見つからなければ null。
@@ -221,7 +238,7 @@ function getQuestions_(lang) {
 function findQuestion_(lang, no) {
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '') return null;
-  return QUESTIONS.find(q => q.lang === lang && String(q.no) === key) || null;
+  return getQuestions_(lang).find(q => String(q.no) === key) || null;
 }
 
 // ---- 記録シート（ユーザーごと） ----
@@ -479,8 +496,9 @@ function getRows_(lang) {
   assertAllowed_();
   const l = lang === undefined ? getUserLang_() : lang;
   if (!isSupportedLang_(l)) throw new Error(LANG_MESSAGE);
+  const questions = getQuestions_(l); // 先に引く（問題データが無いときに、記録シートを作ってから失敗しない）
   const records = readRecords_(getRecordSpreadsheetId_());
-  return getQuestions_(l).map(q => toRowObject_(q, records.get(recordKey_(q.lang, q.no)) || {}));
+  return questions.map(q => toRowObject_(q, records.get(recordKey_(q.lang, q.no)) || {}));
 }
 
 function recordKey_(lang, no) {
