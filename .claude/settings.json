@@ -2,7 +2,7 @@
   "permissions": {
     "deny": [
       "Read(./reference/**)",
-      "Read(./src/Questions.gs)"
+      "Read(./src/Questions_*.gs)"
     ]
   }
 }
