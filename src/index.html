@@ -27,6 +27,12 @@
   /* 見出しと進捗は、横に並べて1行に収める（画面が狭いときだけ折り返す） */
   .head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin-bottom:10px; }
   h1 { font-size:20px; margin:0; }
+  /* 言語の選択欄（登録された言語が2つ以上のときだけ出す。#70） */
+  #lang { min-height:44px; padding:0 8px; font-size:16px; border:1px solid var(--line); border-radius:10px;
+          background:var(--card); color:var(--text); max-width:100%; }
+  /* showMsg が class を書き換えるので、class ではなく id で指定する */
+  #lang-msg { flex-basis:100%; margin:0; }
+  #lang-msg:empty { display:none; } /* 空のときは場所を取らない（見出しと進捗を1行に保つ） */
   .progress { display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:14px; }
   /* 数字と単位の間で折り返さない */
   .progress .stat { white-space:nowrap; }
@@ -146,6 +152,8 @@
 <body>
 <header class="head">
   <h1>3行日記</h1>
+  <select id="lang" aria-label="学ぶ言語" hidden></select>
+  <div class="msg lang-msg" id="lang-msg" role="status"></div>
   <div class="progress" id="progress"></div>
 </header>
 <!-- 検索と絞り込みのまとまり（固定はしない。tests/ui.test.js がこのクラスを手がかりにしている） -->
@@ -185,11 +193,12 @@
     { field: 'corrected', label: '添削後', counter: true },
     { field: 'expressions', label: '表現' },
   ];
-  const rows = <?!= dataJson ?>;
+  let rows = <?!= dataJson ?>; // 言語を切り替えたとき（switchLanguage）に入れ替える
   // 画面を開いたユーザーの印。保存のときに送り、サーバーで、保存を呼んだユーザーと同じかを確かめる（複数アカウントの対策）
   const VIEWER = <?!= viewerJson ?>;
   // 画面を開いたアカウントのメールアドレス（ボタンを押したときだけ表示する）
   const ACCOUNT_EMAIL = <?!= emailJson ?>;
+  let currentLang = <?!= langJson ?>; // 今選んでいる言語のコード
   const LANGUAGES = <?!= languagesJson ?>; // 言語の登録表（code、name、readingLabel）。サーバーの LANGUAGES と同じ
   (() => {
     const btn = document.getElementById('account-btn');
@@ -378,13 +387,13 @@
   // カテゴリーの選択欄。選択肢は1回だけ作る
   function buildCategories() {
     const categories = ['すべて', ...new Set(rows.map(r => r.category).filter(Boolean))];
-    categories.forEach(c => {
+    categoriesEl.replaceChildren(...categories.map(c => {
       const o = el('option', '', c === 'すべて' ? 'すべてのカテゴリー' : c);
       o.value = c;
-      categoriesEl.appendChild(o);
-    });
-    categoriesEl.addEventListener('change', () => { currentCategory = categoriesEl.value; applyFilters(); });
+      return o;
+    }));
   }
+  categoriesEl.addEventListener('change', () => { currentCategory = categoriesEl.value; applyFilters(); });
 
   function updateCategoryChips() {
     categoriesEl.value = currentCategory;
@@ -394,7 +403,7 @@
   // 質問順：問題データの並び（No. 順）。更新順：最終更新日時の新しい順（まだ編集していない問題は最後。同じ日時は質問順）。
   const SORTS = [{ key: 'question', label: '質問順' }, { key: 'updated', label: '更新順' }];
   const SORT_STORAGE_KEY = 'sortOrder';
-  const originalIndex = new Map(rows.map((r, i) => [r, i]));
+  let originalIndex = new Map(rows.map((r, i) => [r, i]));
   let currentSort = loadSort();
 
   function loadSort() {
@@ -886,8 +895,9 @@
       if (status !== null) wantedStatus = status;
       if (overwriteField !== null) overwrite.add(overwriteField);
       if (saving) { again = true; return; }
-      runSave();
+      running = runSave();
     }
+    let running = null; // 進行中の保存（flush が、終わるのを待つのに使う）
 
     async function runSave() {
       saving = true;
@@ -943,7 +953,12 @@
     }
     refresh();
     // 画面を離れるとき（アプリの切り替えなど）に、未保存の入力をすぐ保存する
-    const flush = () => requestSave({ auto: 'now' });
+    // 保存が終わるまで待ち、未保存の入力が残っていないか（保存できたか）を返す。競合や失敗で残った入力は、false になる
+    const flush = async () => {
+      requestSave({ auto: 'now' });
+      if (running) await running;
+      return !editors.some(e => e.isDirty());
+    };
     return { card, details, refresh, flush };
   }
 
@@ -972,6 +987,66 @@
     updateNextVisibility();
   }
 
+  // ---- 言語の切り替え（#70）----
+  // 選択欄は、登録された言語が2つ以上のときだけ出す。選ぶと、サーバーに保存して、その言語の問題に入れ替える（再読み込みはしない）。
+  const langEl = document.getElementById('lang');
+  const langMsgEl = document.getElementById('lang-msg');
+
+  function buildLangSelect() {
+    langEl.replaceChildren(...LANGUAGES.map(l => {
+      const o = el('option', '', l.name);
+      o.value = l.code;
+      return o;
+    }));
+    langEl.value = currentLang;
+    langEl.hidden = LANGUAGES.length < 2;
+    langEl.addEventListener('change', () => changeLanguage(langEl.value));
+  }
+
+  // 問題と記録を、新しい言語のものに入れ替える。絞り込みは解除し、並び順は残す
+  function switchLanguage(lang, newRows) {
+    views.clear();
+    listEl.replaceChildren();
+    currentLang = lang;
+    rows = newRows;
+    rows.forEach(normalizeRow);
+    originalIndex = new Map(rows.map((r, i) => [r, i]));
+    currentStatus = 'すべて';
+    currentCategory = 'すべて';
+    qEl.value = '';
+    buildCategories();
+    renderProgress();
+    renderNext();
+    buildList();
+    applyFilters();
+    window.scrollTo(0, 0);
+    updateToTop();
+  }
+
+  async function changeLanguage(lang) {
+    if (lang === currentLang) return;
+    langEl.disabled = true;
+    // 切り替え中は、一覧と絞り込みを操作できなくする（古い言語への操作が、入れ替えと混ざらないように）
+    listEl.inert = true;
+    document.querySelector('.filters').inert = true;
+    showMsg(langMsgEl, '切り替え中…');
+    try {
+      // 入力中のものは、先に保存する。保存できなかったもの（競合や失敗）が残るときは、切り替えない
+      const saved = await Promise.all([...views.values()].map(v => v.flush()));
+      if (saved.includes(false)) throw new Error('保存できていない入力があります。保存してから切り替えてください。');
+      const res = await callServer('setLang', lang, VIEWER);
+      switchLanguage(res.lang, res.rows);
+      showMsg(langMsgEl, `${langInfo(res.lang).name}に切り替えました`, 'ok');
+    } catch (err) {
+      langEl.value = currentLang; // 切り替えられなかったので、選択欄を元に戻す
+      showMsg(langMsgEl, '言語を切り替えられませんでした：' + (err && err.message ? err.message : String(err)), 'error');
+    } finally {
+      langEl.disabled = false;
+      listEl.inert = false;
+      document.querySelector('.filters').inert = false;
+    }
+  }
+
   // 画面が隠れたとき（アプリの切り替え、タブを閉じるなど）は、待たずに保存する
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') views.forEach(v => v.flush());
@@ -982,6 +1057,7 @@
   buildStatusChips();
   buildCategories();
   buildSorts();
+  buildLangSelect();
   buildList();
   applyFilters();
   updateToTop();

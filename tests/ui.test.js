@@ -1151,3 +1151,91 @@ test('中国語は、今までと同じ文言（中国語（簡体字）、ピ�
     assert.equal(await card.locator('.question').getAttribute('lang'), 'zh-CN');
   } finally { await context.close(); await srv.close(); }
 });
+
+// ---- 言語の選択（#70） ----
+
+async function openWithLanguages(languages, currentLang) {
+  const srv = await startServer({ languages, currentLang });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const page = await context.newPage();
+  await page.goto(srv.url);
+  return { page, close: async () => { await context.close(); await srv.close(); } };
+}
+
+test('言語が1つだけのときは、言語の選択欄を出さない（#70）', async () => {
+  const { page, close } = await openPage();
+  try {
+    assert.equal(await page.locator('#lang').isVisible(), false);
+  } finally { await close(); }
+});
+
+test('言語が2つ以上のときは、選択欄を出し、今の言語が選ばれている。押しやすい大きさ（#70）', async () => {
+  const { page, close } = await openWithLanguages(OTHER_LANGS, 'zh-CN');
+  try {
+    const sel = page.locator('#lang');
+    assert.equal(await sel.isVisible(), true);
+    assert.equal(await sel.inputValue(), 'zh-CN');
+    assert.deepEqual(await sel.locator('option').allTextContents(), ['中国語（簡体字）', 'テスト語']);
+    assert.ok((await sel.boundingBox()).height >= 44);
+  } finally { await close(); }
+});
+
+test('言語を選ぶと、setLang を（lang と画面の印つきで）呼び、再読み込みなしで問題が入れ替わる。絞り込みは解除される（#70）', async () => {
+  const { page, close } = await openWithLanguages(OTHER_LANGS, 'zh-CN');
+  try {
+    await page.evaluate(rows => {
+      window.__serverReply = (name, args) => name === 'setLang' ? { value: { ok: true, lang: args[0], rows } } : null;
+    }, OTHER_LANG_ROWS);
+    await page.locator('#q').fill('你好');
+    await page.locator('#lang').selectOption('ja-x-test');
+    await page.locator('#list .card .question', { hasText: 'こんにちは' }).waitFor();
+    const calls = await page.evaluate(() => window.__calls.filter(c => c.name === 'setLang'));
+    assert.deepEqual(calls.map(c => c.args), [['ja-x-test', SAMPLE_VIEWER]]);
+    assert.equal(await page.locator('#list .card').count(), 1);
+    assert.equal(await page.locator('#list .card .question').first().getAttribute('lang'), 'ja-x-test');
+    assert.equal(await page.locator('#q').inputValue(), '');
+    assert.equal(await page.locator('#progress .stat').first().textContent(), '完了 0/1');
+    assert.equal(await page.locator('#lang').inputValue(), 'ja-x-test');
+    assert.equal(await page.locator('#lang').isDisabled(), false);
+  } finally { await close(); }
+});
+
+test('言語を切り替えられなかったときは、選択欄を元に戻し、理由を出す。問題はそのまま（#70）', async () => {
+  const { page, close } = await openWithLanguages(OTHER_LANGS, 'zh-CN');
+  try {
+    await page.evaluate(() => { window.__serverReply = name => name === 'setLang' ? { fail: 'この言語の問題データがありません。' } : null; });
+    await page.locator('#lang').selectOption('ja-x-test');
+    await page.locator('#lang-msg.error').waitFor();
+    assert.match(await page.locator('#lang-msg').textContent(), /この言語の問題データがありません。/);
+    assert.equal(await page.locator('#lang').inputValue(), 'zh-CN');
+    assert.equal(await page.locator('#list .card').count(), 3);
+    assert.equal(await page.locator('#lang').isDisabled(), false);
+  } finally { await close(); }
+});
+
+test('言語を切り替えたあと、「〇〇に切り替えました」と出る（#70）', async () => {
+  const { page, close } = await openWithLanguages(OTHER_LANGS, 'zh-CN');
+  try {
+    await page.evaluate(rows => {
+      window.__serverReply = (name, args) => name === 'setLang' ? { value: { ok: true, lang: args[0], rows } } : null;
+    }, OTHER_LANG_ROWS);
+    await page.locator('#lang').selectOption('ja-x-test');
+    await page.locator('#lang-msg.ok').waitFor();
+    assert.equal(await page.locator('#lang-msg').textContent(), 'テスト語に切り替えました');
+  } finally { await close(); }
+});
+
+test('保存できていない入力があるときは、言語を切り替えない（setLang を呼ばず、理由を出す）（#70）', async () => {
+  const { page, close } = await openWithLanguages(OTHER_LANGS, 'zh-CN');
+  try {
+    await page.evaluate(() => { window.__serverReply = name => name === 'saveCard' ? { fail: '保存に失敗' } : null; });
+    await openCardDetails(page);
+    await typeWithoutFocus(page.locator('#list .card .memo-fold .editor textarea').first(), '書きかけ');
+    await page.locator('#lang').selectOption('ja-x-test');
+    await page.locator('#lang-msg.error').waitFor();
+    assert.match(await page.locator('#lang-msg').textContent(), /保存できていない入力があります/);
+    assert.equal(await page.locator('#lang').inputValue(), 'zh-CN');
+    assert.equal(await page.evaluate(() => window.__calls.filter(c => c.name === 'setLang').length), 0);
+    assert.equal(await page.locator('#list .card').count(), 3);
+  } finally { await close(); }
+});
