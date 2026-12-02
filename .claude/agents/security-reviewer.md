@@ -16,14 +16,14 @@ model: sonnet
 
 ## 最初に読むもの
 
-`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions.gs'` で見る。
+`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions_*.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions_*.gs'` で見る。
 
 1. `CLAUDE.md` のセキュリティ節（方針の正本です。判断に迷ったらここに従う。会話に読み込まれている）
 2. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`。判定の対象はここ
 3. `src/Code.gs` は、権限チェックの関数と、差分にある読み書きの関数だけ。`appsscript.json` は差分にあれば読む
 4. `src/index.html` は、データを埋め込む箇所（`<?!=`）、`innerHTML` の使用箇所、差分の周辺だけ
 5. `README.md` は、デプロイ手順・公開範囲の節が差分にあるときだけ
-6. `src/Questions.gs` が差分にあるときは、`git diff --stat` で件数だけを見る（個人の記録の項目が無いことは `npm test` が確かめている。テストの結果で判断する）
+6. `src/Questions_*.gs` が差分にあるときは、`git diff --stat` で件数だけを見る（個人の記録の項目が無いことは `npm test` が確かめている。テストの結果で判断する）
 
 ## チェック観点
 
@@ -52,10 +52,10 @@ model: sonnet
 - `reference/` が Git の管理対象に入っていないか（`git ls-files reference` で確認）
 - `reference/` の内容を、コード、文書、Issue、PR に引用・転記していないか
 - `reference/` の中身は読まない。ファイル名だけを確認する
-- 例外：問題データ（言語コード、No.、カテゴリー、質問、質問の読み、質問の和訳、モデル回答、回答の読み、回答の和訳）は、ユーザーが書き出した `src/Questions.gs` としてリポジトリに入れてよい。ただし、次を確認する。
-  - 問題データが `src/Questions.gs` 以外（Issue、PR、報告、テスト、README、コメント）に書き写されていないか（テストのデータは架空のものか）
-  - `src/Questions.gs` に、個人の記録（ステータス、完了日、自作日記メモ、添削後、表現）が入っていないか
-  - 問題データの内容は、`src/Questions.gs` の変更の差分でも、報告に書き写さない（件数と項目名だけ書く）
+- 例外：問題データ（言語コード、No.、カテゴリー、質問、質問の読み、質問の訳、モデル回答、回答の読み、回答の訳）は、ユーザーが書き出した `src/Questions_<言語コード>.gs` としてリポジトリに入れてよい。ただし、次を確認する。
+  - 問題データが `src/Questions_*.gs` 以外（Issue、PR、報告、テスト、README、コメント）に書き写されていないか（テストのデータは架空のものか）
+  - `src/Questions_*.gs` に、個人の記録（ステータス、完了日、自作日記メモ、添削後、表現）が入っていないか
+  - 問題データの内容は、`src/Questions_*.gs` の変更の差分でも、報告に書き写さない（件数と項目名だけ書く）
 
 ### 4-2. 記録の保存先
 - 記録のシートの ID を、`PropertiesService.getUserProperties()` に保存しているか（スクリプト プロパティやコードに書いていないか）
