@@ -23,6 +23,7 @@ const LANG_FILES = [
   { lang: 'es', file: 'Questions_es.gs', constName: 'QUESTIONS_ES' },
   { lang: 'ko', file: 'Questions_ko.gs', constName: 'QUESTIONS_KO' },
   { lang: 'ja', file: 'Questions_ja.gs', constName: 'QUESTIONS_JA' },
+  { lang: 'ja-x-osaka', file: 'Questions_ja-x-osaka.gs', constName: 'QUESTIONS_JA_X_OSAKA' },
 ];
 
 function loadQuestions(file, constName) {
