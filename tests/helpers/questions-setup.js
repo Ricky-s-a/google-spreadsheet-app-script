@@ -1,5 +1,5 @@
 // テスト用の架空の問題データを、Apps Script と同じ形（言語ごとの定数と、登録表）にして、vm の空間に入れる。
-// 実際の問題データ（src/Questions_*.gs）は使わない。zh-CN、en-GB、es 以外の言語の問題を渡したときは、その言語を、テストの中だけで登録表に足す。
+// 実際の問題データ（src/Questions_*.gs）は使わない。zh-CN、en-GB、es、ko 以外の言語の問題を渡したときは、その言語を、テストの中だけで登録表に足す。
 const vm = require('node:vm');
 
 // Code.gs を読み込む「前」に呼ぶ（Questions_*.gs に当たる定数を定義する）
@@ -10,11 +10,13 @@ function defineQuestions(sandbox, questions) {
   vm.runInContext(`const QUESTIONS_EN_GB = ${JSON.stringify(gb)};`, sandbox, { filename: 'Questions_en-GB.gs' });
   const es = questions.filter(q => q.lang === 'es');
   vm.runInContext(`const QUESTIONS_ES = ${JSON.stringify(es)};`, sandbox, { filename: 'Questions_es.gs' });
+  const ko = questions.filter(q => q.lang === 'ko');
+  vm.runInContext(`const QUESTIONS_KO = ${JSON.stringify(ko)};`, sandbox, { filename: 'Questions_ko.gs' });
 }
 
-// Code.gs を読み込んだ「後」に呼ぶ（zh-CN、en-GB、es 以外の言語を、テストの中だけで登録する）
+// Code.gs を読み込んだ「後」に呼ぶ（zh-CN、en-GB、es、ko 以外の言語を、テストの中だけで登録する）
 function registerExtraLangs(sandbox, questions) {
-  const langs = [...new Set(questions.map(q => q.lang))].filter(l => !['zh-CN', 'en-GB', 'es'].includes(l));
+  const langs = [...new Set(questions.map(q => q.lang))].filter(l => !['zh-CN', 'en-GB', 'es', 'ko'].includes(l));
   langs.forEach((lang, i) => {
     const list = questions.filter(q => q.lang === lang);
     vm.runInContext(
