@@ -14,12 +14,12 @@ tools: Read, Glob, Grep, Bash
   - 権限（許可されていないユーザーで開く）、公開範囲、`oauthScopes`、初回の許可の画面
   - デプロイ済みの Web App の動き（スマホと PC のブラウザ）
   - ユーザーごとの動き（自分と、2つ目の Google アカウントで確認する。記録シートが各自のドライブに作られること、ほかの人の記録が見えないこと）
-- Apps Script のコード（`src/Code.gs`、`src/Questions.gs`、`src/index.html`、`appsscript.json`）は、手で貼り付けて動かします。貼り付け忘れや、デプロイし直していないことによる確認ミスが起きやすいので、手順に含めてください。
+- Apps Script のコード（`src/Code.gs`、`src/Questions_*.gs`、`src/index.html`、`appsscript.json`）は、手で貼り付けて動かします。貼り付け忘れや、デプロイし直していないことによる確認ミスが起きやすいので、手順に含めてください。
 - 確認に使う状態（問題データの件数、記録シートの有無・件数、使うアカウント、`ALLOWED_USERS` の設定）を、手順の最初に書いてください。
 
 ## 最初に読むもの
 
-`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions.gs'` で見る。
+`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions_*.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions_*.gs'` で見る。
 
 1. 変更内容：`git diff main...HEAD`（ブランチ上の場合）、または `git diff`
 2. `src/Code.gs`、`src/index.html`（変更された箇所と、その周辺）
@@ -60,7 +60,7 @@ tools: Read, Glob, Grep, Bash
 - 読み取り専用です。ファイルの編集、コミット、push はしないでください。
 - `Bash` は読み取り専用の git コマンド（`git diff`、`git log`、`git show`、`git status`）だけに使ってください。
 - 手順は、実際の画面やシートを見ずに作るため、「コードから見て期待される結果」であることを明記してください。
-- `reference/` の中身は読まない。問題データ（`src/Questions.gs`）や記録の実際の内容を手順に書かない。架空の例（「テスト用の質問」など）を使う。
+- `reference/` の中身は読まない。問題データ（`src/Questions_*.gs`）や記録の実際の内容を手順に書かない。架空の例（「テスト用の質問」など）を使う。
 - メールアドレスは手順に書かない（「自分のアカウント」「2つ目のアカウント」と書く）。
 - 項目は多すぎず、変更に関係する順に並べてください。目安は、1回の変更で10〜20項目です。
 

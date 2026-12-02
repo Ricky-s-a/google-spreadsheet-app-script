@@ -1,4 +1,4 @@
-// src/Questions.gs（問題データ）の形式を確かめるテスト。形式は docs/questions-format.md を見ること。
+// src/Questions_zh-CN.gs（問題データ）の形式を確かめるテスト。形式は docs/questions-format.md を見ること。
 // 実際のデータを読むが、中身は表示しない（失敗したときも、No. と項目名だけを出す）。
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,12 +6,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const QUESTIONS_GS = path.join(__dirname, '..', 'src', 'Questions.gs');
+const QUESTIONS_GS = path.join(__dirname, '..', 'src', 'Questions_zh-CN.gs');
 
 // 形式で決めた9項目（これ以外の項目は入れない）
 const FIELDS = [
-  'lang', 'no', 'category', 'question', 'questionPinyin', 'questionTranslation',
-  'answer', 'answerPinyin', 'answerTranslation',
+  'lang', 'no', 'category', 'question', 'questionReading', 'questionTranslation',
+  'answer', 'answerReading', 'answerTranslation',
 ];
 // 必須の項目（空だと不可）。読みと和訳は、元のセルが空なら空でよい。
 const REQUIRED = ['lang', 'no', 'category', 'question', 'answer'];
@@ -22,13 +22,13 @@ const KNOWN_LANGS = ['zh-CN'];
 function loadQuestions() {
   const sandbox = {};
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(QUESTIONS_GS, 'utf8') + '\n;this.__q = QUESTIONS;', sandbox, { filename: 'src/Questions.gs' });
+  vm.runInContext(fs.readFileSync(QUESTIONS_GS, 'utf8') + '\n;this.__q = QUESTIONS_ZH_CN;', sandbox, { filename: 'src/Questions_zh-CN.gs' });
   return JSON.parse(JSON.stringify(sandbox.__q)); // vm の外の assert で比べられる形にする
 }
 
 const questions = loadQuestions();
 
-test('QUESTIONS は、1問以上の配列', () => {
+test('QUESTIONS_ZH_CN は、1問以上の配列', () => {
   assert.ok(Array.isArray(questions));
   assert.ok(questions.length > 0);
 });
@@ -85,7 +85,7 @@ test('すべての項目の値は、文字列（No. は整数）', () => {
 test('読み（ピンイン）に、分けられなかった括弧が残っていない', () => {
   const bad = [];
   for (const x of questions) {
-    for (const f of ['questionPinyin', 'answerPinyin']) {
+    for (const f of ['questionReading', 'answerReading']) {
       if (/[（()）]/.test(x[f])) bad.push(`No.${x.no} ${f}`);
     }
   }
@@ -96,8 +96,8 @@ test('読みと和訳の行の数が、そろっている', () => {
   const lines = s => (s === '' ? 0 : s.split('\n').length);
   const bad = [];
   for (const x of questions) {
-    if (lines(x.questionPinyin) !== lines(x.questionTranslation)) bad.push(`No.${x.no} question`);
-    if (lines(x.answerPinyin) !== lines(x.answerTranslation)) bad.push(`No.${x.no} answer`);
+    if (lines(x.questionReading) !== lines(x.questionTranslation)) bad.push(`No.${x.no} question`);
+    if (lines(x.answerReading) !== lines(x.answerTranslation)) bad.push(`No.${x.no} answer`);
   }
   assert.deepEqual(bad, [], `読みと和訳の行の数が違う：${bad.join(', ')}`);
 });

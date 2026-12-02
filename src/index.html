@@ -140,7 +140,7 @@
   .latest .label { margin:0 0 2px; }
   .latest-body { white-space:pre-wrap; font-size:15px; }
   /* 空のときの「（空欄）」は値ではないので、薄い色で出す */
-  .latest-body[lang="ja"] { color:var(--sub); }
+  .latest-body.is-empty { color:var(--sub); }
 </style>
 </head>
 <body>
@@ -190,6 +190,7 @@
   const VIEWER = <?!= viewerJson ?>;
   // 画面を開いたアカウントのメールアドレス（ボタンを押したときだけ表示する）
   const ACCOUNT_EMAIL = <?!= emailJson ?>;
+  const LANGUAGES = <?!= languagesJson ?>; // 言語の登録表（code、name、readingLabel）。サーバーの LANGUAGES と同じ
   (() => {
     const btn = document.getElementById('account-btn');
     const info = document.getElementById('account-info');
@@ -235,9 +236,15 @@
     return wrap;
   }
 
-  function zh(e) {
-    e.lang = 'zh-CN';
+  // 要素に言語を付ける（字形・読み上げ・フォントが、その言語に合う）。簡体字のフォントは :lang(zh) の指定（上の CSS）
+  function inLang(e, lang) {
+    e.lang = lang;
     return e;
+  }
+
+  // 言語コードから、登録表の1行を返す。表に無いときは、仮の呼び名
+  function langInfo(lang) {
+    return LANGUAGES.find(l => l.code === lang) || { code: lang, name: 'この言語', readingLabel: '読み' };
   }
 
   // 日付の文字列を 'YYYY-MM-DD' にそろえる（2026/9/26 なども読む）。読めなければ null。
@@ -331,7 +338,7 @@
       const b = el('button', 'next-item');
       b.type = 'button';
       b.dataset.no = r.no;
-      b.append(el('span', 'next-no', `No.${r.no}`), zh(el('span', 'next-q', r.question)),
+      b.append(el('span', 'next-no', `No.${r.no}`), inLang(el('span', 'next-q', r.question), r.lang),
         el('span', 'status ' + r.status, r.status));
       b.addEventListener('click', () => jumpTo(r));
       nextEl.appendChild(b);
@@ -578,16 +585,16 @@
   function textEditor(r, field, label, withCounter, onChange, requestSave) {
     const wrap = el('div', 'editor');
     wrap.dataset.field = field;
-    const ta = zh(el('textarea'));
+    const ta = inLang(el('textarea'), r.lang);
     ta.id = `edit-${++uid}`;
     ta.rows = 1; // 高さは autosize が中身に合わせる。空のときは1行に畳む
     ta.value = r[field];
     ta.setAttribute('aria-label', label);
     const lab = el('label', 'label', label);
     lab.htmlFor = ta.id;
-    // 競合のときに出す「スプレッドシートの最新の内容」。見出しは日本語、本文は入力欄と同じ中国語のフォントで出す
+    // 競合のときに出す「スプレッドシートの最新の内容」。見出しは日本語、本文は入力欄と同じ言語（フォント）で出す
     const latest = el('div', 'latest');
-    const latestBody = zh(el('div', 'latest-body'));
+    const latestBody = inLang(el('div', 'latest-body'), r.lang);
     latest.append(el('div', 'label', 'スプレッドシートの最新の内容'), latestBody);
     latest.hidden = true;
     const msg = el('div', 'msg');
@@ -634,7 +641,8 @@
 
     function showConflict() {
       latestBody.textContent = base || '（空欄）';
-      latestBody.lang = base ? 'zh-CN' : 'ja';
+      latestBody.lang = base ? r.lang : 'ja';
+      latestBody.classList.toggle('is-empty', !base); // 色は lang ではなくクラスで付ける（日本語の問題でも、値を薄くしない）
       latest.hidden = false;
       save.textContent = '上書き保存';
       save.classList.add('danger');
@@ -731,18 +739,20 @@
   // ---- AIに添削を頼む文章（#47） ----
 
   // 自作日記メモをもとに、AIに添削を頼むための文章を作る。質問の読み・モデル回答の読みは、無ければ省く。
+  // 言語の名前と、読みの呼び名（ピンイン、ふりがななど）は、登録表（LANGUAGES）から取る。
   function buildAiPrompt(r, memoText) {
+    const L = langInfo(r.lang);
     const lines = [
-      '中国語学習（3行日記）の問題に、自分で考えた回答を書きました。添削してください。',
+      `3行日記（${L.name}の学習）の問題に、自分で考えた回答を書きました。添削してください。`,
       '', '【問題】', `カテゴリー：${r.category}`, `質問：${r.question}`,
     ];
-    if (r.questionPinyin) lines.push(`（質問の読み：${r.questionPinyin}）`);
+    if (r.questionReading) lines.push(`（質問の${L.readingLabel}：${r.questionReading}）`);
     lines.push('', '【モデル回答】', r.answer);
-    if (r.answerPinyin) lines.push(`（読み：${r.answerPinyin}）`);
+    if (r.answerReading) lines.push(`（${L.readingLabel}：${r.answerReading}）`);
     lines.push(
       '', '【自分の回答】', memoText,
       '', '次の形で、日本語で教えてください：',
-      '1. 添削後の文章（自然な中国語に直したもの）',
+      `1. 添削後の文章（${L.name}として自然に直したもの）`,
       '2. 使った表現・言い回しの説明',
     );
     return lines.join('\n');
@@ -812,7 +822,7 @@
     meta.append(el('span', '', `No.${r.no}　${r.category}`), metaRight);
     card.appendChild(meta);
 
-    card.append(zh(el('div', 'question', r.question)), el('div', 'pinyin', r.questionPinyin));
+    card.append(inLang(el('div', 'question', r.question), r.lang), el('div', 'pinyin', r.questionReading));
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
@@ -823,9 +833,9 @@
     const answerFold = el('details', 'answer-fold');
     answerFold.appendChild(el('summary', '', 'モデル回答を見る'));
     [
-      section('3行モデル回答', r.answer, 'zh-CN'),
-      section('モデル回答ピンイン', r.answerPinyin),
-      section('モデル回答の和訳', r.answerTranslation),
+      section('3行モデル回答', r.answer, r.lang),
+      section(`モデル回答の${langInfo(r.lang).readingLabel}`, r.answerReading),
+      section('モデル回答の訳', r.answerTranslation),
     ].forEach(s => s && answerFold.appendChild(s));
     const hasAnswer = answerFold.children.length > 1;
 
@@ -894,7 +904,7 @@
           const sent = new Map(targets.map(e => [e, e.begin()]));
           sent.forEach((v, e) => { changes[e.field] = v; });
           try {
-            const res = await callServer('saveCard', r.no, changes, VIEWER);
+            const res = await callServer('saveCard', r.lang, r.no, changes, VIEWER);
             const conflicts = res.ok ? [] : (res.conflicts || targets.map(e => e.field));
             const fields = ['updatedAt', ...targets.map(e => e.field)];
             if (newStatus !== null) fields.push('status', 'doneDate');

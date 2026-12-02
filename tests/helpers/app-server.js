@@ -9,11 +9,11 @@ const INDEX_HTML = path.join(__dirname, '..', '..', 'src/index.html');
 
 // 架空のサンプル（実データではない）
 const SAMPLE_ROWS = [
-  { lang: 'zh-CN', no: '1', category: '挨拶', question: '你好吗？', questionPinyin: 'nǐ hǎo ma?', answer: '我很好。', answerPinyin: 'wǒ hěn hǎo.',
+  { lang: 'zh-CN', no: '1', category: '挨拶', question: '你好吗？', questionReading: 'nǐ hǎo ma?', answer: '我很好。', answerReading: 'wǒ hěn hǎo.',
     status: '完了', doneDate: '2026-11-20', memo: '', corrected: '', expressions: '' },
-  { lang: 'zh-CN', no: '2', category: '挨拶', question: '早上好。', questionPinyin: 'zǎo shang hǎo.', answer: '早上好！', answerPinyin: 'zǎo shang hǎo!',
+  { lang: 'zh-CN', no: '2', category: '挨拶', question: '早上好。', questionReading: 'zǎo shang hǎo.', answer: '早上好！', answerReading: 'zǎo shang hǎo!',
     status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '' },
-  { lang: 'zh-CN', no: '3', category: '買い物', question: '多少钱？', questionPinyin: 'duō shao qián?', answer: '十块。', answerPinyin: 'shí kuài.',
+  { lang: 'zh-CN', no: '3', category: '買い物', question: '多少钱？', questionReading: 'duō shao qián?', answer: '十块。', answerReading: 'shí kuài.',
     status: '未着手', doneDate: '', memo: '', corrected: '', expressions: '' },
 ];
 
@@ -26,7 +26,7 @@ const FAKE_GOOGLE = `
   // 本物の saveCard は、保存した値が入った行を返す。それに合わせる。
   function defaultReply(name, args) {
     if (name === 'saveCard') {
-      const [no, changes] = args;
+      const [, no, changes] = args;
       const row = { no: String(no) };
       if (changes.status !== undefined) {
         const d = new Date();
@@ -62,12 +62,15 @@ const FAKE_GOOGLE = `
 })();
 `;
 
+// 言語の登録表（サーバーの LANGUAGES と同じ形。テスト用）
+const SAMPLE_LANGUAGES = [{ code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' }];
+
 // 画面を開いたユーザーの印（架空）
 const SAMPLE_VIEWER = 'viewer-sample';
 // 画面を開いたアカウントのメールアドレス（架空）
 const SAMPLE_EMAIL = 'user@example.com';
 
-function renderIndex(rows = SAMPLE_ROWS) {
+function renderIndex(rows = SAMPLE_ROWS, languages = SAMPLE_LANGUAGES) {
   const html = fs.readFileSync(INDEX_HTML, 'utf8');
   const dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   const withData = html.replace('<?!= dataJson ?>', dataJson);
@@ -76,13 +79,15 @@ function renderIndex(rows = SAMPLE_ROWS) {
   if (rendered === withData) throw new Error('src/index.html のテンプレート（<?!= viewerJson ?>）が見つかりません');
   const withEmail = rendered.replace('<?!= emailJson ?>', JSON.stringify(SAMPLE_EMAIL));
   if (withEmail === rendered) throw new Error('src/index.html のテンプレート（<?!= emailJson ?>）が見つかりません');
+  const withLangs = withEmail.replace('<?!= languagesJson ?>', JSON.stringify(languages));
+  if (withLangs === withEmail) throw new Error('src/index.html のテンプレート（<?!= languagesJson ?>）が見つかりません');
   // google.script.run の偽物は、画面のスクリプトより前に読み込む
-  return withEmail.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
+  return withLangs.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
 }
 
 // 起動して { url, close } を返す
-function startServer({ rows } = {}) {
-  const html = renderIndex(rows);
+function startServer({ rows, languages } = {}) {
+  const html = renderIndex(rows, languages);
   const server = http.createServer((req, res) => {
     if (req.url === '/' || req.url.startsWith('/?')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

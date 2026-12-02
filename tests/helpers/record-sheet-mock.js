@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { defineQuestions, registerExtraLangs, ALL_QUESTIONS_SOURCE } = require('./questions-setup');
 
 const CODE_GS = path.join(__dirname, '..', '..', 'src', 'Code.gs');
 
@@ -30,7 +31,7 @@ function colIndex(letters) {
   return [...letters].reduce((n, ch) => n * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
 }
 
-// questions を渡すと、問題データ（src/Questions.gs の QUESTIONS）の代わりに、その架空の問題を使う
+// questions を渡すと、問題データ（src/Questions_*.gs）の代わりに、その架空の問題を使う
 // oldGrid を渡すと、「今のスプレッドシート」（SpreadsheetApp.getActive()）を、その架空の表（行の配列。A列から）で用意する。読むメソッドだけを持ち、書くメソッドは無い。
 function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@example.com', questions = [], oldGrid = null, oldSheetName = '3行日記質問リスト100' } = {}) {
   const env = { activeUser };
@@ -235,13 +236,14 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
 
   vm.createContext(sandbox);
   // 問題データ（Apps Script では、別ファイルの定数がそのまま使える）
-  vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
+  defineQuestions(sandbox, questions);
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, saveCard, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, saveCard, setLang, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
+  registerExtraLangs(sandbox, questions);
   const api = sandbox.__api;
   const plain = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x))); // assert で比べられる形にする
   // 保存の呼び出しで viewer を省いたときは、今のユーザーが画面を開いたときの印を使う（画面を開いてから保存する、ふつうの場面）。
@@ -256,10 +258,11 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
 
   return {
     api: {
-      getRows_: () => plain(api.getRows_()),
-      saveCard: (no, changes, ...viewer) => plain(api.saveCard(no, changes, ...viewerArgs(viewer))),
+      getRows_: (...a) => plain(api.getRows_(...a)),
+      saveCard: (lang, no, changes, ...viewer) => plain(api.saveCard(lang, no, changes, ...viewerArgs(viewer))),
+      setLang: (lang, ...viewer) => plain(api.setLang(lang, ...viewerArgs(viewer))),
       doGet: () => plain(api.doGet()),
-      migrateRecords_: () => plain(api.migrateRecords_()),
+      migrateRecords_: (...a) => plain(api.migrateRecords_(...a)),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
       getRecordColumns_: id => plain(api.getRecordColumns_(id)),
       findRecordRow_: (id, columns, lang, no) => api.findRecordRowInTable_(api.readRecordTable_(id), columns, lang, no),
@@ -272,7 +275,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       VIEWER_MESSAGES: plain(api.VIEWER_MESSAGES),
     },
     templates, propsOf,
-    questions: () => vm.runInContext('QUESTIONS', sandbox),
+    questions: () => vm.runInContext(ALL_QUESTIONS_SOURCE, sandbox),
     env, log, consoleLogs, oldCalls, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
     isLockHeld: () => lockHeld,
     // 記録シートの中身を、テストから直接置く・読む

@@ -295,7 +295,7 @@ test('保存しても、その場でカードが動かない（並べ直すの�
   try {
     await page.selectOption('#sort', 'updated');
     await openCardDetails(page, 3);
-    await page.evaluate(() => { window.__serverReply = (name, args) => ({ value: { ok: true, row: { no: String(args[0]), status: args[1], doneDate: '', updatedAt: '2026-12-01 12:00' } } }); });
+    await page.evaluate(() => { window.__serverReply = (name, args) => ({ value: { ok: true, row: { no: String(args[1]), status: args[2].status, doneDate: '', updatedAt: '2026-12-01 12:00' } } }); });
     await page.locator('#list .card:visible').nth(3).locator('.status-buttons button', { hasText: '勉強中' }).click();
     await page.waitForFunction(() => window.__calls.length > 0);
     assert.deepEqual(await visibleNos(page), ['3', '2', '4', '1']);
@@ -526,8 +526,8 @@ test('書きかけがあるときは、「完了」にしても自作日記メ�
     const card = page.locator('#list .card').nth(2);
     // 自動保存は競合になり、書きかけが残る（保存できた文章は書きかけではないので、折りたたんでよい）
     await page.evaluate(() => {
-      window.__serverReply = (name, args) => ({ value: { ok: false, conflict: true, conflicts: args[1].memo ? ['memo'] : [], saved: [],
-        row: { no: '3', memo: 'ほかの場所の内容', status: args[1].status || '未着手', doneDate: '' } } });
+      window.__serverReply = (name, args) => ({ value: { ok: false, conflict: true, conflicts: args[2].memo ? ['memo'] : [], saved: [],
+        row: { no: '3', memo: 'ほかの場所の内容', status: args[2].status || '未着手', doneDate: '' } } });
     });
     await card.locator('.memo-fold .editor textarea').fill('書きかけの文章');
     await card.locator('.status-buttons button', { hasText: '完了' }).click();
@@ -761,7 +761,7 @@ test('ステータスを押すと、書きかけの文章も、同じ1回の保�
     const calls = await page.evaluate(() => window.__calls);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].name, 'saveCard');
-    assert.deepEqual(calls[0].args[1], { status: '復習中', memo: { text: 'メモの内容', base: '' }, corrected: { text: '添削後の内容', base: '' } });
+    assert.deepEqual(calls[0].args[2], { status: '復習中', memo: { text: 'メモの内容', base: '' }, corrected: { text: '添削後の内容', base: '' } });
   } finally { await close(); }
 });
 
@@ -775,7 +775,7 @@ test('どれかの「保存」を押すと、ほかの書きかけの欄もま�
     await page.waitForFunction(() => [...document.querySelectorAll('.editor-foot .msg')].slice(0, 3).filter(m => m.textContent === '保存しました').length === 2);
     const calls = await page.evaluate(() => window.__calls);
     assert.equal(calls.length, 1);
-    assert.deepEqual(Object.keys(calls[0].args[1]).sort(), ['expressions', 'memo']);
+    assert.deepEqual(Object.keys(calls[0].args[2]).sort(), ['expressions', 'memo']);
     assert.equal(await page.locator('.draft-flag:visible').count(), 0);
   } finally { await close(); }
 });
@@ -803,7 +803,7 @@ test('競合中の欄は、ほかの欄の保存では送らない。その欄�
   const { page, close } = await openPage();
   try {
     await page.evaluate(() => {
-      window.__serverReply = (name, args) => args[1].memo && args[1].memo.base === ''
+      window.__serverReply = (name, args) => args[2].memo && args[2].memo.base === ''
         ? { value: { ok: false, conflict: true, conflicts: ['memo'], saved: [], row: { no: '1', memo: 'ほかの場所の内容' } } } : null;
     });
     await openCardDetails(page);
@@ -813,10 +813,10 @@ test('競合中の欄は、ほかの欄の保存では送らない。その欄�
     await page.locator('.editor textarea').nth(1).fill('添削後の内容');
     await page.locator('.save').nth(1).click();
     await page.waitForFunction(() => window.__calls.length === 2);
-    assert.deepEqual(Object.keys(await page.evaluate(() => window.__calls[1].args[1])), ['corrected']);
+    assert.deepEqual(Object.keys(await page.evaluate(() => window.__calls[1].args[2])), ['corrected']);
     await page.locator('.save').nth(0).click();
     await page.waitForFunction(() => window.__calls.length === 3);
-    assert.deepEqual(await page.evaluate(() => window.__calls[2].args[1]), { memo: { text: 'メモの内容', base: 'ほかの場所の内容' } });
+    assert.deepEqual(await page.evaluate(() => window.__calls[2].args[2]), { memo: { text: 'メモの内容', base: 'ほかの場所の内容' } });
   } finally { await close(); }
 });
 
@@ -835,7 +835,7 @@ test('自動保存：入力が止まって2秒たつと、保存ボタンを押�
     await page.waitForFunction(() => document.querySelector('.editor-foot .msg').textContent === '保存しました', null, { timeout: 5000 });
     const calls = await page.evaluate(() => window.__calls);
     assert.equal(calls.length, 1);
-    assert.deepEqual(calls[0].args[1], { memo: { text: '今日', base: '' } });
+    assert.deepEqual(calls[0].args[2], { memo: { text: '今日', base: '' } });
     assert.equal(await page.locator('.draft-flag:visible').count(), 0);
   } finally { await close(); }
 });
@@ -848,7 +848,7 @@ test('自動保存：欄を離れると、待たずにすぐ保存される', as
     await ta.fill('今日は雨でした。');
     await ta.blur();
     await page.waitForFunction(() => window.__calls.length === 1, null, { timeout: 1500 });
-    assert.deepEqual(await page.evaluate(() => window.__calls[0].args[1]), { memo: { text: '今日は雨でした。', base: '' } });
+    assert.deepEqual(await page.evaluate(() => window.__calls[0].args[2]), { memo: { text: '今日は雨でした。', base: '' } });
   } finally { await close(); }
 });
 
@@ -949,6 +949,7 @@ test('競合のとき、最新の内容が空なら「（空欄）」を日本�
     const body = page.locator('.latest .latest-body').first();
     assert.equal(await body.textContent(), '（空欄）');
     assert.equal(await body.getAttribute('lang'), 'ja');
+    assert.equal(await body.evaluate(e => e.classList.contains('is-empty')), true, '空欄の案内だけ、薄い色のクラスが付く');
   } finally { await close(); }
 });
 
@@ -962,7 +963,7 @@ test('競合後の再読み込みでも、最新内容を確認してから上�
     await page.reload();
     await openCardDetails(page);
     await page.evaluate(value => {
-      window.__serverReply = (name, args) => name === 'saveCard' && args[1].memo && args[1].memo.base !== value
+      window.__serverReply = (name, args) => name === 'saveCard' && args[2].memo && args[2].memo.base !== value
         ? { value: { ok: false, conflict: true, row: { no: '1', memo: value } } } : null;
     }, latest);
     await page.locator('.save').first().tap();
@@ -977,7 +978,7 @@ test('競合後の再読み込みでも、最新内容を確認してから上�
     assert.equal(await page.evaluate(() => window.__calls.length), 0);
     await page.locator('.save').first().tap();
     await page.waitForFunction(() => document.querySelector('.editor .msg').classList.contains('ok'));
-    assert.equal(await page.evaluate(() => window.__calls[0].args[1].memo.base), latest);
+    assert.equal(await page.evaluate(() => window.__calls[0].args[2].memo.base), latest);
     assert.equal(await page.evaluate(() => localStorage.getItem('cn3diary:draft:zh-CN:1:memo')), null);
   } finally { await close(); }
 });
@@ -998,7 +999,7 @@ test('競合中に読み直した後は、新しく取得した最新内容を�
     });
     await page.locator('.save').first().click();
     await page.waitForFunction(() => document.querySelector('.latest-body').textContent === 'さらに変更された内容');
-    assert.equal(await page.evaluate(() => window.__calls[0].args[1].memo.base), '読み直し後の最新内容');
+    assert.equal(await page.evaluate(() => window.__calls[0].args[2].memo.base), '読み直し後の最新内容');
     assert.equal(await page.locator('.save').first().textContent(), '上書き保存');
     assert.equal(await page.locator('.editor textarea').first().inputValue(), '手元の下書き');
   } finally { await close(); }
@@ -1079,4 +1080,74 @@ test('詳細の開閉の見出しは、押しやすい大きさ（44px 以上）
     const box = await page.locator('#list .card > details > summary').first().boundingBox();
     assert.ok(box.height >= 44, `見出しの高さ ${Math.round(box.height)}px`);
   } finally { await close(); }
+});
+
+// ---- 言語ごとの文言（#96） ----
+
+// 中国語以外の言語の問題（テスト用の架空の言語と登録表）
+const OTHER_LANG_ROWS = [{
+  ...SAMPLE_ROWS[0], lang: 'ja-x-test', no: '1', question: 'こんにちは', questionReading: 'konnichiwa',
+  answer: 'はい', answerReading: 'hai', status: '未着手', doneDate: '',
+}];
+const OTHER_LANGS = [
+  { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' },
+  { code: 'ja-x-test', name: 'テスト語', readingLabel: 'ローマ字' },
+];
+
+async function openOtherLang() {
+  const srv = await startServer({ rows: OTHER_LANG_ROWS, languages: OTHER_LANGS });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const page = await context.newPage();
+  await page.goto(srv.url);
+  return { page, close: async () => { await context.close(); await srv.close(); } };
+}
+
+test('言語ごとに、質問・回答・入力欄の lang と、読みの呼び名が切り替わる（中国語に固定しない）', async () => {
+  const { page, close } = await openOtherLang();
+  try {
+    await openCardDetails(page);
+    const card = page.locator('#list .card').first();
+    assert.equal(await card.locator('.question').getAttribute('lang'), 'ja-x-test');
+    assert.equal(await card.locator('.memo-fold .editor textarea').getAttribute('lang'), 'ja-x-test');
+    assert.equal(await page.locator('#next .next-q').first().getAttribute('lang'), 'ja-x-test');
+    await card.locator('.answer-fold > summary').click();
+    assert.equal(await card.locator('.answer-fold .body').first().getAttribute('lang'), 'ja-x-test');
+    assert.equal(await card.locator('.answer-fold .label', { hasText: 'モデル回答の' }).first().textContent(), 'モデル回答のローマ字');
+  } finally { await close(); }
+});
+
+test('AIへの添削の依頼文が、その言語の名前と、読みの呼び名になる（中国語と書かない）', async () => {
+  const { page, close } = await openOtherLang();
+  try {
+    await openCardDetails(page);
+    const card = page.locator('#list .card').first();
+    await card.locator('.memo-fold .editor textarea').fill('こんにちは、元気です。');
+    await card.locator('.ai-prompt-btn').click();
+    const box = card.locator('.ai-prompt-box');
+    await box.waitFor({ state: 'visible' });
+    const text = await box.locator('textarea').inputValue();
+    assert.match(text, /3行日記（テスト語の学習）/);
+    assert.match(text, /（質問のローマ字：konnichiwa）/);
+    assert.match(text, /（ローマ字：hai）/);
+    assert.match(text, /テスト語として自然に直したもの/);
+    assert.doesNotMatch(text, /中国語|ピンイン/);
+  } finally { await close(); }
+});
+
+test('中国語は、今までと同じ文言（中国語（簡体字）、ピンイン）で出る', async () => {
+  const srv = await startServer();
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const p = await context.newPage();
+  try {
+    await p.goto(srv.url);
+    await openCardDetails(p);
+    const card = p.locator('#list .card').first();
+    await card.locator('.memo-fold .editor textarea').fill('我很好');
+    await card.locator('.ai-prompt-btn').click();
+    const text = await card.locator('.ai-prompt-box textarea').inputValue();
+    assert.match(text, /3行日記（中国語（簡体字）の学習）/);
+    assert.match(text, /（質問のピンイン：nǐ hǎo ma\?）/);
+    assert.equal(await card.locator('.question').getAttribute('lang'), 'zh-CN');
+  } finally { await context.close(); await srv.close(); }
 });

@@ -15,7 +15,7 @@ function load(sandbox = {}) {
   vm.runInContext(fs.readFileSync(CODE_GS, 'utf8'), sandbox, { filename: 'src/Code.gs' });
   vm.runInContext(
     fs.readFileSync(EXPORT_GS, 'utf8') +
-      '\n;this.__api = { splitReadingAndTranslation_, buildQuestions_, formatQuestionsSource_, exportQuestions };',
+      '\n;this.__api = { splitReadingAndTranslation_, buildQuestions_, formatQuestionsSource_, questionsConstName_, exportQuestions };',
     sandbox,
     { filename: 'scripts/export-questions.gs' },
   );
@@ -26,6 +26,7 @@ function load(sandbox = {}) {
     splitReadingAndTranslation_: cell => plain(raw.splitReadingAndTranslation_(cell)),
     buildQuestions_: (rows, lang) => plain(raw.buildQuestions_(rows, lang)),
     formatQuestionsSource_: questions => raw.formatQuestionsSource_(questions),
+    questionsConstName_: lang => raw.questionsConstName_(lang),
     exportQuestions: () => raw.exportQuestions(),
   };
 }
@@ -34,8 +35,8 @@ const api = load();
 
 function row(no, overrides = {}) {
   return {
-    no: String(no), category: 'テスト', question: `質問${no}`, questionPinyin: 'ni hao (こんにちは)',
-    answer: `回答${no}`, answerPinyin: 'xie xie (ありがとう)', ...overrides,
+    no: String(no), category: 'テスト', question: `質問${no}`, questionReading: 'ni hao (こんにちは)',
+    answer: `回答${no}`, answerReading: 'xie xie (ありがとう)', ...overrides,
   };
 }
 
@@ -109,22 +110,22 @@ test('問題の一覧に、形式どおりの項目だけが入る（個人の�
   ], 'zh-CN');
   assert.deepEqual(problems, []);
   assert.deepEqual(Object.keys(questions[0]), [
-    'lang', 'no', 'category', 'question', 'questionPinyin', 'questionTranslation',
-    'answer', 'answerPinyin', 'answerTranslation',
+    'lang', 'no', 'category', 'question', 'questionReading', 'questionTranslation',
+    'answer', 'answerReading', 'answerTranslation',
   ]);
   assert.equal(questions[0].lang, 'zh-CN');
   assert.equal(questions[0].no, 1);
-  assert.equal(questions[0].questionPinyin, 'ni hao');
+  assert.equal(questions[0].questionReading, 'ni hao');
   assert.equal(questions[0].questionTranslation, 'こんにちは');
   assert.equal(questions[0].answerTranslation, 'ありがとう');
 });
 
 test('分けられないセルは、No. と項目の一覧に出る', () => {
   const { questions, problems } = api.buildQuestions_([
-    row(1), row(2, { questionPinyin: 'ni hao' }), row(3, { answerPinyin: 'xie xie' }),
+    row(1), row(2, { questionReading: 'ni hao' }), row(3, { answerReading: 'xie xie' }),
   ], 'zh-CN');
   assert.equal(questions.length, 3);
-  assert.deepEqual(problems.map(p => [p.no, p.field]), [['2', 'questionPinyin'], ['3', 'answerPinyin']]);
+  assert.deepEqual(problems.map(p => [p.no, p.field]), [['2', 'questionReading'], ['3', 'answerReading']]);
 });
 
 test('必須の項目が空・No. の重複・No. が数でない行は、一覧に出る', () => {
@@ -139,7 +140,7 @@ test('必須の項目が空・No. の重複・No. が数でない行は、一覧
 });
 
 test('全部の項目が空の行（空行）は、問題にも一覧にも入れない', () => {
-  const blank = { no: '', category: '', question: '', questionPinyin: '', answer: '', answerPinyin: '' };
+  const blank = { no: '', category: '', question: '', questionReading: '', answer: '', answerReading: '' };
   const { questions, problems } = api.buildQuestions_([row(1), blank], 'zh-CN');
   assert.equal(questions.length, 1);
   assert.deepEqual(problems, []);
@@ -169,13 +170,13 @@ test('問題は No. の順に並ぶ', () => {
   assert.deepEqual(questions.map(q => q.no), [1, 2, 3]);
 });
 
-test('出力は、const QUESTIONS = [...] の形の、Apps Script として読める文になる', () => {
+test('出力は、const QUESTIONS_ZH_CN = [...] の形の、Apps Script として読める文になる', () => {
   const { questions } = api.buildQuestions_([row(1), row(2, { question: '引用符"と\\と改行\nを含む' })], 'zh-CN');
   const source = api.formatQuestionsSource_(questions);
   assert.match(source, /^\/\/ 問題データ/);
-  assert.match(source, /\nconst QUESTIONS = \[/);
+  assert.match(source, /\nconst QUESTIONS_ZH_CN = \[/);
   const ctx = vm.createContext({});
-  vm.runInContext(source + '\n;this.__result = QUESTIONS;', ctx);
+  vm.runInContext(source + '\n;this.__result = QUESTIONS_ZH_CN;', ctx);
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.__result)), questions);
 });
 
@@ -228,8 +229,8 @@ test('exportQuestions：ダイアログに、書き出した文と、要確認�
   a.exportQuestions();
   assert.equal(shown.title, '問題データの書き出し');
   assert.match(shown.html, /2件の問題を書き出しました/);
-  assert.match(shown.html, /No\.2：questionPinyin/);
-  assert.match(shown.html, /const QUESTIONS = /);
+  assert.match(shown.html, /No\.2：questionReading/);
+  assert.match(shown.html, /const QUESTIONS_ZH_CN = /);
   // 個人の記録は、出力に入らない
   assert.doesNotMatch(shown.html, /_SECRET/);
   // ログには、件数だけを書く（問題の中身は書かない）
@@ -267,4 +268,9 @@ test('書き出しのスクリプトは、個人の記録を読む列（状態�
     // CONFIG.FIELDS の全項目を行に入れるが、出力の項目（buildQuestions_ の返り値）には使わない
     assert.doesNotMatch(source, new RegExp(`row\\.${field}\\b`), field);
   }
+});
+
+test('言語コードから、定数の名前が決まる（zh-CN → QUESTIONS_ZH_CN、ja-x-osaka → QUESTIONS_JA_X_OSAKA）', () => {
+  assert.equal(api.questionsConstName_('zh-CN'), 'QUESTIONS_ZH_CN');
+  assert.equal(api.questionsConstName_('ja-x-osaka'), 'QUESTIONS_JA_X_OSAKA');
 });

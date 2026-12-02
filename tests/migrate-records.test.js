@@ -8,8 +8,8 @@ const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記�
 
 function q(no, lang = 'zh-CN') {
   return {
-    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionPinyin: `qp${no}`, questionTranslation: `和訳${no}`,
-    answer: `回答${no}`, answerPinyin: `ap${no}`, answerTranslation: `回答の和訳${no}`,
+    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionReading: `qp${no}`, questionTranslation: `和訳${no}`,
+    answer: `回答${no}`, answerReading: `ap${no}`, answerTranslation: `回答の和訳${no}`,
   };
 }
 

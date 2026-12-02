@@ -19,7 +19,7 @@ Googleのサービス（Gmail、Googleカレンダー、Googleドライブなど
 
 ## 最初に読むもの
 
-`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions.gs'` で見る。
+`CLAUDE.md` は会話に読み込まれているので、改めて読まない。ファイルは全体を読まず、差分から必要な範囲だけを読む（`Grep` で場所を探し、`Read` の offset と limit で絞る）。`src/Questions_*.gs` は読まない（問題データの形式は `npm test` が確かめている）。差分は `git diff main...HEAD -- . ':!src/Questions_*.gs'` で見る。
 
 1. 変更内容：`git diff main...HEAD` があればそれを、無ければ `git diff` を確認する。変更されたUIの箇所を重点的に見る
 2. `src/index.html` は、差分の周辺と、差分が使う CSS の変数・クラスの定義だけ
