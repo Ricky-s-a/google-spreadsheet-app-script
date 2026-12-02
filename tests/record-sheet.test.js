@@ -63,8 +63,8 @@ test('ゴミ箱に入っているとき、保存も案内を出して止まり�
   const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionReading: 'qp', answer: 'a', answerReading: 'ap' }] });
   m.trash(m.api.getRecordSpreadsheetId_());
   m.writes.length = 0;
-  assert.throws(() => m.api.saveCard('1', { memo: { text: 'x', base: '' } }), { message: m.api.RECORD_MESSAGES.trashed });
-  assert.throws(() => m.api.saveCard('1', { status: '完了' }), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.throws(() => m.api.saveCard('zh-CN', '1', { memo: { text: 'x', base: '' } }), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.throws(() => m.api.saveCard('zh-CN', '1', { status: '完了' }), { message: m.api.RECORD_MESSAGES.trashed });
   assert.deepEqual(m.writes, []);
   assert.equal(m.counters.create, 1);
 });
@@ -90,8 +90,8 @@ test('タブ名が変わっているとき、保存も案内を出して止ま�
   m.api.getRecordSpreadsheetId_();
   m.faults.valuesGetHeader = apiError(400, `Unable to parse range: '${m.api.RECORD_SHEET_NAME}'!1:1`);
   m.writes.length = 0;
-  assert.throws(() => m.api.saveCard('1', { memo: { text: 'x', base: '' } }), { message: m.api.RECORD_MESSAGES.sheetRenamed });
-  assert.throws(() => m.api.saveCard('1', { status: '完了' }), { message: m.api.RECORD_MESSAGES.sheetRenamed });
+  assert.throws(() => m.api.saveCard('zh-CN', '1', { memo: { text: 'x', base: '' } }), { message: m.api.RECORD_MESSAGES.sheetRenamed });
+  assert.throws(() => m.api.saveCard('zh-CN', '1', { status: '完了' }), { message: m.api.RECORD_MESSAGES.sheetRenamed });
   assert.deepEqual(m.writes, []);
 });
 

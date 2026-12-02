@@ -26,7 +26,7 @@ const FAKE_GOOGLE = `
   // 本物の saveCard は、保存した値が入った行を返す。それに合わせる。
   function defaultReply(name, args) {
     if (name === 'saveCard') {
-      const [no, changes] = args;
+      const [, no, changes] = args;
       const row = { no: String(no) };
       if (changes.status !== undefined) {
         const d = new Date();

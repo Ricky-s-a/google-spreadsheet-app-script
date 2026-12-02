@@ -894,7 +894,7 @@
           const sent = new Map(targets.map(e => [e, e.begin()]));
           sent.forEach((v, e) => { changes[e.field] = v; });
           try {
-            const res = await callServer('saveCard', r.no, changes, VIEWER);
+            const res = await callServer('saveCard', r.lang, r.no, changes, VIEWER);
             const conflicts = res.ok ? [] : (res.conflicts || targets.map(e => e.field));
             const fields = ['updatedAt', ...targets.map(e => e.field)];
             if (newStatus !== null) fields.push('status', 'doneDate');

@@ -238,7 +238,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox, { filename: 'Questions.gs' });
   vm.runInContext(
     fs.readFileSync(CODE_GS, 'utf8') +
-      '\n;this.__api = { getRows_, doGet, saveCard, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
+      '\n;this.__api = { getRows_, doGet, saveCard, setLang, getRecordSpreadsheetId_, getRecordColumns_, migrateRecords_: typeof migrateRecords_ === "function" ? migrateRecords_ : undefined, findRecordRowInTable_, readRecordTable_, columnLetter_, RECORD_FIELDS, RECORD_ID_KEY, RECORD_SHEET_NAME, RECORD_MESSAGES, VIEWER_KEY, VIEWER_MESSAGES };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -256,10 +256,11 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
 
   return {
     api: {
-      getRows_: () => plain(api.getRows_()),
-      saveCard: (no, changes, ...viewer) => plain(api.saveCard(no, changes, ...viewerArgs(viewer))),
+      getRows_: (...a) => plain(api.getRows_(...a)),
+      saveCard: (lang, no, changes, ...viewer) => plain(api.saveCard(lang, no, changes, ...viewerArgs(viewer))),
+      setLang: (lang, ...viewer) => plain(api.setLang(lang, ...viewerArgs(viewer))),
       doGet: () => plain(api.doGet()),
-      migrateRecords_: () => plain(api.migrateRecords_()),
+      migrateRecords_: (...a) => plain(api.migrateRecords_(...a)),
       getRecordSpreadsheetId_: () => api.getRecordSpreadsheetId_(),
       getRecordColumns_: id => plain(api.getRecordColumns_(id)),
       findRecordRow_: (id, columns, lang, no) => api.findRecordRowInTable_(api.readRecordTable_(id), columns, lang, no),

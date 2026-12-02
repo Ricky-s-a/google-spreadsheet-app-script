@@ -49,13 +49,14 @@ function doGet() {
 }
 
 // カードの全項目（ステータス、自作日記メモ、添削後、表現）を、1回でまとめて保存する（画面から呼ぶ。#82）。
+// lang は問題の言語コード（LANGUAGES にある値だけ受け付ける）。画面は、読み書きのたびに明示して渡す（#96）。
 // changes は、保存する項目だけを入れたオブジェクト：
 //   status: 新しいステータス（文字列）
 //   memo / corrected / expressions: { text: 新しい文章, base: 画面が持っている保存済みの値 }
 // 文章は、項目ごとに「今のセルの値 = base」のときだけ保存する。違う項目は、ほかの場所で変更されているので保存しない（競合）。
 // 競合した項目があっても、ほかの項目は保存する。返す値の conflicts は競合した項目、saved は保存した項目。
 // viewer は、画面を開いたときに渡した印（getViewerToken_）。
-function saveCard(no, changes, viewer) {
+function saveCard(lang, no, changes, viewer) {
   assertAllowed_(VIEWER_MESSAGES.denied);
   assertSameViewer_(viewer);
   if (changes === null || typeof changes !== 'object' || Array.isArray(changes)) {
@@ -80,7 +81,7 @@ function saveCard(no, changes, viewer) {
     }
     texts[field] = { value, base: normalizeNewlines_(c.base) };
   }
-  const q = requireQuestion_(no);
+  const q = requireQuestion_(lang, no);
   return saveRecordPartial_(q, current => {
     const toWrite = {};
     const conflicts = [];
@@ -95,6 +96,16 @@ function saveCard(no, changes, viewer) {
     }
     return { toWrite, conflicts };
   });
+}
+
+// 使う言語を選んで、ユーザーのプロパティに保存する（画面から呼ぶ。選択の画面は #70）。
+// 保存した言語は、画面を開いたとき（doGet）に使う。LANGUAGES にない値は受け付けない。
+function setLang(lang, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
+  assertSameViewer_(viewer);
+  if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
+  withRecordErrors_(() => PropertiesService.getUserProperties().setProperty(LANG_KEY, lang));
+  return { ok: true, lang };
 }
 
 // ---- 権限 ----
@@ -182,10 +193,20 @@ function isSupportedLang_(lang) {
   return typeof lang === 'string' && LANGUAGES.some(l => l.code === lang);
 }
 
+// このユーザーが選んだ言語。未選択、または登録表にない値が入っているときは DEFAULT_LANG。
+// ユーザーのプロパティを読むので、許可の確認（assertAllowed_）のあとで呼ぶこと。
+function getUserLang_() {
+  const saved = withRecordErrors_(() => PropertiesService.getUserProperties().getProperty(LANG_KEY));
+  return isSupportedLang_(saved) ? saved : DEFAULT_LANG;
+}
+
 // 登録表の1行を返す。表にない値は null
 function getLanguage_(lang) {
   return isSupportedLang_(lang) ? LANGUAGES.find(l => l.code === lang) : null;
 }
+
+const LANG_KEY = 'USER_LANG'; // 選んだ言語を入れる、ユーザーのプロパティ（getUserProperties）のキー。スクリプト プロパティには保存しない
+const LANG_MESSAGE = '言語が正しくありません。';
 
 // 注意：返す問題は QUESTIONS の要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
 // QUESTIONS が無い（src/Questions.gs の貼り忘れ）と、下の関数を呼んだときに ReferenceError になる。
@@ -453,10 +474,13 @@ function columnLetter_(index) {
 // 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
 // 画面に言語コードとモデル回答の和訳も渡す（質問の和訳は、まだ渡さない）。
 // 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
-function getRows_() {
+// lang を省くと、このユーザーが選んだ言語（getUserLang_）。許可の確認が先、言語の照合は記録シートを開く前。
+function getRows_(lang) {
   assertAllowed_();
+  const l = lang === undefined ? getUserLang_() : lang;
+  if (!isSupportedLang_(l)) throw new Error(LANG_MESSAGE);
   const records = readRecords_(getRecordSpreadsheetId_());
-  return getQuestions_(DEFAULT_LANG).map(q => toRowObject_(q, records.get(recordKey_(q.lang, q.no)) || {}));
+  return getQuestions_(l).map(q => toRowObject_(q, records.get(recordKey_(q.lang, q.no)) || {}));
 }
 
 function recordKey_(lang, no) {
@@ -505,12 +529,13 @@ function toRowObject_(q, rec) {
   };
 }
 
-// 画面から受け取った No. を、問題データにある問題に直す（言語は DEFAULT_LANG）。
-// 問題データに無い No. は受け付けない（記録シートに、問題に無い行を作らない）。
-function requireQuestion_(no) {
+// 画面から受け取った言語と No. を、問題データにある問題に直す。
+// 登録表にない言語、問題データに無い No. は受け付けない（記録シートに、問題に無い行を作らない）。
+function requireQuestion_(lang, no) {
+  if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
   const key = String(no === null || no === undefined ? '' : no).trim();
   if (key === '' || key.length > 20) throw new Error('問題の No. が正しくありません。');
-  const q = findQuestion_(DEFAULT_LANG, key);
+  const q = findQuestion_(lang, key);
   if (!q) throw new Error(`No.${key} の問題が見つかりません。`);
   return q;
 }
@@ -584,14 +609,15 @@ function nowTimestamp_() {
 
 // ---- 記録の移行（1回きり。Apps Script エディタから手動で実行する） ----
 
-// 今のスプレッドシート（CONFIG の列の定義）にある、自分の記録を、実行したユーザーの記録シートに「言語（DEFAULT_LANG）＋No.」で移す。
+// 今のスプレッドシート（CONFIG の列の定義）にある、自分の記録を、実行したユーザーの記録シートに「言語＋No.」で移す（言語は引数 lang。省くと DEFAULT_LANG。今のスプレッドシートは中国語の問題だけ）。
 // 末尾が「_」なので、画面（google.script.run）からは呼べない。手順は docs/migration.md を見ること。
 // - 今のスプレッドシートは読むだけ（書き換えない）。
 // - 飛ばすもの：記録が空の問題（空の行は、重複の判定に使わない）、記録シートに既に行がある問題（上書きしない）、問題データに無い No.、今のスプレッドシートで No. が重複した2つ目以降。
 //   2回実行しても、行は重複しない（2回目は、既にある行として飛ばす）。
 // - ログには、件数と No. だけを出す（メモなどの文章は出さない）。
-function migrateRecords_() {
+function migrateRecords_(lang = DEFAULT_LANG) {
   assertAllowed_();
+  if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
   const sheet = SpreadsheetApp.getActive().getSheetByName(CONFIG.SHEET_NAME);
   if (!sheet) throw new Error(`移行元のシート「${CONFIG.SHEET_NAME}」が見つかりません。`);
 
@@ -613,8 +639,8 @@ function migrateRecords_() {
       CONFIG.FIELDS.forEach((f, i) => { o[f] = String(cells[i] === undefined || cells[i] === null ? '' : cells[i]); });
       const no = o.no.trim();
       if (no === '') continue;
-      const key = recordKey_(DEFAULT_LANG, no);
-      if (!findQuestion_(DEFAULT_LANG, no)) { result.skippedUnknown.push(no); continue; }
+      const key = recordKey_(lang, no);
+      if (!findQuestion_(lang, no)) { result.skippedUnknown.push(no); continue; }
       const rawStatus = o.status.trim();
       const known = rawStatus === '' || STATUSES.includes(rawStatus);
       // 想定外のステータスは、空（未着手）として移す。実際に移した行だけ、No. をログに出す（下）
@@ -627,7 +653,7 @@ function migrateRecords_() {
       seen.add(key);
       if (existing.has(key)) { result.skippedExisting.push(no); continue; }
       const values = new Array(Math.max(...Object.values(columns)) + 1).fill('');
-      values[columns.lang] = DEFAULT_LANG;
+      values[columns.lang] = lang;
       values[columns.no] = no;
       for (const f of Object.keys(rec)) values[columns[f]] = rec[f];
       rows.push(values);

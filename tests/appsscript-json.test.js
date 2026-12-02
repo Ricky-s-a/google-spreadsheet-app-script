@@ -58,5 +58,5 @@ test('doGet と、画面から呼べるすべての関数が、最初に権限�
       `${m[1]} の最初の処理が権限の確認ではない: ${firstLine}`
     );
   }
-  assert.deepEqual(found.sort(), ['doGet', 'saveCard']);
+  assert.deepEqual(found.sort(), ['doGet', 'saveCard', 'setLang']);
 });
