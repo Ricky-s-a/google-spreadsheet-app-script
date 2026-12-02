@@ -8,9 +8,9 @@ const QUESTIONS_EN_GB = [
     "question": "What time did you get up this morning?",
     "questionReading": "",
     "questionTranslation": "今朝は何時に起きましたか。",
-    "answer": "I got up at about seven o'clock this morning. I hit the snooze button twice, so I was a little rushed.",
+    "answer": "① I got up at about seven o'clock this morning.\n② I hit the snooze button twice, so I was a little rushed.\n③ Luckily, a quick cup of tea helped me wake up.",
     "answerReading": "",
-    "answerTranslation": "今朝は7時ごろに起きました。スヌーズを2回押したので、少し慌ただしかったです。"
+    "answerTranslation": "今朝は7時ごろに起きました。\nスヌーズを2回押したので、少し慌ただしかったです。\n幸い、さっと紅茶を飲んだら目が覚めました。"
   },
   {
     "lang": "en-GB",
@@ -19,9 +19,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you do on your way home today?",
     "questionReading": "",
     "questionTranslation": "今日は帰り道に何をしましたか。",
-    "answer": "I popped into the corner shop to pick up some milk and a loaf of bread.",
+    "answer": "① I popped into the corner shop to pick up some milk and a loaf of bread.\n② The shopkeeper and I had a quick chat about the weather.\n③ Then I headed home to put my feet up.",
     "answerReading": "",
-    "answerTranslation": "近所の店に寄って、牛乳と食パンを買いました。"
+    "answerTranslation": "近所の店に寄って、牛乳と食パンを買いました。\n店主と天気について少し話しました。\nそれから家に帰って、ゆっくりしました。"
   },
   {
     "lang": "en-GB",
@@ -30,9 +30,9 @@ const QUESTIONS_EN_GB = [
     "question": "How was the weather today?",
     "questionReading": "",
     "questionTranslation": "今日の天気はどうでしたか。",
-    "answer": "It was grey and drizzly all day, so I took my umbrella everywhere.",
+    "answer": "① It was grey and drizzly all day, so I took my umbrella everywhere.\n② The pavements were slippery, so I walked carefully.\n③ I hope it brightens up tomorrow.",
     "answerReading": "",
-    "answerTranslation": "一日中曇りで小雨が降っていたので、どこへでも傘を持って行きました。"
+    "answerTranslation": "一日中曇りで小雨が降っていたので、どこへでも傘を持って行きました。\n歩道が滑りやすかったので、気をつけて歩きました。\n明日は晴れてほしいです。"
   },
   {
     "lang": "en-GB",
@@ -41,9 +41,9 @@ const QUESTIONS_EN_GB = [
     "question": "What chores did you do today?",
     "questionReading": "",
     "questionTranslation": "今日はどんな家事をしましたか。",
-    "answer": "I did the washing-up, hoovered the living room and hung the washing out to dry.",
+    "answer": "① I did the washing-up, hoovered the living room and hung the washing out to dry.\n② It took me about an hour.\n③ The flat looks much tidier now.",
     "answerReading": "",
-    "answerTranslation": "洗い物をして、リビングに掃除機をかけ、洗濯物を干しました。"
+    "answerTranslation": "洗い物をして、リビングに掃除機をかけ、洗濯物を干しました。\n1時間ほどかかりました。\n部屋はずっときれいになりました。"
   },
   {
     "lang": "en-GB",
@@ -52,9 +52,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you do before going to bed?",
     "questionReading": "",
     "questionTranslation": "寝る前に何をしましたか。",
-    "answer": "I had a hot shower, read a few pages of my book and was asleep by eleven.",
+    "answer": "① I had a hot shower and read a few pages of my book.\n② I started to feel sleepy quite quickly.\n③ I was asleep by eleven.",
     "answerReading": "",
-    "answerTranslation": "熱いシャワーを浴びて、本を数ページ読み、11時には眠っていました。"
+    "answerTranslation": "熱いシャワーを浴びて、本を数ページ読みました。\nすぐに眠くなってきました。\n11時には眠っていました。"
   },
   {
     "lang": "en-GB",
@@ -63,9 +63,9 @@ const QUESTIONS_EN_GB = [
     "question": "How did you get around today?",
     "questionReading": "",
     "questionTranslation": "今日はどうやって移動しましたか。",
-    "answer": "I took the bus to work and walked back home because the weather had cleared up.",
+    "answer": "① I took the bus to work this morning.\n② The weather had cleared up by the evening, so I walked back home.\n③ The fresh air did me good.",
     "answerReading": "",
-    "answerTranslation": "仕事にはバスで行き、天気が回復したので帰りは歩きました。"
+    "answerTranslation": "今朝は仕事にバスで行きました。\n夕方には天気が回復したので、帰りは歩きました。\n新鮮な空気が気持ちよかったです。"
   },
   {
     "lang": "en-GB",
@@ -74,9 +74,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you go shopping today?",
     "questionReading": "",
     "questionTranslation": "今日は買い物に行きましたか。",
-    "answer": "Yes, I went to the supermarket after work and bought enough food for the rest of the week.",
+    "answer": "① Yes, I went to the supermarket after work.\n② I bought enough food for the rest of the week.\n③ I even found a few things on offer.",
     "answerReading": "",
-    "answerTranslation": "はい、仕事の後にスーパーへ行き、今週の残りの分の食料を買いました。"
+    "answerTranslation": "はい、仕事の後にスーパーへ行きました。\n今週の残りの分の食料を買いました。\n特売品もいくつか見つけました。"
   },
   {
     "lang": "en-GB",
@@ -85,9 +85,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you tidy up today?",
     "questionReading": "",
     "questionTranslation": "今日は何を片付けましたか。",
-    "answer": "I had a clear-out of my wardrobe and put a few jumpers aside for the charity shop.",
+    "answer": "① I had a clear-out of my wardrobe this afternoon.\n② I put a few jumpers aside for the charity shop.\n③ It felt good to make some space.",
     "answerReading": "",
-    "answerTranslation": "クローゼットを整理して、数枚のセーターをチャリティーショップ用に取っておきました。"
+    "answerTranslation": "今日の午後、クローゼットを整理しました。\n数枚のセーターをチャリティーショップ用に取っておきました。\n場所が空いて、気持ちよかったです。"
   },
   {
     "lang": "en-GB",
@@ -96,9 +96,9 @@ const QUESTIONS_EN_GB = [
     "question": "Was there anything you forgot today?",
     "questionReading": "",
     "questionTranslation": "今日、何か忘れ物をしましたか。",
-    "answer": "I left my umbrella on the train, so I'll have to call the lost property office tomorrow.",
+    "answer": "① I left my umbrella on the train this evening.\n② I only noticed once I had got home.\n③ I'll have to call the lost property office tomorrow.",
     "answerReading": "",
-    "answerTranslation": "電車に傘を忘れたので、明日、遺失物取扱所に電話しなければなりません。"
+    "answerTranslation": "今夜、電車に傘を忘れました。\n家に着いてから気づきました。\n明日、遺失物取扱所に電話しなければなりません。"
   },
   {
     "lang": "en-GB",
@@ -107,9 +107,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your favourite part of your daily routine?",
     "questionReading": "",
     "questionTranslation": "日課の中で一番好きな時間はいつですか。",
-    "answer": "My favourite part is the first cup of tea in the morning, when the house is still quiet.",
+    "answer": "① My favourite part is the first cup of tea in the morning.\n② The house is still quiet at that time.\n③ It gives me a calm start to the day.",
     "answerReading": "",
-    "answerTranslation": "一番好きなのは、家がまだ静かな朝の一杯目の紅茶です。"
+    "answerTranslation": "一番好きなのは、朝の一杯目の紅茶です。\nその時間、家はまだ静かです。\n穏やかに一日を始められます。"
   },
   {
     "lang": "en-GB",
@@ -118,9 +118,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you have for breakfast today?",
     "questionReading": "",
     "questionTranslation": "今日の朝食は何でしたか。",
-    "answer": "I had porridge with honey and a cup of tea. It was just what I needed on a cold morning.",
+    "answer": "① I had porridge with honey and a cup of tea.\n② It was just what I needed on a cold morning.\n③ I felt warm and full all morning.",
     "answerReading": "",
-    "answerTranslation": "はちみつを入れたポリッジと紅茶をいただきました。寒い朝にぴったりでした。"
+    "answerTranslation": "はちみつを入れたポリッジと紅茶をいただきました。\n寒い朝にぴったりでした。\n午前中ずっと、体が温かくて満足でした。"
   },
   {
     "lang": "en-GB",
@@ -129,9 +129,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you have for lunch?",
     "questionReading": "",
     "questionTranslation": "お昼は何を食べましたか。",
-    "answer": "I had a cheese and pickle sandwich and a packet of crisps at my desk.",
+    "answer": "① I had a cheese and pickle sandwich at my desk.\n② I also had a packet of crisps.\n③ I was too busy to go out for lunch.",
     "answerReading": "",
-    "answerTranslation": "机でチーズとピクルスのサンドイッチとポテトチップスを食べました。"
+    "answerTranslation": "机でチーズとピクルスのサンドイッチを食べました。\nポテトチップスも一袋食べました。\n忙しすぎて、昼食に外へ出られませんでした。"
   },
   {
     "lang": "en-GB",
@@ -140,9 +140,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you cook dinner yourself today?",
     "questionReading": "",
     "questionTranslation": "今日の夕食は自分で作りましたか。",
-    "answer": "Yes, I made a chicken curry with rice. It turned out better than I expected.",
+    "answer": "① Yes, I made a chicken curry with rice.\n② It turned out better than I expected.\n③ I'll make it again at the weekend.",
     "answerReading": "",
-    "answerTranslation": "はい、チキンカレーとご飯を作りました。思ったよりおいしくできました。"
+    "answerTranslation": "はい、チキンカレーとご飯を作りました。\n思ったよりおいしくできました。\n週末にもまた作るつもりです。"
   },
   {
     "lang": "en-GB",
@@ -151,9 +151,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your favourite comfort food?",
     "questionReading": "",
     "questionTranslation": "ほっとする好きな食べ物は何ですか。",
-    "answer": "Without a doubt, it's shepherd's pie. It always reminds me of my mum's cooking.",
+    "answer": "① Without a doubt, it's shepherd's pie.\n② It always reminds me of my mum's cooking.\n③ I make it whenever I feel homesick.",
     "answerReading": "",
-    "answerTranslation": "間違いなくシェパーズパイです。いつも母の料理を思い出します。"
+    "answerTranslation": "間違いなくシェパーズパイです。\nいつも母の料理を思い出します。\nホームシックになると、よく作ります。"
   },
   {
     "lang": "en-GB",
@@ -162,9 +162,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you tried any new restaurants lately?",
     "questionReading": "",
     "questionTranslation": "最近、新しいレストランに行きましたか。",
-    "answer": "I tried a new Indian restaurant near the station last week. The naan bread was fantastic.",
+    "answer": "① I tried a new Indian restaurant near the station last week.\n② The naan bread was fantastic.\n③ I'd like to go back with my friends soon.",
     "answerReading": "",
-    "answerTranslation": "先週、駅の近くの新しいインド料理店に行きました。ナンが最高でした。"
+    "answerTranslation": "先週、駅の近くの新しいインド料理店に行きました。\nナンが最高でした。\n近いうちに友人たちと、また行きたいです。"
   },
   {
     "lang": "en-GB",
@@ -173,9 +173,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you drink today?",
     "questionReading": "",
     "questionTranslation": "今日は何を飲みましたか。",
-    "answer": "I had three cups of tea and a glass of squash with my dinner.",
+    "answer": "① I had three cups of tea today.\n② I also had a glass of squash with my dinner.\n③ I should probably drink more water.",
     "answerReading": "",
-    "answerTranslation": "紅茶を3杯と、夕食にスカッシュ（果汁入りの飲み物）を1杯飲みました。"
+    "answerTranslation": "今日は紅茶を3杯飲みました。\n夕食にスカッシュ（果汁入りの飲み物）も1杯飲みました。\nもっと水を飲んだほうがよさそうです。"
   },
   {
     "lang": "en-GB",
@@ -184,9 +184,9 @@ const QUESTIONS_EN_GB = [
     "question": "What snack do you like best?",
     "questionReading": "",
     "questionTranslation": "一番好きなおやつは何ですか。",
-    "answer": "I love a digestive biscuit with a cup of tea. It's simple but lovely.",
+    "answer": "① I love a digestive biscuit with a cup of tea.\n② It's simple but lovely.\n③ I often have a few while I'm working.",
     "answerReading": "",
-    "answerTranslation": "紅茶と一緒に食べるダイジェスティブビスケットが大好きです。シンプルですが素敵です。"
+    "answerTranslation": "紅茶と一緒に食べるダイジェスティブビスケットが大好きです。\nシンプルですが素敵です。\n仕事中に、いくつかつまむことがよくあります。"
   },
   {
     "lang": "en-GB",
@@ -195,9 +195,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you eat out today?",
     "questionReading": "",
     "questionTranslation": "今日は外食をしましたか。",
-    "answer": "No, I stayed in tonight and had fish and chips from the takeaway instead.",
+    "answer": "① No, I stayed in tonight.\n② I had fish and chips from the takeaway instead.\n③ They were hot and crispy.",
     "answerReading": "",
-    "answerTranslation": "いいえ、今夜は家にいて、代わりにフィッシュ・アンド・チップスを持ち帰りで買いました。"
+    "answerTranslation": "いいえ、今夜は家にいました。\n代わりに、フィッシュ・アンド・チップスを持ち帰りで買いました。\n熱々でサクサクでした。"
   },
   {
     "lang": "en-GB",
@@ -206,9 +206,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is a dish you would like to learn to cook?",
     "questionReading": "",
     "questionTranslation": "作れるようになりたい料理は何ですか。",
-    "answer": "I'd love to learn how to make a proper Sunday roast with all the trimmings.",
+    "answer": "① I'd love to learn how to make a proper Sunday roast.\n② I'd want all the trimmings, such as roast potatoes and gravy.\n③ I'm hoping to cook one for my family someday.",
     "answerReading": "",
-    "answerTranslation": "付け合わせも全部そろった、本格的な日曜日のローストを作れるようになりたいです。"
+    "answerTranslation": "本格的な日曜日のローストを作れるようになりたいです。\nローストポテトやグレービーなど、付け合わせも全部そろえたいです。\nいつか家族に作ってあげたいです。"
   },
   {
     "lang": "en-GB",
@@ -217,9 +217,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you buy at the supermarket today?",
     "questionReading": "",
     "questionTranslation": "今日はスーパーで何を買いましたか。",
-    "answer": "I bought some tomatoes, a bag of potatoes, a pint of milk and a tin of beans.",
+    "answer": "① I bought some tomatoes and a bag of potatoes.\n② I also picked up a pint of milk and a tin of beans.\n③ Everything was reasonably priced.",
     "answerReading": "",
-    "answerTranslation": "トマト、じゃがいも一袋、牛乳1パイント（約570ml）、豆の缶詰を買いました。"
+    "answerTranslation": "トマトとじゃがいも一袋を買いました。\n牛乳1パイント（約570ml）と豆の缶詰も買いました。\nどれも手ごろな値段でした。"
   },
   {
     "lang": "en-GB",
@@ -228,9 +228,9 @@ const QUESTIONS_EN_GB = [
     "question": "What was the busiest part of your working day?",
     "questionReading": "",
     "questionTranslation": "今日の仕事で一番忙しかったのはどんな場面ですか。",
-    "answer": "The busiest part was the afternoon, when I had three meetings back to back.",
+    "answer": "① The busiest part was the afternoon.\n② I had three meetings back to back.\n③ I didn't even have time for a cup of tea.",
     "answerReading": "",
-    "answerTranslation": "一番忙しかったのは午後で、会議が立て続けに3つありました。"
+    "answerTranslation": "一番忙しかったのは午後でした。\n会議が立て続けに3つありました。\n紅茶を飲む時間さえありませんでした。"
   },
   {
     "lang": "en-GB",
@@ -239,9 +239,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you achieve at work today?",
     "questionReading": "",
     "questionTranslation": "今日、仕事で何を達成しましたか。",
-    "answer": "I finally finished the report I'd been putting off all week.",
+    "answer": "① I finally finished the report I'd been putting off all week.\n② My manager read it straight away and was pleased.\n③ I felt a huge sense of relief.",
     "answerReading": "",
-    "answerTranslation": "一週間先延ばしにしていた報告書をやっと仕上げました。"
+    "answerTranslation": "一週間先延ばしにしていた報告書をやっと仕上げました。\n上司がすぐに読んで、喜んでくれました。\nとてもほっとしました。"
   },
   {
     "lang": "en-GB",
@@ -250,9 +250,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you have a meeting today?",
     "questionReading": "",
     "questionTranslation": "今日は会議がありましたか。",
-    "answer": "Yes, we had a team meeting this morning to go over the plans for next month.",
+    "answer": "① Yes, we had a team meeting this morning.\n② We went over the plans for next month.\n③ Everyone shared some useful ideas.",
     "answerReading": "",
-    "answerTranslation": "はい、来月の計画を確認するために、今朝チームの会議がありました。"
+    "answerTranslation": "はい、今朝チームの会議がありました。\n来月の計画を確認しました。\nみんなが役に立つ案を出してくれました。"
   },
   {
     "lang": "en-GB",
@@ -261,9 +261,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you get on with your colleagues?",
     "questionReading": "",
     "questionTranslation": "同僚とはうまくやっていますか。",
-    "answer": "We get on really well. We often have a laugh over lunch.",
+    "answer": "① We get on really well.\n② We often have a laugh over lunch.\n③ It makes the working day much more enjoyable.",
     "answerReading": "",
-    "answerTranslation": "とても仲良くやっています。お昼にはよく一緒に笑っています。"
+    "answerTranslation": "とても仲良くやっています。\nお昼にはよく一緒に笑っています。\nおかげで、仕事の一日がずっと楽しくなります。"
   },
   {
     "lang": "en-GB",
@@ -272,9 +272,9 @@ const QUESTIONS_EN_GB = [
     "question": "What was the hardest thing about work today?",
     "questionReading": "",
     "questionTranslation": "今日の仕事で一番大変だったことは何ですか。",
-    "answer": "The hardest thing was dealing with a customer who was very upset about a delay.",
+    "answer": "① The hardest thing was dealing with a customer who was very upset about a delay.\n② I listened carefully and apologised.\n③ In the end, he calmed down.",
     "answerReading": "",
-    "answerTranslation": "一番大変だったのは、遅れにとても怒っているお客様への対応でした。"
+    "answerTranslation": "一番大変だったのは、遅れにとても怒っているお客様への対応でした。\n丁寧に話を聞いて、お詫びしました。\n最後には、お客様も落ち着いてくれました。"
   },
   {
     "lang": "en-GB",
@@ -283,9 +283,9 @@ const QUESTIONS_EN_GB = [
     "question": "What skill would you like to improve at work?",
     "questionReading": "",
     "questionTranslation": "仕事でどんなスキルを伸ばしたいですか。",
-    "answer": "I'd like to get better at public speaking, as I feel nervous presenting to large groups.",
+    "answer": "① I'd like to get better at public speaking.\n② I feel nervous presenting to large groups.\n③ I'm going to practise in front of my colleagues.",
     "answerReading": "",
-    "answerTranslation": "大勢の前で発表すると緊張するので、人前で話す力を伸ばしたいです。"
+    "answerTranslation": "人前で話す力を伸ばしたいです。\n大勢の前で発表すると緊張します。\n同僚の前で練習するつもりです。"
   },
   {
     "lang": "en-GB",
@@ -294,9 +294,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you work late today?",
     "questionReading": "",
     "questionTranslation": "今日は残業しましたか。",
-    "answer": "I stayed an hour later than usual to meet a deadline, but I managed to leave before seven.",
+    "answer": "① I stayed an hour later than usual to meet a deadline.\n② I managed to leave before seven.\n③ I was exhausted, but pleased to have finished.",
     "answerReading": "",
-    "answerTranslation": "締め切りに間に合わせるためにいつもより1時間遅くまで残りましたが、7時前には退社できました。"
+    "answerTranslation": "締め切りに間に合わせるために、いつもより1時間遅くまで残りました。\n7時前には退社できました。\nくたくたでしたが、終わらせられてうれしかったです。"
   },
   {
     "lang": "en-GB",
@@ -305,9 +305,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your dream job?",
     "questionReading": "",
     "questionTranslation": "理想の仕事は何ですか。",
-    "answer": "My dream job would be to run a small bookshop in the countryside.",
+    "answer": "① My dream job would be to run a small bookshop in the countryside.\n② I'd spend my days chatting to customers and reading.\n③ It sounds like a very peaceful life.",
     "answerReading": "",
-    "answerTranslation": "理想の仕事は、田舎で小さな本屋を営むことです。"
+    "answerTranslation": "理想の仕事は、田舎で小さな本屋を営むことです。\nお客さんとおしゃべりしたり、本を読んだりして過ごしたいです。\nとても穏やかな暮らしになりそうです。"
   },
   {
     "lang": "en-GB",
@@ -316,9 +316,9 @@ const QUESTIONS_EN_GB = [
     "question": "Who do you admire at work?",
     "questionReading": "",
     "questionTranslation": "職場で尊敬している人は誰ですか。",
-    "answer": "I admire my manager. She stays calm under pressure and always listens to the team.",
+    "answer": "① I admire my manager.\n② She stays calm under pressure.\n③ She also always listens to the team.",
     "answerReading": "",
-    "answerTranslation": "上司を尊敬しています。プレッシャーの中でも落ち着いていて、いつもチームの話を聞いてくれます。"
+    "answerTranslation": "上司を尊敬しています。\nプレッシャーの中でも落ち着いています。\nいつもチームの話も聞いてくれます。"
   },
   {
     "lang": "en-GB",
@@ -327,9 +327,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are your plans for work tomorrow?",
     "questionReading": "",
     "questionTranslation": "明日の仕事の予定は何ですか。",
-    "answer": "I'm going to reply to my emails first thing and then prepare for the presentation on Thursday.",
+    "answer": "① I'm going to reply to my emails first thing.\n② Then I'll prepare for the presentation on Thursday.\n③ I hope I'll have time for a proper lunch too.",
     "answerReading": "",
-    "answerTranslation": "まず最初にメールの返信をして、それから木曜日のプレゼンの準備をします。"
+    "answerTranslation": "まず最初にメールの返信をします。\nそれから木曜日のプレゼンの準備をします。\nちゃんとしたお昼を食べる時間もあるといいです。"
   },
   {
     "lang": "en-GB",
@@ -338,9 +338,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you learn today?",
     "questionReading": "",
     "questionTranslation": "今日は何を学びましたか。",
-    "answer": "I learnt a few new phrasal verbs, such as \"put off\" and \"come across\".",
+    "answer": "① I learnt a few new phrasal verbs today, such as \"put off\" and \"come across\".\n② I wrote them in my notebook with example sentences.\n③ I'll try to use them tomorrow.",
     "answerReading": "",
-    "answerTranslation": "「put off」や「come across」など、新しい句動詞をいくつか覚えました。"
+    "answerTranslation": "今日は「put off」や「come across」など、新しい句動詞をいくつか覚えました。\n例文と一緒にノートに書きました。\n明日、使ってみるつもりです。"
   },
   {
     "lang": "en-GB",
@@ -349,9 +349,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you study English?",
     "questionReading": "",
     "questionTranslation": "英語はどのように勉強していますか。",
-    "answer": "I listen to a podcast on the train and write a short diary entry every evening.",
+    "answer": "① I listen to a podcast on the train.\n② I write a short diary entry every evening.\n③ The progress is slow, but it's working.",
     "answerReading": "",
-    "answerTranslation": "電車でポッドキャストを聞き、毎晩短い日記を書いています。"
+    "answerTranslation": "電車でポッドキャストを聞いています。\n毎晩短い日記を書いています。\n進み方はゆっくりですが、効果は出ています。"
   },
   {
     "lang": "en-GB",
@@ -360,9 +360,9 @@ const QUESTIONS_EN_GB = [
     "question": "What was difficult about studying today?",
     "questionReading": "",
     "questionTranslation": "今日の勉強で難しかったことは何ですか。",
-    "answer": "I found pronunciation tricky, especially words like \"comfortable\" and \"Wednesday\".",
+    "answer": "① I found pronunciation tricky today.\n② Words like \"comfortable\" and \"Wednesday\" were the hardest.\n③ I'll practise them out loud tomorrow.",
     "answerReading": "",
-    "answerTranslation": "特に「comfortable」や「Wednesday」のような単語の発音が難しかったです。"
+    "answerTranslation": "今日は発音が難しかったです。\n特に「comfortable」や「Wednesday」のような単語が大変でした。\n明日、声に出して練習します。"
   },
   {
     "lang": "en-GB",
@@ -371,9 +371,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your goal for this year?",
     "questionReading": "",
     "questionTranslation": "今年の目標は何ですか。",
-    "answer": "My goal is to be able to hold a conversation in English without feeling nervous.",
+    "answer": "① My goal is to be able to hold a conversation in English without feeling nervous.\n② I'm practising a little every day.\n③ I hope to see a big improvement by December.",
     "answerReading": "",
-    "answerTranslation": "緊張せずに英語で会話できるようになるのが目標です。"
+    "answerTranslation": "緊張せずに英語で会話できるようになるのが目標です。\n毎日少しずつ練習しています。\n12月までに大きく上達したいです。"
   },
   {
     "lang": "en-GB",
@@ -382,9 +382,9 @@ const QUESTIONS_EN_GB = [
     "question": "What book are you reading at the moment?",
     "questionReading": "",
     "questionTranslation": "今、どんな本を読んでいますか。",
-    "answer": "I'm reading a detective novel set in London. It's quite gripping.",
+    "answer": "① I'm reading a detective novel set in London.\n② It's quite gripping.\n③ I stayed up too late reading it last night.",
     "answerReading": "",
-    "answerTranslation": "ロンドンが舞台の探偵小説を読んでいます。なかなか引き込まれます。"
+    "answerTranslation": "ロンドンが舞台の探偵小説を読んでいます。\nなかなか引き込まれます。\n昨夜は読みふけって、夜更かししてしまいました。"
   },
   {
     "lang": "en-GB",
@@ -393,9 +393,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you make any mistakes today?",
     "questionReading": "",
     "questionTranslation": "今日は何か間違えましたか。",
-    "answer": "Yes, I got my tenses muddled in an email, but my colleague kindly corrected me.",
+    "answer": "① Yes, I got my tenses muddled in an email.\n② My colleague kindly corrected me.\n③ I'll double-check my writing next time.",
     "answerReading": "",
-    "answerTranslation": "はい、メールで時制を取り違えましたが、同僚が親切に直してくれました。"
+    "answerTranslation": "はい、メールで時制を取り違えました。\n同僚が親切に直してくれました。\n次は、書いた文をよく見直します。"
   },
   {
     "lang": "en-GB",
@@ -404,9 +404,9 @@ const QUESTIONS_EN_GB = [
     "question": "What helps you to stay motivated?",
     "questionReading": "",
     "questionTranslation": "やる気を保つのに役立つことは何ですか。",
-    "answer": "Ticking things off my to-do list really helps me keep going.",
+    "answer": "① Ticking things off my to-do list really helps me keep going.\n② Even small tasks give me a sense of achievement.\n③ I also reward myself with a biscuit.",
     "answerReading": "",
-    "answerTranslation": "やることリストに一つずつ印を付けていくと、続ける気持ちが保てます。"
+    "answerTranslation": "やることリストに一つずつ印を付けていくと、続ける気持ちが保てます。\n小さなことでも、達成感があります。\nご褒美にビスケットも食べます。"
   },
   {
     "lang": "en-GB",
@@ -415,9 +415,9 @@ const QUESTIONS_EN_GB = [
     "question": "What new word did you learn today?",
     "questionReading": "",
     "questionTranslation": "今日覚えた新しい単語は何ですか。",
-    "answer": "I learnt the word \"knackered\", which means very tired. I'm using it a lot now.",
+    "answer": "① I learnt the word \"knackered\", which means very tired.\n② I'm using it a lot now.\n③ My colleagues laughed when I said it.",
     "answerReading": "",
-    "answerTranslation": "「knackered」（とても疲れた）という単語を覚えました。今はよく使っています。"
+    "answerTranslation": "「knackered」（とても疲れた）という単語を覚えました。\n今はよく使っています。\n私が言うと、同僚が笑いました。"
   },
   {
     "lang": "en-GB",
@@ -426,9 +426,9 @@ const QUESTIONS_EN_GB = [
     "question": "How much time did you spend studying today?",
     "questionReading": "",
     "questionTranslation": "今日は勉強にどれくらい時間をかけましたか。",
-    "answer": "I only managed about twenty minutes, but that's better than nothing.",
+    "answer": "① I only managed about twenty minutes today.\n② I was tired after work.\n③ That's better than nothing, though.",
     "answerReading": "",
-    "answerTranslation": "20分ほどしかできませんでしたが、何もしないよりはましです。"
+    "answerTranslation": "今日は20分ほどしかできませんでした。\n仕事の後で疲れていました。\nそれでも、何もしないよりはましです。"
   },
   {
     "lang": "en-GB",
@@ -437,9 +437,9 @@ const QUESTIONS_EN_GB = [
     "question": "What would you like to study next?",
     "questionReading": "",
     "questionTranslation": "次は何を勉強したいですか。",
-    "answer": "I'd like to learn more about British history, as it would help me understand the culture.",
+    "answer": "① I'd like to learn more about British history.\n② It would help me understand the culture.\n③ Perhaps I could start with a documentary.",
     "answerReading": "",
-    "answerTranslation": "文化を理解する助けになるので、イギリスの歴史をもっと学びたいです。"
+    "answerTranslation": "イギリスの歴史をもっと学びたいです。\n文化を理解する助けになります。\nまずはドキュメンタリーから始めてもいいかもしれません。"
   },
   {
     "lang": "en-GB",
@@ -448,9 +448,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your favourite hobby?",
     "questionReading": "",
     "questionTranslation": "一番好きな趣味は何ですか。",
-    "answer": "My favourite hobby is photography. I love taking pictures of old buildings.",
+    "answer": "① My favourite hobby is photography.\n② I love taking pictures of old buildings.\n③ I go out with my camera most weekends.",
     "answerReading": "",
-    "answerTranslation": "一番好きな趣味は写真です。古い建物を撮るのが大好きです。"
+    "answerTranslation": "一番好きな趣味は写真です。\n古い建物を撮るのが大好きです。\nたいていの週末は、カメラを持って出かけます。"
   },
   {
     "lang": "en-GB",
@@ -459,9 +459,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you watched anything good on telly lately?",
     "questionReading": "",
     "questionTranslation": "最近、テレビで面白いものを見ましたか。",
-    "answer": "I've been watching a brilliant period drama. I can't wait for the next episode.",
+    "answer": "① I've been watching a brilliant period drama.\n② The costumes and the countryside are beautiful.\n③ I can't wait for the next episode.",
     "answerReading": "",
-    "answerTranslation": "素晴らしい時代劇を見ています。次の回が待ちきれません。"
+    "answerTranslation": "素晴らしい時代劇を見ています。\n衣装も田園風景も美しいです。\n次の回が待ちきれません。"
   },
   {
     "lang": "en-GB",
@@ -470,9 +470,9 @@ const QUESTIONS_EN_GB = [
     "question": "What kind of music do you like?",
     "questionReading": "",
     "questionTranslation": "どんな音楽が好きですか。",
-    "answer": "I like indie rock, particularly bands from Manchester and Sheffield.",
+    "answer": "① I like indie rock.\n② I particularly like bands from Manchester and Sheffield.\n③ I often listen to them on my way to work.",
     "answerReading": "",
-    "answerTranslation": "インディーロックが好きで、特にマンチェスターやシェフィールドのバンドが好きです。"
+    "answerTranslation": "インディーロックが好きです。\n特にマンチェスターやシェフィールドのバンドが好きです。\n通勤中によく聴いています。"
   },
   {
     "lang": "en-GB",
@@ -481,9 +481,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you seen any good films recently?",
     "questionReading": "",
     "questionTranslation": "最近、いい映画を見ましたか。",
-    "answer": "I saw a heartwarming comedy at the cinema on Saturday. It made me laugh out loud.",
+    "answer": "① I saw a heartwarming comedy at the cinema on Saturday.\n② It made me laugh out loud.\n③ I'd happily watch it again.",
     "answerReading": "",
-    "answerTranslation": "土曜日に映画館で心温まるコメディを見ました。声を出して笑いました。"
+    "answerTranslation": "土曜日に映画館で心温まるコメディを見ました。\n声を出して笑いました。\n喜んでもう一度見たいです。"
   },
   {
     "lang": "en-GB",
@@ -492,9 +492,9 @@ const QUESTIONS_EN_GB = [
     "question": "Do you play any sports?",
     "questionReading": "",
     "questionTranslation": "何かスポーツをしていますか。",
-    "answer": "I play five-a-side football with some friends every Thursday evening.",
+    "answer": "① I play five-a-side football with some friends every Thursday evening.\n② We're not very good, but we have a lot of fun.\n③ We usually go to the pub afterwards.",
     "answerReading": "",
-    "answerTranslation": "毎週木曜日の夜に、友人たちと5人制サッカーをしています。"
+    "answerTranslation": "毎週木曜日の夜に、友人たちと5人制サッカーをしています。\nあまり上手ではありませんが、とても楽しいです。\nたいてい、その後はパブに行きます。"
   },
   {
     "lang": "en-GB",
@@ -503,9 +503,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you do in your spare time today?",
     "questionReading": "",
     "questionTranslation": "今日は空いた時間に何をしましたか。",
-    "answer": "I did a jigsaw puzzle while listening to the radio. It was very relaxing.",
+    "answer": "① I did a jigsaw puzzle while listening to the radio.\n② It was a thousand-piece picture of a lighthouse.\n③ It was very relaxing.",
     "answerReading": "",
-    "answerTranslation": "ラジオを聞きながらジグソーパズルをしました。とてもリラックスできました。"
+    "answerTranslation": "ラジオを聞きながらジグソーパズルをしました。\n灯台の絵の1000ピースでした。\nとてもリラックスできました。"
   },
   {
     "lang": "en-GB",
@@ -514,9 +514,9 @@ const QUESTIONS_EN_GB = [
     "question": "Do you play a musical instrument?",
     "questionReading": "",
     "questionTranslation": "楽器は演奏しますか。",
-    "answer": "I've been learning the guitar for a year. I can play a few simple songs now.",
+    "answer": "① I've been learning the guitar for a year.\n② I practise for about twenty minutes every evening.\n③ I can play a few simple songs now.",
     "answerReading": "",
-    "answerTranslation": "1年前からギターを習っています。今は簡単な曲をいくつか弾けます。"
+    "answerTranslation": "1年前からギターを習っています。\n毎晩20分ほど練習しています。\n今は簡単な曲をいくつか弾けます。"
   },
   {
     "lang": "en-GB",
@@ -525,9 +525,9 @@ const QUESTIONS_EN_GB = [
     "question": "What game did you play recently?",
     "questionReading": "",
     "questionTranslation": "最近、どんなゲームをしましたか。",
-    "answer": "We played a board game at my friend's flat and I won by a whisker.",
+    "answer": "① We played a board game at my friend's flat.\n② It was a close game.\n③ I won by a whisker.",
     "answerReading": "",
-    "answerTranslation": "友人のフラットでボードゲームをして、僅差で勝ちました。"
+    "answerTranslation": "友人のフラットでボードゲームをしました。\n接戦でした。\n僅差で勝ちました。"
   },
   {
     "lang": "en-GB",
@@ -536,9 +536,9 @@ const QUESTIONS_EN_GB = [
     "question": "Do you like gardening?",
     "questionReading": "",
     "questionTranslation": "ガーデニングは好きですか。",
-    "answer": "Yes, I've just planted some sweet peas in the back garden and I'm hoping they'll flower soon.",
+    "answer": "① Yes, I've just planted some sweet peas in the back garden.\n② I water them every morning.\n③ I'm hoping they'll flower soon.",
     "answerReading": "",
-    "answerTranslation": "はい、裏庭にスイートピーを植えたばかりで、もうすぐ花が咲くのを楽しみにしています。"
+    "answerTranslation": "はい、裏庭にスイートピーを植えたばかりです。\n毎朝、水をやっています。\nもうすぐ花が咲くのを楽しみにしています。"
   },
   {
     "lang": "en-GB",
@@ -547,9 +547,9 @@ const QUESTIONS_EN_GB = [
     "question": "What would you like to try as a new hobby?",
     "questionReading": "",
     "questionTranslation": "新しい趣味として何を試したいですか。",
-    "answer": "I'd like to have a go at pottery. It looks messy but really satisfying.",
+    "answer": "① I'd like to have a go at pottery.\n② It looks messy.\n③ But I think it would be really satisfying.",
     "answerReading": "",
-    "answerTranslation": "陶芸に挑戦してみたいです。散らかりそうですが、とても満足感がありそうです。"
+    "answerTranslation": "陶芸に挑戦してみたいです。\n散らかりそうです。\nでも、とても満足感がありそうです。"
   },
   {
     "lang": "en-GB",
@@ -558,9 +558,9 @@ const QUESTIONS_EN_GB = [
     "question": "How are you feeling today?",
     "questionReading": "",
     "questionTranslation": "今日の気分はどうですか。",
-    "answer": "I'm feeling quite cheerful today. The sun came out and it lifted my spirits.",
+    "answer": "① I'm feeling quite cheerful today.\n② The sun came out this morning.\n③ It lifted my spirits.",
     "answerReading": "",
-    "answerTranslation": "今日はとても明るい気分です。日が差して、気持ちが晴れました。"
+    "answerTranslation": "今日はとても明るい気分です。\n今朝、日が差しました。\n気持ちが晴れました。"
   },
   {
     "lang": "en-GB",
@@ -569,9 +569,9 @@ const QUESTIONS_EN_GB = [
     "question": "What made you happy today?",
     "questionReading": "",
     "questionTranslation": "今日、何がうれしかったですか。",
-    "answer": "A friend rang me out of the blue, and we had a lovely chat.",
+    "answer": "① A friend rang me out of the blue.\n② We hadn't spoken for weeks.\n③ We had a lovely chat.",
     "answerReading": "",
-    "answerTranslation": "友人から突然電話があって、楽しくおしゃべりしました。"
+    "answerTranslation": "友人から突然電話がありました。\n数週間、話していませんでした。\n楽しくおしゃべりしました。"
   },
   {
     "lang": "en-GB",
@@ -580,9 +580,9 @@ const QUESTIONS_EN_GB = [
     "question": "What made you feel stressed today?",
     "questionReading": "",
     "questionTranslation": "今日、何にストレスを感じましたか。",
-    "answer": "I was stressed about a looming deadline, but I took a deep breath and tackled it step by step.",
+    "answer": "① I was stressed about a looming deadline.\n② I took a deep breath.\n③ Then I tackled it step by step.",
     "answerReading": "",
-    "answerTranslation": "迫る締め切りにストレスを感じましたが、深呼吸をして一つずつ取り組みました。"
+    "answerTranslation": "迫る締め切りにストレスを感じました。\n深呼吸をしました。\nそれから、一つずつ取り組みました。"
   },
   {
     "lang": "en-GB",
@@ -591,9 +591,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are you grateful for?",
     "questionReading": "",
     "questionTranslation": "何に感謝していますか。",
-    "answer": "I'm grateful for my family and friends, who always support me.",
+    "answer": "① I'm grateful for my family and friends.\n② They always support me.\n③ I don't tell them often enough.",
     "answerReading": "",
-    "answerTranslation": "いつも支えてくれる家族と友人に感謝しています。"
+    "answerTranslation": "家族と友人に感謝しています。\nいつも支えてくれます。\nそれを、なかなか伝えられていません。"
   },
   {
     "lang": "en-GB",
@@ -602,9 +602,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did anything surprise you today?",
     "questionReading": "",
     "questionTranslation": "今日、何か驚いたことはありましたか。",
-    "answer": "I was pleasantly surprised when my neighbour left a homemade cake on my doorstep.",
+    "answer": "① I was pleasantly surprised today.\n② My neighbour left a homemade cake on my doorstep.\n③ It was delicious.",
     "answerReading": "",
-    "answerTranslation": "隣人が手作りのケーキを玄関先に置いていってくれて、うれしい驚きでした。"
+    "answerTranslation": "今日はうれしい驚きがありました。\n隣人が手作りのケーキを玄関先に置いていってくれました。\nとてもおいしかったです。"
   },
   {
     "lang": "en-GB",
@@ -613,9 +613,9 @@ const QUESTIONS_EN_GB = [
     "question": "What worries you at the moment?",
     "questionReading": "",
     "questionTranslation": "今、何が気がかりですか。",
-    "answer": "I'm a bit worried about money, as the bills seem to be going up every month.",
+    "answer": "① I'm a bit worried about money.\n② The bills seem to be going up every month.\n③ I'm going to look at my budget this weekend.",
     "answerReading": "",
-    "answerTranslation": "毎月の請求額が上がっているようで、お金のことが少し心配です。"
+    "answerTranslation": "お金のことが少し心配です。\n毎月の請求額が上がっているようです。\n今週末に、家計を見直すつもりです。"
   },
   {
     "lang": "en-GB",
@@ -624,9 +624,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you cheer yourself up?",
     "questionReading": "",
     "questionTranslation": "気分を上げるにはどうしますか。",
-    "answer": "I put on my favourite music and go for a long walk. It works every time.",
+    "answer": "① I put on my favourite music.\n② Then I go for a long walk.\n③ It works every time.",
     "answerReading": "",
-    "answerTranslation": "好きな音楽をかけて長い散歩に出かけます。いつも効果があります。"
+    "answerTranslation": "好きな音楽をかけます。\nそれから長い散歩に出かけます。\nいつも効果があります。"
   },
   {
     "lang": "en-GB",
@@ -635,9 +635,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are you proud of?",
     "questionReading": "",
     "questionTranslation": "何を誇りに思っていますか。",
-    "answer": "I'm proud of myself for sticking to my diary-writing habit for a whole month.",
+    "answer": "① I'm proud of myself for sticking to my diary-writing habit for a whole month.\n② It wasn't always easy.\n③ I'm determined to keep going.",
     "answerReading": "",
-    "answerTranslation": "日記を丸一か月続けられた自分を誇りに思います。"
+    "answerTranslation": "日記を丸一か月続けられた自分を誇りに思います。\nいつも簡単だったわけではありません。\nこれからも続けるつもりです。"
   },
   {
     "lang": "en-GB",
@@ -646,9 +646,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you feel lonely today?",
     "questionReading": "",
     "questionTranslation": "今日は寂しさを感じましたか。",
-    "answer": "A little, in the evening, but I video-called my sister and felt much better.",
+    "answer": "① Yes, a little, in the evening.\n② I video-called my sister.\n③ I felt much better afterwards.",
     "answerReading": "",
-    "answerTranslation": "夕方に少し感じましたが、妹にビデオ通話をしたらずっと気分が良くなりました。"
+    "answerTranslation": "はい、夕方に少し感じました。\n妹にビデオ通話をしました。\nその後は、ずっと気分が良くなりました。"
   },
   {
     "lang": "en-GB",
@@ -657,9 +657,9 @@ const QUESTIONS_EN_GB = [
     "question": "What was the best moment of your day?",
     "questionReading": "",
     "questionTranslation": "今日一番良かった瞬間はいつですか。",
-    "answer": "The best moment was watching the sunset from my window with a cup of tea.",
+    "answer": "① The best moment was watching the sunset from my window.\n② I had a cup of tea in my hand.\n③ The sky turned pink and orange.",
     "answerReading": "",
-    "answerTranslation": "一番良かったのは、紅茶を片手に窓から夕日を眺めた時間です。"
+    "answerTranslation": "一番良かったのは、窓から夕日を眺めた時間です。\n手には紅茶がありました。\n空がピンク色とオレンジ色に染まりました。"
   },
   {
     "lang": "en-GB",
@@ -668,9 +668,9 @@ const QUESTIONS_EN_GB = [
     "question": "How did you sleep last night?",
     "questionReading": "",
     "questionTranslation": "昨夜はよく眠れましたか。",
-    "answer": "I slept like a log. I must have been exhausted after the long week.",
+    "answer": "① I slept like a log.\n② I must have been exhausted after the long week.\n③ I woke up feeling fresh.",
     "answerReading": "",
-    "answerTranslation": "ぐっすり眠りました。長い一週間で疲れ切っていたに違いありません。"
+    "answerTranslation": "ぐっすり眠りました。\n長い一週間で疲れ切っていたに違いありません。\nすっきりした気分で目が覚めました。"
   },
   {
     "lang": "en-GB",
@@ -679,9 +679,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you do any exercise today?",
     "questionReading": "",
     "questionTranslation": "今日は運動をしましたか。",
-    "answer": "I went for a brisk walk round the park during my lunch break.",
+    "answer": "① I went for a brisk walk round the park during my lunch break.\n② The fresh air cleared my head.\n③ I'd like to do it every day.",
     "answerReading": "",
-    "answerTranslation": "お昼休みに公園を早足で歩きました。"
+    "answerTranslation": "お昼休みに公園を早足で歩きました。\n新鮮な空気で頭がすっきりしました。\n毎日やりたいです。"
   },
   {
     "lang": "en-GB",
@@ -690,9 +690,9 @@ const QUESTIONS_EN_GB = [
     "question": "Are you feeling under the weather?",
     "questionReading": "",
     "questionTranslation": "具合が悪いですか。",
-    "answer": "I've got a bit of a cold, so I'm taking it easy and drinking plenty of fluids.",
+    "answer": "① I've got a bit of a cold.\n② So I'm taking it easy.\n③ I'm also drinking plenty of fluids.",
     "answerReading": "",
-    "answerTranslation": "少し風邪気味なので、無理をせず、水分をたっぷり取っています。"
+    "answerTranslation": "少し風邪気味です。\nなので、無理をしないようにしています。\n水分もたっぷり取っています。"
   },
   {
     "lang": "en-GB",
@@ -701,9 +701,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you relax after a long day?",
     "questionReading": "",
     "questionTranslation": "長い一日の後はどうやってくつろぎますか。",
-    "answer": "I run a hot bath, light a candle and listen to some soft music.",
+    "answer": "① I run a hot bath.\n② Then I light a candle.\n③ I listen to some soft music.",
     "answerReading": "",
-    "answerTranslation": "熱いお風呂を沸かして、キャンドルを灯し、静かな音楽を聴きます。"
+    "answerTranslation": "熱いお風呂を沸かします。\nそれから、キャンドルを灯します。\n静かな音楽を聴きます。"
   },
   {
     "lang": "en-GB",
@@ -712,9 +712,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you go to the gym today?",
     "questionReading": "",
     "questionTranslation": "今日はジムに行きましたか。",
-    "answer": "I went for half an hour on the treadmill and did a few weights.",
+    "answer": "① I went for half an hour on the treadmill.\n② I also did a few weights.\n③ I felt great afterwards.",
     "answerReading": "",
-    "answerTranslation": "ランニングマシンを30分使い、ウェイトトレーニングも少ししました。"
+    "answerTranslation": "ランニングマシンを30分使いました。\nウェイトトレーニングも少ししました。\n終わった後は、とても気分が良かったです。"
   },
   {
     "lang": "en-GB",
@@ -723,9 +723,9 @@ const QUESTIONS_EN_GB = [
     "question": "Do you eat healthily?",
     "questionReading": "",
     "questionTranslation": "健康的な食事をしていますか。",
-    "answer": "I try to eat plenty of fruit and veg, though I do have a weakness for biscuits.",
+    "answer": "① I try to eat plenty of fruit and veg.\n② I do have a weakness for biscuits, though.\n③ I'm trying to cut down.",
     "answerReading": "",
-    "answerTranslation": "たくさんの果物と野菜を食べるようにしていますが、ビスケットには目がありません。"
+    "answerTranslation": "たくさんの果物と野菜を食べるようにしています。\nただ、ビスケットには目がありません。\n減らそうとしているところです。"
   },
   {
     "lang": "en-GB",
@@ -734,9 +734,9 @@ const QUESTIONS_EN_GB = [
     "question": "What do you do to reduce stress?",
     "questionReading": "",
     "questionTranslation": "ストレスを減らすために何をしますか。",
-    "answer": "I practise a few minutes of meditation each morning, which helps me feel calmer.",
+    "answer": "① I practise a few minutes of meditation each morning.\n② I sit quietly and focus on my breathing.\n③ It helps me feel calmer.",
     "answerReading": "",
-    "answerTranslation": "毎朝数分間、瞑想をしていて、気持ちが落ち着きます。"
+    "answerTranslation": "毎朝数分間、瞑想をしています。\n静かに座って、呼吸に集中します。\n気持ちが落ち着きます。"
   },
   {
     "lang": "en-GB",
@@ -745,9 +745,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you been to the doctor lately?",
     "questionReading": "",
     "questionTranslation": "最近、病院に行きましたか。",
-    "answer": "I had a check-up at the GP's last week and everything was fine.",
+    "answer": "① I had a check-up at the GP's last week.\n② The doctor checked my blood pressure.\n③ Everything was fine.",
     "answerReading": "",
-    "answerTranslation": "先週、かかりつけ医で健診を受け、すべて問題ありませんでした。"
+    "answerTranslation": "先週、かかりつけ医で健診を受けました。\n医師が血圧を測ってくれました。\nすべて問題ありませんでした。"
   },
   {
     "lang": "en-GB",
@@ -756,9 +756,9 @@ const QUESTIONS_EN_GB = [
     "question": "How many steps did you walk today?",
     "questionReading": "",
     "questionTranslation": "今日は何歩歩きましたか。",
-    "answer": "I walked about eight thousand steps, which is close to my daily target.",
+    "answer": "① I walked about eight thousand steps today.\n② That's close to my daily target.\n③ I'll walk a bit more tomorrow to reach it.",
     "answerReading": "",
-    "answerTranslation": "約8,000歩歩きました。毎日の目標にほぼ届いています。"
+    "answerTranslation": "今日は約8,000歩歩きました。\n毎日の目標にほぼ届いています。\n明日はもう少し歩いて、達成するつもりです。"
   },
   {
     "lang": "en-GB",
@@ -767,9 +767,9 @@ const QUESTIONS_EN_GB = [
     "question": "What helps you to switch off?",
     "questionReading": "",
     "questionTranslation": "気持ちを休めるのに何が役立ちますか。",
-    "answer": "Putting my phone in a drawer and reading a book helps me to switch off properly.",
+    "answer": "① Putting my phone in a drawer helps me to switch off.\n② Then I read a book.\n③ I feel properly relaxed afterwards.",
     "answerReading": "",
-    "answerTranslation": "スマートフォンを引き出しにしまって本を読むと、しっかり気持ちを休められます。"
+    "answerTranslation": "スマートフォンを引き出しにしまうと、気持ちを休められます。\nそれから本を読みます。\nその後は、しっかりリラックスできます。"
   },
   {
     "lang": "en-GB",
@@ -778,9 +778,9 @@ const QUESTIONS_EN_GB = [
     "question": "Who did you speak to today?",
     "questionReading": "",
     "questionTranslation": "今日は誰と話しましたか。",
-    "answer": "I had a long chat with my neighbour about her garden and the local council.",
+    "answer": "① I had a long chat with my neighbour.\n② We talked about her garden and the local council.\n③ I lost track of time.",
     "answerReading": "",
-    "answerTranslation": "隣人と、彼女の庭や地元の自治体について長話をしました。"
+    "answerTranslation": "隣人と長話をしました。\n彼女の庭や地元の自治体について話しました。\n時間がたつのを忘れました。"
   },
   {
     "lang": "en-GB",
@@ -789,9 +789,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you meet up with a friend recently?",
     "questionReading": "",
     "questionTranslation": "最近、友人と会いましたか。",
-    "answer": "I met an old friend for coffee on Saturday. We hadn't seen each other in ages.",
+    "answer": "① I met an old friend for coffee on Saturday.\n② We hadn't seen each other in ages.\n③ We had so much to catch up on.",
     "answerReading": "",
-    "answerTranslation": "土曜日に旧友とコーヒーを飲みました。長いこと会っていませんでした。"
+    "answerTranslation": "土曜日に旧友とコーヒーを飲みました。\n長いこと会っていませんでした。\n話したいことがたくさんありました。"
   },
   {
     "lang": "en-GB",
@@ -800,9 +800,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you talk about with your family?",
     "questionReading": "",
     "questionTranslation": "家族とはどんな話をしましたか。",
-    "answer": "We talked about our plans for the bank holiday and who was going to cook.",
+    "answer": "① We talked about our plans for the bank holiday.\n② We also discussed who was going to cook.\n③ In the end, we agreed to share the work.",
     "answerReading": "",
-    "answerTranslation": "バンクホリデー（祝日）の予定と、誰が料理をするかについて話しました。"
+    "answerTranslation": "バンクホリデー（祝日）の予定について話しました。\n誰が料理をするかも話し合いました。\n結局、作業を分け合うことにしました。"
   },
   {
     "lang": "en-GB",
@@ -811,9 +811,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you keep in touch with friends?",
     "questionReading": "",
     "questionTranslation": "友人とはどうやって連絡を取っていますか。",
-    "answer": "We keep in touch through a group chat and try to meet up once a month.",
+    "answer": "① We keep in touch through a group chat.\n② We share photos and silly jokes.\n③ We try to meet up once a month.",
     "answerReading": "",
-    "answerTranslation": "グループチャットで連絡を取り合い、月に一度は会うようにしています。"
+    "answerTranslation": "グループチャットで連絡を取り合っています。\n写真やくだらない冗談を送り合っています。\n月に一度は会うようにしています。"
   },
   {
     "lang": "en-GB",
@@ -822,9 +822,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you help anyone today?",
     "questionReading": "",
     "questionTranslation": "今日は誰かを助けましたか。",
-    "answer": "I helped an elderly lady carry her shopping bags up the stairs.",
+    "answer": "① I helped an elderly lady carry her shopping bags up the stairs.\n② She was very grateful.\n③ It made my day.",
     "answerReading": "",
-    "answerTranslation": "年配の女性が買い物袋を階段で運ぶのを手伝いました。"
+    "answerTranslation": "年配の女性が買い物袋を階段で運ぶのを手伝いました。\n彼女はとても感謝してくれました。\nそれで、一日が良い日になりました。"
   },
   {
     "lang": "en-GB",
@@ -833,9 +833,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you had an argument with anyone?",
     "questionReading": "",
     "questionTranslation": "誰かと口論になりましたか。",
-    "answer": "We had a small disagreement, but we talked it through and sorted it out.",
+    "answer": "① We had a small disagreement.\n② But we talked it through.\n③ We sorted it out.",
     "answerReading": "",
-    "answerTranslation": "小さな意見の食い違いがありましたが、話し合って解決しました。"
+    "answerTranslation": "小さな意見の食い違いがありました。\nでも、話し合いました。\n解決しました。"
   },
   {
     "lang": "en-GB",
@@ -844,9 +844,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you give anyone a present recently?",
     "questionReading": "",
     "questionTranslation": "最近、誰かにプレゼントをあげましたか。",
-    "answer": "I bought my mum a bunch of flowers for her birthday and she was over the moon.",
+    "answer": "① I bought my mum a bunch of flowers for her birthday.\n② I took them round in the morning.\n③ She was over the moon.",
     "answerReading": "",
-    "answerTranslation": "母の誕生日に花束を贈ると、母は大喜びでした。"
+    "answerTranslation": "母の誕生日に花束を贈りました。\n朝のうちに届けに行きました。\n母は大喜びでした。"
   },
   {
     "lang": "en-GB",
@@ -855,9 +855,9 @@ const QUESTIONS_EN_GB = [
     "question": "Who would you like to see soon?",
     "questionReading": "",
     "questionTranslation": "もうすぐ会いたい人は誰ですか。",
-    "answer": "I'd love to see my cousins, who live up north. It's been far too long.",
+    "answer": "① I'd love to see my cousins, who live up north.\n② It's been far too long.\n③ I'm hoping to visit them in the summer.",
     "answerReading": "",
-    "answerTranslation": "北部に住んでいるいとこたちに会いたいです。ずいぶん長い間会っていません。"
+    "answerTranslation": "北部に住んでいるいとこたちに会いたいです。\nずいぶん長い間会っていません。\n夏に訪ねたいと思っています。"
   },
   {
     "lang": "en-GB",
@@ -866,9 +866,9 @@ const QUESTIONS_EN_GB = [
     "question": "What do you like about your best friend?",
     "questionReading": "",
     "questionTranslation": "親友のどんなところが好きですか。",
-    "answer": "She's very down-to-earth and always honest with me, even when it's hard to hear.",
+    "answer": "① She's very down-to-earth.\n② She's always honest with me, even when it's hard to hear.\n③ I'm lucky to have her.",
     "answerReading": "",
-    "answerTranslation": "彼女はとても気取らない人で、聞くのがつらいときでも、いつも私に正直です。"
+    "answerTranslation": "彼女はとても気取らない人です。\n聞くのがつらいときでも、いつも私に正直です。\n彼女がいてくれて幸せです。"
   },
   {
     "lang": "en-GB",
@@ -877,9 +877,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you meet anyone new?",
     "questionReading": "",
     "questionTranslation": "新しい人に出会いましたか。",
-    "answer": "I met a friendly woman at the book club who shares my taste in novels.",
+    "answer": "① I met a friendly woman at the book club.\n② She shares my taste in novels.\n③ We swapped numbers.",
     "answerReading": "",
-    "answerTranslation": "読書会で、私と小説の好みが同じ気さくな女性に出会いました。"
+    "answerTranslation": "読書会で、気さくな女性に出会いました。\n小説の好みが同じです。\n電話番号を交換しました。"
   },
   {
     "lang": "en-GB",
@@ -888,9 +888,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you do last weekend?",
     "questionReading": "",
     "questionTranslation": "先週末は何をしましたか。",
-    "answer": "I went for a long walk in the countryside and had a pub lunch with friends.",
+    "answer": "① I went for a long walk in the countryside.\n② Afterwards, I had a pub lunch with friends.\n③ It was a lovely, relaxing day.",
     "answerReading": "",
-    "answerTranslation": "田舎を長く散歩して、友人たちとパブでランチを食べました。"
+    "answerTranslation": "田舎を長く散歩しました。\nその後、友人たちとパブでランチを食べました。\n楽しくて、のんびりした一日でした。"
   },
   {
     "lang": "en-GB",
@@ -899,9 +899,9 @@ const QUESTIONS_EN_GB = [
     "question": "Where did you go today?",
     "questionReading": "",
     "questionTranslation": "今日はどこへ行きましたか。",
-    "answer": "I went to the local market to look for fresh vegetables and a few bargains.",
+    "answer": "① I went to the local market.\n② I was looking for fresh vegetables.\n③ I found a few bargains too.",
     "answerReading": "",
-    "answerTranslation": "新鮮な野菜と掘り出し物を探しに、地元の市場へ行きました。"
+    "answerTranslation": "地元の市場へ行きました。\n新鮮な野菜を探していました。\n掘り出し物もいくつか見つけました。"
   },
   {
     "lang": "en-GB",
@@ -910,9 +910,9 @@ const QUESTIONS_EN_GB = [
     "question": "Have you been anywhere nice recently?",
     "questionReading": "",
     "questionTranslation": "最近、素敵な場所に行きましたか。",
-    "answer": "We spent a day in a seaside town. It was lovely to walk along the promenade.",
+    "answer": "① We spent a day in a seaside town.\n② It was lovely to walk along the promenade.\n③ We finished with an ice cream.",
     "answerReading": "",
-    "answerTranslation": "海辺の町で一日を過ごしました。遊歩道を歩くのは気持ちよかったです。"
+    "answerTranslation": "海辺の町で一日を過ごしました。\n遊歩道を歩くのは気持ちよかったです。\n最後にアイスクリームを食べました。"
   },
   {
     "lang": "en-GB",
@@ -921,9 +921,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are you doing this weekend?",
     "questionReading": "",
     "questionTranslation": "今週末は何をする予定ですか。",
-    "answer": "I'm going to a car boot sale on Saturday and having a lazy Sunday at home.",
+    "answer": "① I'm going to a car boot sale on Saturday.\n② I'm hoping to find some bargains.\n③ I'm having a lazy Sunday at home.",
     "answerReading": "",
-    "answerTranslation": "土曜日はカーブーツセール（フリーマーケット）に行き、日曜日は家でのんびり過ごします。"
+    "answerTranslation": "土曜日はカーブーツセール（フリーマーケット）に行きます。\n掘り出し物が見つかるといいです。\n日曜日は家でのんびり過ごします。"
   },
   {
     "lang": "en-GB",
@@ -932,9 +932,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you visit a museum or gallery?",
     "questionReading": "",
     "questionTranslation": "博物館や美術館に行きましたか。",
-    "answer": "I spent the afternoon at a museum. Entry was free, which was a pleasant surprise.",
+    "answer": "① I spent the afternoon at a museum.\n② Entry was free.\n③ That was a pleasant surprise.",
     "answerReading": "",
-    "answerTranslation": "午後は博物館で過ごしました。入場が無料で、うれしい驚きでした。"
+    "answerTranslation": "午後は博物館で過ごしました。\n入場は無料でした。\nうれしい驚きでした。"
   },
   {
     "lang": "en-GB",
@@ -943,9 +943,9 @@ const QUESTIONS_EN_GB = [
     "question": "How was the journey?",
     "questionReading": "",
     "questionTranslation": "移動はどうでしたか。",
-    "answer": "The train was delayed by forty minutes, so I arrived rather late.",
+    "answer": "① The train was delayed by forty minutes.\n② So I arrived rather late.\n③ Luckily, my friends were very understanding.",
     "answerReading": "",
-    "answerTranslation": "電車が40分遅れたので、かなり遅く着きました。"
+    "answerTranslation": "電車が40分遅れました。\nそれで、かなり遅く着きました。\n幸い、友人たちはとても理解してくれました。"
   },
   {
     "lang": "en-GB",
@@ -954,9 +954,9 @@ const QUESTIONS_EN_GB = [
     "question": "What did you see on your day out?",
     "questionReading": "",
     "questionTranslation": "お出かけでは何を見ましたか。",
-    "answer": "We saw a beautiful old castle and wandered round the gardens.",
+    "answer": "① We saw a beautiful old castle.\n② We wandered round the gardens.\n③ The roses were in full bloom.",
     "answerReading": "",
-    "answerTranslation": "美しい古城を見て、庭園をぶらぶら歩きました。"
+    "answerTranslation": "美しい古城を見ました。\n庭園をぶらぶら歩きました。\nバラが満開でした。"
   },
   {
     "lang": "en-GB",
@@ -965,9 +965,9 @@ const QUESTIONS_EN_GB = [
     "question": "Did you go to the park?",
     "questionReading": "",
     "questionTranslation": "公園に行きましたか。",
-    "answer": "Yes, we had a picnic in the park and fed the ducks by the pond.",
+    "answer": "① Yes, we had a picnic in the park.\n② We fed the ducks by the pond.\n③ It was a lovely afternoon.",
     "answerReading": "",
-    "answerTranslation": "はい、公園でピクニックをして、池のそばでアヒルに餌をやりました。"
+    "answerTranslation": "はい、公園でピクニックをしました。\n池のそばでアヒルに餌をやりました。\nすてきな午後でした。"
   },
   {
     "lang": "en-GB",
@@ -976,9 +976,9 @@ const QUESTIONS_EN_GB = [
     "question": "Where would you like to go for a day trip?",
     "questionReading": "",
     "questionTranslation": "日帰り旅行でどこに行きたいですか。",
-    "answer": "I'd love to visit Bath and see the Roman baths and the beautiful old buildings.",
+    "answer": "① I'd love to visit Bath.\n② I'd like to see the Roman baths.\n③ The beautiful old buildings look wonderful too.",
     "answerReading": "",
-    "answerTranslation": "バースを訪れて、ローマ浴場や美しい古い建物を見たいです。"
+    "answerTranslation": "バースを訪れたいです。\nローマ浴場を見たいです。\n美しい古い建物もすてきそうです。"
   },
   {
     "lang": "en-GB",
@@ -987,9 +987,9 @@ const QUESTIONS_EN_GB = [
     "question": "How was your weekend?",
     "questionReading": "",
     "questionTranslation": "週末はどうでしたか。",
-    "answer": "It was pretty quiet. I caught up on sleep and did some baking.",
+    "answer": "① It was pretty quiet.\n② I caught up on sleep.\n③ I also did some baking.",
     "answerReading": "",
-    "answerTranslation": "かなり静かでした。睡眠不足を取り戻し、お菓子作りをしました。"
+    "answerTranslation": "かなり静かでした。\n睡眠不足を取り戻しました。\nお菓子作りもしました。"
   },
   {
     "lang": "en-GB",
@@ -998,9 +998,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your favourite season?",
     "questionReading": "",
     "questionTranslation": "一番好きな季節はいつですか。",
-    "answer": "I like autumn best, with the golden leaves and the crisp, cool air.",
+    "answer": "① I like autumn best.\n② I love the golden leaves.\n③ The crisp, cool air feels lovely.",
     "answerReading": "",
-    "answerTranslation": "黄金色の葉とひんやり澄んだ空気の秋が一番好きです。"
+    "answerTranslation": "秋が一番好きです。\n黄金色の葉が大好きです。\nひんやり澄んだ空気も心地よいです。"
   },
   {
     "lang": "en-GB",
@@ -1009,9 +1009,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are your plans for the summer?",
     "questionReading": "",
     "questionTranslation": "夏の予定は何ですか。",
-    "answer": "We're planning a week's holiday in Cornwall, if the weather's good.",
+    "answer": "① We're planning a week's holiday in Cornwall.\n② We'd like to walk along the coast.\n③ That's if the weather's good, of course.",
     "answerReading": "",
-    "answerTranslation": "天気が良ければ、コーンウォールで1週間の休暇を過ごす予定です。"
+    "answerTranslation": "コーンウォールで1週間の休暇を過ごす予定です。\n海岸沿いを歩きたいです。\nもちろん、天気が良ければの話です。"
   },
   {
     "lang": "en-GB",
@@ -1020,9 +1020,9 @@ const QUESTIONS_EN_GB = [
     "question": "What do you want to achieve this month?",
     "questionReading": "",
     "questionTranslation": "今月は何を達成したいですか。",
-    "answer": "I want to save a bit of money and finish reading the book on my bedside table.",
+    "answer": "① I want to save a bit of money.\n② I also want to finish reading the book on my bedside table.\n③ I think both are possible.",
     "answerReading": "",
-    "answerTranslation": "少し貯金をして、ベッドサイドにある本を読み終えたいです。"
+    "answerTranslation": "少し貯金をしたいです。\nベッドサイドにある本も読み終えたいです。\nどちらもできると思います。"
   },
   {
     "lang": "en-GB",
@@ -1031,9 +1031,9 @@ const QUESTIONS_EN_GB = [
     "question": "What are you looking forward to?",
     "questionReading": "",
     "questionTranslation": "何を楽しみにしていますか。",
-    "answer": "I'm really looking forward to the long weekend. I intend to do absolutely nothing.",
+    "answer": "① I'm really looking forward to the long weekend.\n② I intend to do absolutely nothing.\n③ Maybe I'll stay in my pyjamas all day.",
     "answerReading": "",
-    "answerTranslation": "三連休をとても楽しみにしています。本当に何もしないつもりです。"
+    "answerTranslation": "三連休をとても楽しみにしています。\n本当に何もしないつもりです。\n一日中パジャマで過ごすかもしれません。"
   },
   {
     "lang": "en-GB",
@@ -1042,9 +1042,9 @@ const QUESTIONS_EN_GB = [
     "question": "Where do you see yourself in five years?",
     "questionReading": "",
     "questionTranslation": "5年後の自分はどうなっていたいですか。",
-    "answer": "I hope to be working in a job I love and living somewhere a bit greener.",
+    "answer": "① I hope to be working in a job I love.\n② I'd like to live somewhere a bit greener.\n③ I'd also like to have a small garden.",
     "answerReading": "",
-    "answerTranslation": "大好きな仕事をして、もう少し緑の多い場所に住んでいたいです。"
+    "answerTranslation": "大好きな仕事をしていたいです。\nもう少し緑の多い場所に住みたいです。\n小さな庭も持ちたいです。"
   },
   {
     "lang": "en-GB",
@@ -1053,9 +1053,9 @@ const QUESTIONS_EN_GB = [
     "question": "What do you do on Bonfire Night?",
     "questionReading": "",
     "questionTranslation": "ボンファイア・ナイト（ガイ・フォークス・ナイト）には何をしますか。",
-    "answer": "We usually go to a local fireworks display and have hot dogs and treacle toffee.",
+    "answer": "① We usually go to a local fireworks display.\n② We have hot dogs and treacle toffee.\n③ It's always cold, but great fun.",
     "answerReading": "",
-    "answerTranslation": "たいてい地元の花火大会に行って、ホットドッグと糖蜜のトフィーを食べます。"
+    "answerTranslation": "たいてい地元の花火大会に行きます。\nホットドッグと糖蜜のトフィーを食べます。\nいつも寒いですが、とても楽しいです。"
   },
   {
     "lang": "en-GB",
@@ -1064,9 +1064,9 @@ const QUESTIONS_EN_GB = [
     "question": "How do you spend Christmas?",
     "questionReading": "",
     "questionTranslation": "クリスマスはどう過ごしますか。",
-    "answer": "We gather at my parents' house, pull crackers and have a big turkey dinner.",
+    "answer": "① We gather at my parents' house.\n② We pull crackers and wear the paper hats.\n③ Then we have a big turkey dinner.",
     "answerReading": "",
-    "answerTranslation": "両親の家に集まって、クラッカーを引き、七面鳥のごちそうを食べます。"
+    "answerTranslation": "両親の家に集まります。\nクラッカーを引いて、紙の帽子をかぶります。\nそれから、七面鳥のごちそうを食べます。"
   },
   {
     "lang": "en-GB",
@@ -1075,9 +1075,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is your New Year's resolution?",
     "questionReading": "",
     "questionTranslation": "新年の抱負は何ですか。",
-    "answer": "I resolved to exercise more regularly, though I'll need to stick at it.",
+    "answer": "① I resolved to exercise more regularly.\n② I'll need to stick at it.\n③ I've started by going for a run every Sunday.",
     "answerReading": "",
-    "answerTranslation": "もっと定期的に運動すると決めましたが、続けなければなりません。"
+    "answerTranslation": "もっと定期的に運動すると決めました。\n続けなければなりません。\nまずは毎週日曜日に走ることから始めました。"
   },
   {
     "lang": "en-GB",
@@ -1086,9 +1086,9 @@ const QUESTIONS_EN_GB = [
     "question": "What is something you want to try this year?",
     "questionReading": "",
     "questionTranslation": "今年挑戦したいことは何ですか。",
-    "answer": "I'd like to run a 10k race for charity in the spring.",
+    "answer": "① I'd like to run a 10k race for charity in the spring.\n② I've already started training.\n③ I hope to raise a good amount of money.",
     "answerReading": "",
-    "answerTranslation": "春にチャリティーで10キロのレースを走りたいです。"
+    "answerTranslation": "春にチャリティーで10キロのレースを走りたいです。\nすでにトレーニングを始めました。\nたくさんの寄付を集めたいです。"
   },
   {
     "lang": "en-GB",
@@ -1097,8 +1097,8 @@ const QUESTIONS_EN_GB = [
     "question": "What would you like to do in the future?",
     "questionReading": "",
     "questionTranslation": "将来、何をしたいですか。",
-    "answer": "One day, I'd like to travel round Britain by train, stopping in every county.",
+    "answer": "① One day, I'd like to travel round Britain by train.\n② I'd stop in every county.\n③ I'd see all the lovely villages along the way.",
     "answerReading": "",
-    "answerTranslation": "いつか、すべてのカウンティ（県）に立ち寄りながら、電車でイギリスを一周したいです。"
+    "answerTranslation": "いつか、電車でイギリスを一周したいです。\nすべてのカウンティ（県）に立ち寄りたいです。\n道中のすてきな村もすべて見たいです。"
   }
 ];
