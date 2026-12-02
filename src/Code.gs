@@ -43,6 +43,8 @@ function doGet() {
   tpl.dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   tpl.viewerJson = JSON.stringify(viewer).replace(/</g, '\\u003c');
   tpl.emailJson = JSON.stringify(email).replace(/</g, '\\u003c');
+  // 画面が、言語ごとの呼び名（読みの呼び名など）を使えるように、登録表を渡す（問題データ・個人の記録は含まない）
+  tpl.languagesJson = JSON.stringify(LANGUAGES).replace(/</g, '\\u003c');
   return tpl.evaluate()
     .setTitle('3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');

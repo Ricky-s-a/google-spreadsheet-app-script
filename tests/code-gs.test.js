@@ -691,3 +691,11 @@ test('migrateRecords_：登録表にない言語は、エラー（何も読み�
   assert.throws(() => m.api.migrateRecords_('xx'), /言語が正しくありません/);
   assert.equal(m.counters.create, 0);
 });
+
+test('画面を開くと、言語の登録表（LANGUAGES）が画面に渡される（問題データは含まない）', () => {
+  const { m } = setup([]);
+  m.api.doGet();
+  const langs = JSON.parse(m.templates[m.templates.length - 1].languagesJson);
+  assert.deepEqual(langs.find(l => l.code === 'zh-CN'), { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' });
+  for (const l of langs) assert.deepEqual(Object.keys(l).sort(), ['code', 'name', 'readingLabel']);
+});

@@ -949,6 +949,7 @@ test('競合のとき、最新の内容が空なら「（空欄）」を日本�
     const body = page.locator('.latest .latest-body').first();
     assert.equal(await body.textContent(), '（空欄）');
     assert.equal(await body.getAttribute('lang'), 'ja');
+    assert.equal(await body.evaluate(e => e.classList.contains('is-empty')), true, '空欄の案内だけ、薄い色のクラスが付く');
   } finally { await close(); }
 });
 
@@ -1079,4 +1080,74 @@ test('詳細の開閉の見出しは、押しやすい大きさ（44px 以上）
     const box = await page.locator('#list .card > details > summary').first().boundingBox();
     assert.ok(box.height >= 44, `見出しの高さ ${Math.round(box.height)}px`);
   } finally { await close(); }
+});
+
+// ---- 言語ごとの文言（#96） ----
+
+// 中国語以外の言語の問題（テスト用の架空の言語と登録表）
+const OTHER_LANG_ROWS = [{
+  ...SAMPLE_ROWS[0], lang: 'ja-x-test', no: '1', question: 'こんにちは', questionReading: 'konnichiwa',
+  answer: 'はい', answerReading: 'hai', status: '未着手', doneDate: '',
+}];
+const OTHER_LANGS = [
+  { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' },
+  { code: 'ja-x-test', name: 'テスト語', readingLabel: 'ローマ字' },
+];
+
+async function openOtherLang() {
+  const srv = await startServer({ rows: OTHER_LANG_ROWS, languages: OTHER_LANGS });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const page = await context.newPage();
+  await page.goto(srv.url);
+  return { page, close: async () => { await context.close(); await srv.close(); } };
+}
+
+test('言語ごとに、質問・回答・入力欄の lang と、読みの呼び名が切り替わる（中国語に固定しない）', async () => {
+  const { page, close } = await openOtherLang();
+  try {
+    await openCardDetails(page);
+    const card = page.locator('#list .card').first();
+    assert.equal(await card.locator('.question').getAttribute('lang'), 'ja-x-test');
+    assert.equal(await card.locator('.memo-fold .editor textarea').getAttribute('lang'), 'ja-x-test');
+    assert.equal(await page.locator('#next .next-q').first().getAttribute('lang'), 'ja-x-test');
+    await card.locator('.answer-fold > summary').click();
+    assert.equal(await card.locator('.answer-fold .body').first().getAttribute('lang'), 'ja-x-test');
+    assert.equal(await card.locator('.answer-fold .label', { hasText: 'モデル回答の' }).first().textContent(), 'モデル回答のローマ字');
+  } finally { await close(); }
+});
+
+test('AIへの添削の依頼文が、その言語の名前と、読みの呼び名になる（中国語と書かない）', async () => {
+  const { page, close } = await openOtherLang();
+  try {
+    await openCardDetails(page);
+    const card = page.locator('#list .card').first();
+    await card.locator('.memo-fold .editor textarea').fill('こんにちは、元気です。');
+    await card.locator('.ai-prompt-btn').click();
+    const box = card.locator('.ai-prompt-box');
+    await box.waitFor({ state: 'visible' });
+    const text = await box.locator('textarea').inputValue();
+    assert.match(text, /3行日記（テスト語の学習）/);
+    assert.match(text, /（質問のローマ字：konnichiwa）/);
+    assert.match(text, /（ローマ字：hai）/);
+    assert.match(text, /テスト語として自然に直したもの/);
+    assert.doesNotMatch(text, /中国語|ピンイン/);
+  } finally { await close(); }
+});
+
+test('中国語は、今までと同じ文言（中国語（簡体字）、ピンイン）で出る', async () => {
+  const srv = await startServer();
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ja-JP' });
+  const p = await context.newPage();
+  try {
+    await p.goto(srv.url);
+    await openCardDetails(p);
+    const card = p.locator('#list .card').first();
+    await card.locator('.memo-fold .editor textarea').fill('我很好');
+    await card.locator('.ai-prompt-btn').click();
+    const text = await card.locator('.ai-prompt-box textarea').inputValue();
+    assert.match(text, /3行日記（中国語（簡体字）の学習）/);
+    assert.match(text, /（質問のピンイン：nǐ hǎo ma\?）/);
+    assert.equal(await card.locator('.question').getAttribute('lang'), 'zh-CN');
+  } finally { await context.close(); await srv.close(); }
 });
