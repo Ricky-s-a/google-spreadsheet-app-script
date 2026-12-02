@@ -20,6 +20,7 @@ const PERSONAL_FIELDS = ['status', 'doneDate', 'memo', 'corrected', 'expressions
 const LANG_FILES = [
   { lang: 'zh-CN', file: 'Questions_zh-CN.gs', constName: 'QUESTIONS_ZH_CN' },
   { lang: 'en-GB', file: 'Questions_en-GB.gs', constName: 'QUESTIONS_EN_GB' },
+  { lang: 'es', file: 'Questions_es.gs', constName: 'QUESTIONS_ES' },
 ];
 
 function loadQuestions(file, constName) {
