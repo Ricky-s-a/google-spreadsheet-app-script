@@ -197,6 +197,7 @@ const DEFAULT_LANG = 'zh-CN';
 // 言語を足すときは、LANGUAGES に1行、ここに1行、問題データのファイルを1つ足す。
 const QUESTION_SOURCES = {
   'zh-CN': () => QUESTIONS_ZH_CN,
+  'en-GB': () => QUESTIONS_EN_GB,
 };
 
 // 使える言語の登録表（#96）。言語コードは BCP 47（方言は私用サブタグ。例：ja-x-osaka）。
@@ -204,6 +205,7 @@ const QUESTION_SOURCES = {
 // 言語を足すときは、ここに1行足し、問題データを足す。画面から来た lang は、必ずこの表と照合する（isSupportedLang_）。
 const LANGUAGES = [
   { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' },
+  { code: 'en-GB', name: '英語（英国）', readingLabel: '読み' },
 ];
 
 // 登録表にある言語だけ true（文字列以外、空、表にない値は false）
