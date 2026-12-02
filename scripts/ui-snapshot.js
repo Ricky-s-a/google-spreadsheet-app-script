@@ -102,7 +102,7 @@ async function measure(page) {
       見出しと進捗: box('.head'),
       検索欄: box('#q'),
       ステータスのチップ: box('#chips'),
-      カテゴリーのチップ: box('#categories'),
+      カテゴリーの選択欄: box('#categories'),
       続きから: box('#next'),
       最初のカード: box('#list .card:not([hidden])'),
       ステータスのボタン: box('.status-buttons button'),

@@ -128,7 +128,6 @@ test('ライトモードとダークモードの両方で、文字と背景の�
         };
         return [
           '#chips .chip.active',
-          '#categories .chip.active',
           '.status.完了',
           '.status.勉強中',
           '.status.未着手',
@@ -138,7 +137,6 @@ test('ライトモードとダークモードの両方で、文字と背景の�
           '.answer-fold > summary',
           '.save.danger',
           '.msg.conflict',
-          '.filter-label',
           '.progress',
         ].map(contrast);
       });
@@ -176,7 +174,7 @@ test('絞り込み中は「続きから」を隠し、解除すると戻る', as
     assert.equal(await page.locator('#next').isVisible(), true, '検索を消したら戻る');
     await page.locator('#chips .chip', { hasText: '未着手' }).click();
     assert.equal(await page.locator('#next').isVisible(), false, 'ステータスで絞り込み中は隠す');
-    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    await page.selectOption('#categories', '買い物');
     assert.equal(await page.locator('#next').isVisible(), false, 'カテゴリーで絞り込み中は隠す');
   } finally { await close(); }
 });
@@ -239,7 +237,7 @@ test('ステータスのチップで絞り込める', async () => {
 test('カテゴリーで絞り込める', async () => {
   const { page, close } = await openPage();
   try {
-    await page.locator('#categories .chip', { hasText: '挨拶' }).click();
+    await page.selectOption('#categories', '挨拶');
     assert.equal(await cards(page).count(), 2);
   } finally { await close(); }
 });
@@ -277,7 +275,7 @@ test('更新順のまま絞り込んでも、並びは更新順', async () => {
   const { page, close } = await openWithRows(SORT_ROWS);
   try {
     await page.selectOption('#sort', 'updated');
-    await page.locator('#categories .chip', { hasText: '買い物' }).click();
+    await page.selectOption('#categories', '買い物');
     assert.deepEqual(await visibleNos(page), ['3', '4']);
   } finally { await close(); }
 });
@@ -325,7 +323,7 @@ test('該当がないときは、案内が出る', async () => {
 
 // ---- スマホ表示 ----
 
-test('幅360pxで、ステータスのチップが1行に収まり、押しやすい大きさ（44px 以上）', async () => {
+test('幅360pxで、ステータスのチップが横スクロールなしで1行に収まり、押しやすい大きさ（44px 以上）', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
     const metrics = await page.evaluate(() => {
@@ -334,25 +332,28 @@ test('幅360pxで、ステータスのチップが1行に収まり、押しや�
       return {
         rowCount: tops.size,
         chipHeight: Math.round(chips[0].getBoundingClientRect().height),
-        categoryHeight: Math.round(document.querySelector('#categories .chip').getBoundingClientRect().height),
+        categoryHeight: Math.round(document.querySelector('#categories').getBoundingClientRect().height),
+        overflow: document.querySelector('#chips').scrollWidth > document.querySelector('#chips').clientWidth,
+        pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       };
     });
     assert.equal(metrics.rowCount, 1, 'ステータスのチップが1行に収まる');
     assert.ok(metrics.chipHeight >= 44, `ステータスのチップの高さ ${metrics.chipHeight}px`);
-    assert.ok(metrics.categoryHeight >= 44, `カテゴリーのチップの高さ ${metrics.categoryHeight}px`);
+    assert.ok(metrics.categoryHeight >= 44, `カテゴリーの選択欄の高さ ${metrics.categoryHeight}px`);
+    assert.equal(metrics.overflow, false, 'ステータスのチップは、横にスクロールしなくても全部見える');
+    assert.equal(metrics.pageOverflow, false, '画面が横にはみ出さない');
   } finally { await close(); }
 });
 
-test('ステータスとカテゴリーの選択中の色が揃い、ラベルが付いている', async () => {
+test('絞り込みを変えると、ステータスの選択中の印とカテゴリーの選択欄が切り替わる', async () => {
   const { page, close } = await openPage({ width: 360, height: 740 });
   try {
-    const labels = await page.locator('.filters .filter-label').allTextContents();
-    assert.deepEqual(labels, ['ステータス', 'カテゴリー']);
-    const colors = await page.evaluate(() => [
-      getComputedStyle(document.querySelector('#chips .chip.active')).backgroundColor,
-      getComputedStyle(document.querySelector('#categories .chip.active')).backgroundColor,
-    ]);
-    assert.equal(colors[0], colors[1]);
+    assert.equal(await page.locator('#chips .chip.active').textContent(), 'すべて');
+    await page.locator('#chips .chip', { hasText: '未着手' }).click();
+    assert.equal(await page.locator('#chips .chip.active').textContent(), '未着手');
+    assert.equal(await page.inputValue('#categories'), 'すべて');
+    await page.selectOption('#categories', '挨拶');
+    assert.equal(await page.inputValue('#categories'), '挨拶');
   } finally { await close(); }
 });
 
