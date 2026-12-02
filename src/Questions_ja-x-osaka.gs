@@ -140,7 +140,7 @@ const QUESTIONS_JA_X_OSAKA = [
     "question": "今日の晩ごはん、自分で作ったん？",
     "questionReading": "",
     "questionTranslation": "今日の夕食は自分で作りましたか。",
-    "answer": "① うん、チキンカレーとごはん作ってん。\n② 思てたより、おいしいできたわ。\n③ 週末にもまた作るつもりやで。",
+    "answer": "① うん、チキンカレーとごはん作ってん。\n② 思てたより、おいしゅうできたわ。\n③ 週末にもまた作るつもりやで。",
     "answerReading": "",
     "answerTranslation": "はい、チキンカレーとご飯を作りました。\n思っていたよりおいしくできました。\n週末にもまた作るつもりです。"
   },
