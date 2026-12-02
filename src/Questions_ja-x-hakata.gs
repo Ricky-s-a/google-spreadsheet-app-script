@@ -10,7 +10,7 @@ const QUESTIONS_JA_X_HAKATA = [
     "questionTranslation": "今朝は何時に起きましたか。",
     "answer": "① 今朝は7時ごろ起きたばい。\n② 目覚ましば二回止めたけん、ちょっとバタバタしたと。\n③ ばってん、お茶ば一杯飲んだら目が覚めたばい。",
     "answerReading": "",
-    "answerTranslation": "今朝は7時ごろに起きました。\nスヌーズを2回押したので、少し慌ただしかったです。\n幸い、お茶を一杯飲んだら目が覚めました。"
+    "answerTranslation": "今朝は7時ごろに起きました。\n目覚ましを2回止めたので、少し慌ただしかったです。\nでも、お茶を一杯飲んだら目が覚めました。"
   },
   {
     "lang": "ja-x-hakata",
@@ -186,7 +186,7 @@ const QUESTIONS_JA_X_HAKATA = [
     "questionTranslation": "一番好きなおやつは何ですか。",
     "answer": "① お茶と一緒に食べるクッキーが大好きばい。\n② 簡単やけど、おいしかと。\n③ 仕事中に、いくつかよう食べとるたい。",
     "answerReading": "",
-    "answerTranslation": "お茶と一緒に食べるクッキーが大好きです。\nシンプルですが素敵です。\n仕事中に、いくつかつまむことがよくあります。"
+    "answerTranslation": "お茶と一緒に食べるクッキーが大好きです。\n簡単ですが、おいしいです。\n仕事中に、いくつかつまむことがよくあります。"
   },
   {
     "lang": "ja-x-hakata",
@@ -263,7 +263,7 @@ const QUESTIONS_JA_X_HAKATA = [
     "questionTranslation": "同僚とはうまくやっていますか。",
     "answer": "① ばり仲良うしとるばい。\n② お昼には、よう一緒に笑いよると。\n③ おかげで、仕事の一日がずっと楽しかたい。",
     "answerReading": "",
-    "answerTranslation": "とても仲良くやっています。\nお昼にはよく一緒に笑っています。\nおかげで、仕事の一日がずっと楽しくなります。"
+    "answerTranslation": "とても仲良くやっています。\nお昼にはよく一緒に笑っています。\nおかげで、仕事の一日がずっと楽しかったです。"
   },
   {
     "lang": "ja-x-hakata",
@@ -879,7 +879,7 @@ const QUESTIONS_JA_X_HAKATA = [
     "questionTranslation": "新しい人に出会いましたか。",
     "answer": "① 読書会で、気さくな女の人に出会ったばい。\n② 小説の好みが同じやったと。\n③ 電話番号ば交換したたい。",
     "answerReading": "",
-    "answerTranslation": "読書会で、気さくな女性に出会いました。\n小説の好みが同じです。\n電話番号を交換しました。"
+    "answerTranslation": "読書会で、気さくな女性に出会いました。\n小説の好みが同じでした。\n電話番号を交換しました。"
   },
   {
     "lang": "ja-x-hakata",
