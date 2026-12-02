@@ -666,7 +666,10 @@ test('getRows_：言語を省くと、選んだ言語（未選択や、表にな
 test('setLang：登録表にある言語を、ユーザーのプロパティに保存する', () => {
   const m = createMock({ questions: [q(1)] });
   m.api.doGet();
-  assert.deepEqual(m.api.setLang('zh-CN', viewerOf(m)), { ok: true, lang: 'zh-CN' });
+  const res = m.api.setLang('zh-CN', viewerOf(m));
+  assert.equal(res.ok, true);
+  assert.equal(res.lang, 'zh-CN');
+  assert.deepEqual(res.rows.map(r => r.lang), ['zh-CN']); // 選んだ言語の問題も返す（画面が、再読み込みなしで入れ替える）
   assert.equal(m.userProps.get('USER_LANG'), 'zh-CN');
 });
 
@@ -698,4 +701,11 @@ test('画面を開くと、言語の登録表（LANGUAGES）が画面に渡さ�
   const langs = JSON.parse(m.templates[m.templates.length - 1].languagesJson);
   assert.deepEqual(langs.find(l => l.code === 'zh-CN'), { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' });
   for (const l of langs) assert.deepEqual(Object.keys(l).sort(), ['code', 'name', 'readingLabel']);
+});
+
+test('setLang：問題が1件も無い言語は、保存しない（次回から空の画面で開かないように）', () => {
+  const m = createMock({ questions: [] });
+  m.api.doGet();
+  assert.throws(() => m.api.setLang('zh-CN', viewerOf(m)), /この言語の問題がありません/);
+  assert.equal(m.userProps.has('USER_LANG'), false);
 });

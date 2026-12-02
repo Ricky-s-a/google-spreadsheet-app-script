@@ -70,7 +70,7 @@ const SAMPLE_VIEWER = 'viewer-sample';
 // 画面を開いたアカウントのメールアドレス（架空）
 const SAMPLE_EMAIL = 'user@example.com';
 
-function renderIndex(rows = SAMPLE_ROWS, languages = SAMPLE_LANGUAGES) {
+function renderIndex(rows = SAMPLE_ROWS, languages = SAMPLE_LANGUAGES, currentLang = languages[0].code) {
   const html = fs.readFileSync(INDEX_HTML, 'utf8');
   const dataJson = JSON.stringify(rows).replace(/</g, '\\u003c');
   const withData = html.replace('<?!= dataJson ?>', dataJson);
@@ -81,13 +81,15 @@ function renderIndex(rows = SAMPLE_ROWS, languages = SAMPLE_LANGUAGES) {
   if (withEmail === rendered) throw new Error('src/index.html のテンプレート（<?!= emailJson ?>）が見つかりません');
   const withLangs = withEmail.replace('<?!= languagesJson ?>', JSON.stringify(languages));
   if (withLangs === withEmail) throw new Error('src/index.html のテンプレート（<?!= languagesJson ?>）が見つかりません');
+  const withLang = withLangs.replace('<?!= langJson ?>', JSON.stringify(currentLang));
+  if (withLang === withLangs) throw new Error('src/index.html のテンプレート（<?!= langJson ?>）が見つかりません');
   // google.script.run の偽物は、画面のスクリプトより前に読み込む
-  return withLangs.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
+  return withLang.replace('<script>', `<script>${FAKE_GOOGLE}</script>\n<script>`);
 }
 
 // 起動して { url, close } を返す
-function startServer({ rows, languages } = {}) {
-  const html = renderIndex(rows, languages);
+function startServer({ rows, languages, currentLang } = {}) {
+  const html = renderIndex(rows, languages, currentLang);
   const server = http.createServer((req, res) => {
     if (req.url === '/' || req.url.startsWith('/?')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
