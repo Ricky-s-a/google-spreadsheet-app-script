@@ -150,7 +150,7 @@ const QUESTIONS_EN_GB = [
     "category": "食事・グルメ",
     "question": "What is your favourite comfort food?",
     "questionReading": "",
-    "questionTranslation": "お気に入りの心が落ち着く食べ物は何ですか。",
+    "questionTranslation": "ほっとする好きな食べ物は何ですか。",
     "answer": "Without a doubt, it's shepherd's pie. It always reminds me of my mum's cooking.",
     "answerReading": "",
     "answerTranslation": "間違いなくシェパーズパイです。いつも母の料理を思い出します。"
@@ -186,7 +186,7 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "一番好きなおやつは何ですか。",
     "answer": "I love a digestive biscuit with a cup of tea. It's simple but lovely.",
     "answerReading": "",
-    "answerTranslation": "紅茶と一緒に食べるダイジェスティブビスケットが大好きです。シンプルですが最高です。"
+    "answerTranslation": "紅茶と一緒に食べるダイジェスティブビスケットが大好きです。シンプルですが素敵です。"
   },
   {
     "lang": "en-GB",
@@ -195,7 +195,7 @@ const QUESTIONS_EN_GB = [
     "question": "Did you eat out today?",
     "questionReading": "",
     "questionTranslation": "今日は外食をしましたか。",
-    "answer": "No, I stayed in tonight and had a takeaway fish and chips instead.",
+    "answer": "No, I stayed in tonight and had fish and chips from the takeaway instead.",
     "answerReading": "",
     "answerTranslation": "いいえ、今夜は家にいて、代わりにフィッシュ・アンド・チップスを持ち帰りで買いました。"
   },
@@ -219,7 +219,7 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "今日はスーパーで何を買いましたか。",
     "answer": "I bought some tomatoes, a bag of potatoes, a pint of milk and a tin of beans.",
     "answerReading": "",
-    "answerTranslation": "トマト、じゃがいも一袋、牛乳1パイント、豆の缶詰を買いました。"
+    "answerTranslation": "トマト、じゃがいも一袋、牛乳1パイント（約570ml）、豆の缶詰を買いました。"
   },
   {
     "lang": "en-GB",
@@ -393,7 +393,7 @@ const QUESTIONS_EN_GB = [
     "question": "Did you make any mistakes today?",
     "questionReading": "",
     "questionTranslation": "今日は何か間違えましたか。",
-    "answer": "Yes, I got my tenses muddled up in an email, but my colleague kindly corrected me.",
+    "answer": "Yes, I got my tenses muddled in an email, but my colleague kindly corrected me.",
     "answerReading": "",
     "answerTranslation": "はい、メールで時制を取り違えましたが、同僚が親切に直してくれました。"
   },
@@ -456,7 +456,7 @@ const QUESTIONS_EN_GB = [
     "lang": "en-GB",
     "no": 42,
     "category": "趣味・エンタメ",
-    "question": "Did you watch anything good on telly lately?",
+    "question": "Have you watched anything good on telly lately?",
     "questionReading": "",
     "questionTranslation": "最近、テレビで面白いものを見ましたか。",
     "answer": "I've been watching a brilliant period drama. I can't wait for the next episode.",
@@ -615,7 +615,7 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "今、何が気がかりですか。",
     "answer": "I'm a bit worried about money, as the bills seem to be going up every month.",
     "answerReading": "",
-    "answerTranslation": "請求書が毎月上がっているようで、お金のことが少し心配です。"
+    "answerTranslation": "毎月の請求額が上がっているようで、お金のことが少し心配です。"
   },
   {
     "lang": "en-GB",
@@ -689,7 +689,7 @@ const QUESTIONS_EN_GB = [
     "category": "健康・リフレッシュ",
     "question": "Are you feeling under the weather?",
     "questionReading": "",
-    "questionTranslation": "体調が優れないですか。",
+    "questionTranslation": "具合が悪いですか。",
     "answer": "I've got a bit of a cold, so I'm taking it easy and drinking plenty of fluids.",
     "answerReading": "",
     "answerTranslation": "少し風邪気味なので、無理をせず、水分をたっぷり取っています。"
@@ -766,10 +766,10 @@ const QUESTIONS_EN_GB = [
     "category": "健康・リフレッシュ",
     "question": "What helps you to switch off?",
     "questionReading": "",
-    "questionTranslation": "気持ちを切り替えるのに何が役立ちますか。",
+    "questionTranslation": "気持ちを休めるのに何が役立ちますか。",
     "answer": "Putting my phone in a drawer and reading a book helps me to switch off properly.",
     "answerReading": "",
-    "answerTranslation": "スマートフォンを引き出しにしまって本を読むと、きちんと気持ちを切り替えられます。"
+    "answerTranslation": "スマートフォンを引き出しにしまって本を読むと、しっかり気持ちを休められます。"
   },
   {
     "lang": "en-GB",
@@ -802,7 +802,7 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "家族とはどんな話をしましたか。",
     "answer": "We talked about our plans for the bank holiday and who was going to cook.",
     "answerReading": "",
-    "answerTranslation": "祝日の予定と、誰が料理をするかについて話しました。"
+    "answerTranslation": "バンクホリデー（祝日）の予定と、誰が料理をするかについて話しました。"
   },
   {
     "lang": "en-GB",
@@ -868,7 +868,7 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "親友のどんなところが好きですか。",
     "answer": "She's very down-to-earth and always honest with me, even when it's hard to hear.",
     "answerReading": "",
-    "answerTranslation": "彼女はとても堅実で、聞くのがつらいときでも、いつも私に正直です。"
+    "answerTranslation": "彼女はとても気取らない人で、聞くのがつらいときでも、いつも私に正直です。"
   },
   {
     "lang": "en-GB",
@@ -1052,7 +1052,7 @@ const QUESTIONS_EN_GB = [
     "category": "季節・目標・未来",
     "question": "What do you do on Bonfire Night?",
     "questionReading": "",
-    "questionTranslation": "ガイ・フォークスの夜（ボンファイア・ナイト）には何をしますか。",
+    "questionTranslation": "ボンファイア・ナイト（ガイ・フォークス・ナイト）には何をしますか。",
     "answer": "We usually go to a local fireworks display and have hot dogs and treacle toffee.",
     "answerReading": "",
     "answerTranslation": "たいてい地元の花火大会に行って、ホットドッグと糖蜜のトフィーを食べます。"
@@ -1099,6 +1099,6 @@ const QUESTIONS_EN_GB = [
     "questionTranslation": "将来、何をしたいですか。",
     "answer": "One day, I'd like to travel round Britain by train, stopping in every county.",
     "answerReading": "",
-    "answerTranslation": "いつか、すべての州に立ち寄りながら、電車でイギリスを一周したいです。"
+    "answerTranslation": "いつか、すべてのカウンティ（県）に立ち寄りながら、電車でイギリスを一周したいです。"
   }
 ];
