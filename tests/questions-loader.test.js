@@ -11,7 +11,7 @@ const CODE_GS = path.join(__dirname, '..', 'src', 'Code.gs');
 function q(lang, no, question) {
   return {
     lang, no, category: 'テスト', question,
-    questionPinyin: '', questionTranslation: '', answer: `回答${no}`, answerPinyin: '', answerTranslation: '',
+    questionReading: '', questionTranslation: '', answer: `回答${no}`, answerReading: '', answerTranslation: '',
   };
 }
 

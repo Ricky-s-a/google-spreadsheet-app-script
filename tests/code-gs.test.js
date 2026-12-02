@@ -12,8 +12,8 @@ const TODAY = '2026-11-29'; // モックの今日（Asia/Tokyo）
 
 function q(no, lang = 'zh-CN') {
   return {
-    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionPinyin: `qp${no}`, questionTranslation: `和訳${no}`,
-    answer: `回答${no}`, answerPinyin: `ap${no}`, answerTranslation: `回答の和訳${no}`,
+    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionReading: `qp${no}`, questionTranslation: `和訳${no}`,
+    answer: `回答${no}`, answerReading: `ap${no}`, answerTranslation: `回答の和訳${no}`,
   };
 }
 
@@ -238,7 +238,7 @@ test('ステータスの更新は、更新後の行（画面に渡す形）を�
   const { m } = setup([['zh-CN', '1', '未着手']]);
   const res = m.api.saveCard('1', { status: '勉強中' });
   assert.deepEqual(res.row, {
-    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1', answerTranslation: '回答の和訳1',
+    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionReading: 'qp1', answer: '回答1', answerReading: 'ap1', answerTranslation: '回答の和訳1',
     status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '', updatedAt: `${TODAY} 09:05`,
   });
 });

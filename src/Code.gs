@@ -6,7 +6,7 @@ const CONFIG = {
   LAST_COL: 12,    // L列
   // B列〜L列の順に対応するフィールド名
   FIELDS: [
-    'no', 'category', 'question', 'questionPinyin', 'answer', 'answerPinyin',
+    'no', 'category', 'question', 'questionReading', 'answer', 'answerReading',
     'status', 'doneDate', 'memo', 'corrected', 'expressions',
   ],
 };
@@ -475,9 +475,9 @@ function toRowObject_(q, rec) {
     no: String(q.no),
     category: q.category,
     question: q.question,
-    questionPinyin: q.questionPinyin,
+    questionReading: q.questionReading,
     answer: q.answer,
-    answerPinyin: q.answerPinyin,
+    answerReading: q.answerReading,
     answerTranslation: q.answerTranslation || '',
     status: STATUSES.includes(rec.status) ? rec.status : STATUSES[0],
     doneDate: rec.doneDate || '',

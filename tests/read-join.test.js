@@ -4,13 +4,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createMock, apiError } = require('./helpers/record-sheet-mock');
 
-const KEYS = ['answer', 'answerPinyin', 'answerTranslation', 'category', 'corrected', 'doneDate', 'expressions', 'lang', 'memo', 'no', 'question', 'questionPinyin', 'status', 'updatedAt'];
+const KEYS = ['answer', 'answerReading', 'answerTranslation', 'category', 'corrected', 'doneDate', 'expressions', 'lang', 'memo', 'no', 'question', 'questionReading', 'status', 'updatedAt'];
 const HEADERS = ['言語', 'No.', 'ステータス', '完了日', '自作日記メモ', '添削後', '表現', '最終更新日時'];
 
 function q(no, lang = 'zh-CN') {
   return {
-    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionPinyin: `qp${no}`, questionTranslation: `質問の和訳${no}`,
-    answer: `回答${no}`, answerPinyin: `ap${no}`, answerTranslation: `回答の和訳${no}`,
+    lang, no, category: `カテゴリ${no}`, question: `質問${no}`, questionReading: `qp${no}`, questionTranslation: `質問の和訳${no}`,
+    answer: `回答${no}`, answerReading: `ap${no}`, answerTranslation: `回答の和訳${no}`,
   };
 }
 
@@ -39,7 +39,7 @@ test('問題と記録が「言語＋No.」でつながる', () => {
   ]);
   const [r1, r2] = m.api.getRows_();
   assert.deepEqual(r1, {
-    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionPinyin: 'qp1', answer: '回答1', answerPinyin: 'ap1', answerTranslation: '回答の和訳1',
+    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionReading: 'qp1', answer: '回答1', answerReading: 'ap1', answerTranslation: '回答の和訳1',
     status: '完了', doneDate: '2026-11-01', memo: 'メモ1', corrected: '', expressions: '', updatedAt: '',
   });
   assert.equal(r2.status, '勉強中');

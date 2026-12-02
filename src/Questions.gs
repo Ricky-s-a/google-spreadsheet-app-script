@@ -6,10 +6,10 @@ const QUESTIONS = [
     "no": 1,
     "category": "日常・生活",
     "question": "今天几点起床的？",
-    "questionPinyin": "Jīntiān jǐ diǎn qǐchuáng de?",
+    "questionReading": "Jīntiān jǐ diǎn qǐchuáng de?",
     "questionTranslation": "今日は何時に起きましたか？",
     "answer": "① 今天早上七点起床了。\n② 睡得很香，精神很好。\n③ 喝了一杯温水开始新的一天。",
-    "answerPinyin": "① Jīntiān zǎoshang qī diǎn qǐchuáng le.\n② Shuì de hěn xiāng, jīngshén hěn hǎo.\n③ Hē le yì bēi wēnshuǐ kāishǐ xīn de yì tiān.",
+    "answerReading": "① Jīntiān zǎoshang qī diǎn qǐchuáng le.\n② Shuì de hěn xiāng, jīngshén hěn hǎo.\n③ Hē le yì bēi wēnshuǐ kāishǐ xīn de yì tiān.",
     "answerTranslation": "今朝7時に起きました。\nぐっすり眠れて気分が良いです。\n白湯を一杯飲んで新しい一日を始めました。"
   },
   {
@@ -17,10 +17,10 @@ const QUESTIONS = [
     "no": 2,
     "category": "日常・生活",
     "question": "今天天气怎么样？",
-    "questionPinyin": "Jīntiān tiānqì zěnmeyàng?",
+    "questionReading": "Jīntiān tiānqì zěnmeyàng?",
     "questionTranslation": "今日の天気はどうですか？",
     "answer": "① 今天是个大晴天，阳光很明媚。\n② 看着蓝天，心情非常舒畅。\n③ 下午打算去阳台晒晒被子。",
-    "answerPinyin": "① Jīntiān shì gè dà qíngtiān, yángguāng hěn míngmèi.\n② Kànzhe lántiān, xīnjíng fēicháng shūchàng.\n③ Xiàwǔ dǎsuàn qù yángtái shàishai bèizi.",
+    "answerReading": "① Jīntiān shì gè dà qíngtiān, yángguāng hěn míngmèi.\n② Kànzhe lántiān, xīnjíng fēicháng shūchàng.\n③ Xiàwǔ dǎsuàn qù yángtái shàishai bèizi.",
     "answerTranslation": "今日は快晴で日差しが明るいです。\n青空を見てとても爽快な気分です。\n午後ベランダで布団を干すつもりです。"
   },
   {
@@ -28,10 +28,10 @@ const QUESTIONS = [
     "no": 3,
     "category": "日常・生活",
     "question": "今天上班/上学是怎么去的？",
-    "questionPinyin": "Jīntiān shàngbān/shàngxué shì zěnme qù de?",
+    "questionReading": "Jīntiān shàngbān/shàngxué shì zěnme qù de?",
     "questionTranslation": "今日通勤・通学はどうやって行きましたか？",
     "answer": "① 今天坐地铁去公司上班。\n② 地铁里人很多，稍微有点挤。\n③ 明天我准备提前十分钟出门避开高峰。",
-    "answerPinyin": "① Jīntiān zuò dìtiě qù gōngsī shàngbān.\n② Dìtiě lǐ rén hěn duō, shāowēi yǒudiǎn jǐ.\n③ Míngtiān wǒ zhǔnbèi tíqián shí fēnzhōng chūmén bìkāi gāofēng.",
+    "answerReading": "① Jīntiān zuò dìtiě qù gōngsī shàngbān.\n② Dìtiě lǐ rén hěn duō, shāowēi yǒudiǎn jǐ.\n③ Míngtiān wǒ zhǔnbèi tíqián shí fēnzhōng chūmén bìkāi gāofēng.",
     "answerTranslation": "今日地下鉄で会社へ行きました。\n地下鉄は人が多くて少し混んでいました。\n明日はラッシュを避けるため10分早く出ます。"
   },
   {
@@ -39,10 +39,10 @@ const QUESTIONS = [
     "no": 4,
     "category": "日常・生活",
     "question": "今天穿了什么衣服？",
-    "questionPinyin": "Jīntiān chuān le shénme yīfu?",
+    "questionReading": "Jīntiān chuān le shénme yīfu?",
     "questionTranslation": "今日どんな服を着ましたか？",
     "answer": "① 今天穿了一件舒适的白色卫衣。\n② 感觉很轻松自如，保暖性也不错。\n③ 下次出门想搭配一条新的围巾。",
-    "answerPinyin": "① Jīntiān chuān le yí jiàn shūshì de báisè wèiyī.\n② Gǎnjué hěn qīngsōng zìrú, bǎonuǎnxìng yě búcuò.\n③ Xià cì chūmén xiǎng dāpèi yì tiáo xīn de wéijīn.",
+    "answerReading": "① Jīntiān chuān le yí jiàn shūshì de báisè wèiyī.\n② Gǎnjué hěn qīngsōng zìrú, bǎonuǎnxìng yě búcuò.\n③ Xià cì chūmén xiǎng dāpèi yì tiáo xīn de wéijīn.",
     "answerTranslation": "今日着心地の良い白いパーカーを着ました。\nとてもリラックスできて温かいです。\n次回は新しいマフラーと合わせたいです。"
   },
   {
@@ -50,10 +50,10 @@ const QUESTIONS = [
     "no": 5,
     "category": "日常・生活",
     "question": "今天整理房间了吗？",
-    "questionPinyin": "Jīntiān zhěnglǐ fángjiān le ma?",
+    "questionReading": "Jīntiān zhěnglǐ fángjiān le ma?",
     "questionTranslation": "今日部屋の片付けをしましたか？",
     "answer": "① 晚上把书桌和书架整理干净了。\n② 看到整洁的书桌，心里平静多了。\n③ 以后每天睡前花五分钟收拾东西。",
-    "answerPinyin": "① Wǎnshang bǎ shūzhuō hé shūjià zhěnglǐ gānjìng le.\n② Kàndào zhěngjié de shūzhuō, xīnlǐ píngjìng duō le.\n③ Yǐhòu měitiān shuìqián huā wǔ fēnzhōng shōushi dōngxi.",
+    "answerReading": "① Wǎnshang bǎ shūzhuō hé shūjià zhěnglǐ gānjìng le.\n② Kàndào zhěngjié de shūzhuō, xīnlǐ píngjìng duō le.\n③ Yǐhòu měitiān shuìqián huā wǔ fēnzhōng shōushi dōngxi.",
     "answerTranslation": "夜机と本棚を綺麗に片付けました。\n整った机を見て心が落ち着きました。\n今後は寝る前に毎日5分片付けをします。"
   },
   {
@@ -61,10 +61,10 @@ const QUESTIONS = [
     "no": 6,
     "category": "日常・生活",
     "question": "今天最忙的时间段是什么时候？",
-    "questionPinyin": "Jīntiān zuì máng de shíjiānduàn shì shénme shíhou?",
+    "questionReading": "Jīntiān zuì máng de shíjiānduàn shì shénme shíhou?",
     "questionTranslation": "今日一番忙しかった時間帯はいつですか？",
     "answer": "① 上午十点到十二点有很多紧急事务。\n② 一边接电话一边写材料，手忙脚乱。\n③ 今晚要好好休息泡个热水澡。",
-    "answerPinyin": "① Shàngwǔ shí diǎn dào shí'èr diǎn yǒu hěn duō jǐnjí shìwù.\n② Yìbiān jiē diànhuà yìbiān xiě cáiliào, shǒumángjiǎoluàn.\n③ Jīnwǎn yào hǎohǎo xiūxi pào gè rèshuǐzǎo.",
+    "answerReading": "① Shàngwǔ shí diǎn dào shí'èr diǎn yǒu hěn duō jǐnjí shìwù.\n② Yìbiān jiē diànhuà yìbiān xiě cáiliào, shǒumángjiǎoluàn.\n③ Jīnwǎn yào hǎohǎo xiūxi pào gè rèshuǐzǎo.",
     "answerTranslation": "午前10時から12時まで緊急用事が重なりました。\n電話応対と資料作成でてんてこ舞いでした。\n今夜はしっかり休んでお風呂に浸かります。"
   },
   {
@@ -72,10 +72,10 @@ const QUESTIONS = [
     "no": 7,
     "category": "日常・生活",
     "question": "今天路上看到了什么有趣的事？",
-    "questionPinyin": "Jīntiān lùshang kàndào le shénme yǒuqù de shì?",
+    "questionReading": "Jīntiān lùshang kàndào le shénme yǒuqù de shì?",
     "questionTranslation": "今日道端で何か面白いことを見かけましたか？",
     "answer": "① 散步时看到一只可爱的小狗在追蝴蝶。\n② 那个滑稽的动作逗得我笑了出来。\n③ 偶遇生活中的小确幸让我倍感温暖。",
-    "answerPinyin": "① Sànbù shí kàndào yì zhī kě'ài de xiǎogǒu zài zhuī húdié.\n② Nàge huájī de dòngzuò dòu de wǒ xiào le chūlái.\n③ Ǒuyù shēnghuó zhōng de xiǎoquèxìng ràng wǒ bèigǎn wēnnuǎn.",
+    "answerReading": "① Sànbù shí kàndào yì zhī kě'ài de xiǎogǒu zài zhuī húdié.\n② Nàge huájī de dòngzuò dòu de wǒ xiào le chūlái.\n③ Ǒuyù shēnghuó zhōng de xiǎoquèxìng ràng wǒ bèigǎn wēnnuǎn.",
     "answerTranslation": "散歩中に蝶を追う子犬を見かけました。\nその仕草が面白くて思わず笑ってしまいました。\n日常のささやかな幸せに温かい気持ちになりました。"
   },
   {
@@ -83,10 +83,10 @@ const QUESTIONS = [
     "no": 8,
     "category": "日常・生活",
     "question": "今天回家后做的第一件事是什么？",
-    "questionPinyin": "Jīntiān huíjiā hòu zuò de dì-yī jiàn shì shì shénme?",
+    "questionReading": "Jīntiān huíjiā hòu zuò de dì-yī jiàn shì shì shénme?",
     "questionTranslation": "今日帰宅後最初に何をやりましたか？",
     "answer": "① 一进门我就换上了舒服的拖鞋并洗了手。\n② 卸下了一整天的疲惫，整个人放松下来。\n③ 接着打开音箱放了一段轻柔的音乐。",
-    "answerPinyin": "① Yí jìnmén wǒ jiù huànshangle shūfu de tuōxié bìng xǐ le shǒu.\n② Xièxià le yì zhěngtiān de píbèi, zhěng gè rén fàngsōng xiàlái.\n③ Jiēzhe dǎkāi yīnxiāng fàng le yí duàn qīngróu de yīnyuè.",
+    "answerReading": "① Yí jìnmén wǒ jiù huànshangle shūfu de tuōxié bìng xǐ le shǒu.\n② Xièxià le yì zhěngtiān de píbèi, zhěng gè rén fàngsōng xiàlái.\n③ Jiēzhe dǎkāi yīnxiāng fàng le yí duàn qīngróu de yīnyuè.",
     "answerTranslation": "帰宅してすぐにスリッパに履き替え手を洗いました。\n一日の疲れが抜けてリラックスできました。\nそれからスピーカーで心地よい音楽を流しました。"
   },
   {
@@ -94,10 +94,10 @@ const QUESTIONS = [
     "no": 9,
     "category": "日常・生活",
     "question": "今天有没有丢三落四？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu diūsān-làsì?",
+    "questionReading": "Jīntiān yǒu méiyǒu diūsān-làsì?",
     "questionTranslation": "今日何か忘れ物やうっかりはありましたか？",
     "answer": "① 出门时差点忘记带雨伞。\n② 幸好在玄关看了一眼天气预报，虚惊一场。\n③ 明天出门前要按备忘录检查随身物品。",
-    "answerPinyin": "① Chūmén shí chàdiǎn wàngjì dài yǔsǎn.\n② Xìnghǎo zài xuánguān kàn le yì yǎn tiānqì yùbào, xūjīng-yìchǎng.\n③ Míngtiān chūmén qián yào àn bèiwànglù jiǎnchá suíshēn wùpǐn.",
+    "answerReading": "① Chūmén shí chàdiǎn wàngjì dài yǔsǎn.\n② Xìnghǎo zài xuánguān kàn le yì yǎn tiānqì yùbào, xūjīng-yìchǎng.\n③ Míngtiān chūmén qián yào àn bèiwànglù jiǎnchá suíshēn wùpǐn.",
     "answerTranslation": "出かける時傘を持ち忘れるところでした。\n玄関で天気予報を再確認して事なきを得ました。\n明日はチェックリストを確認してから出かけます。"
   },
   {
@@ -105,10 +105,10 @@ const QUESTIONS = [
     "no": 10,
     "category": "日常・生活",
     "question": "今晚打算几点睡觉？",
-    "questionPinyin": "Jīnwǎn dǎsuàn jǐ diǎn shuìjiào?",
+    "questionReading": "Jīnwǎn dǎsuàn jǐ diǎn shuìjiào?",
     "questionTranslation": "今晩は何時に寝る予定ですか？",
     "answer": "① 今晚打算十一点半准时上床睡觉。\n② 早睡早起能让我明天保持充沛的活力。\n③ 睡前半小时放下手机读几页书。",
-    "answerPinyin": "① Jīnwǎn dǎsuàn shíyī diǎn bàn zhǔnshí shàngchuáng shuìjiào.\n② Zǎoshuì-zǎoqǐ néng ràng wǒ míngtiān bǎochí chōngpèi de huólì.\n③ Shuìqián bàn xiǎoshí fàngxià shǒujī dú jǐ yè shū.",
+    "answerReading": "① Jīnwǎn dǎsuàn shíyī diǎn bàn zhǔnshí shàngchuáng shuìjiào.\n② Zǎoshuì-zǎoqǐ néng ràng wǒ míngtiān bǎochí chōngpèi de huólì.\n③ Shuìqián bàn xiǎoshí fàngxià shǒujī dú jǐ yè shū.",
     "answerTranslation": "今晩は11時半ぴったりに寝床に入る予定です。\n早寝早起きが明日の活力につながります。\n寝る前の30分はスマホを置いて本を数ページ読みます。"
   },
   {
@@ -116,10 +116,10 @@ const QUESTIONS = [
     "no": 11,
     "category": "食事・グルメ",
     "question": "今天早餐吃了什么？",
-    "questionPinyin": "Jīntiān zǎocān chī le shénme?",
+    "questionReading": "Jīntiān zǎocān chī le shénme?",
     "questionTranslation": "今日の朝食は何を食べましたか？",
     "answer": "① 早上吃了一片全麦面包和一个煎鸡蛋。\n② 简单而营养，吃完胃里很舒服。\n③ 明天打算再加一杯热豆浆。",
-    "answerPinyin": "① Zǎoshang chī le yí piàn quánmài miànbāo hé yí gè jiān jīdàn.\n② Jiǎndān ér yíngyǎng, chī wán wèi lǐ hěn shūfu.\n③ Míngtiān dǎsuàn zài jiā yì bēi rè dòujiāng.",
+    "answerReading": "① Zǎoshang chī le yí piàn quánmài miànbāo hé yí gè jiān jīdàn.\n② Jiǎndān ér yíngyǎng, chī wán wèi lǐ hěn shūfu.\n③ Míngtiān dǎsuàn zài jiā yì bēi rè dòujiāng.",
     "answerTranslation": "全粒粉トースト1枚と目玉焼きを食べました。\nシンプルで栄養がありお腹も満足しました。\n明日は温かい豆乳も一杯追加する予定です。"
   },
   {
@@ -127,10 +127,10 @@ const QUESTIONS = [
     "no": 12,
     "category": "食事・グルメ",
     "question": "今天午餐是在哪里吃的？",
-    "questionPinyin": "Jīntiān wǔcān shì zài nǎlǐ chī de?",
+    "questionReading": "Jīntiān wǔcān shì zài nǎlǐ chī de?",
     "questionTranslation": "今日の昼食はどこで食べましたか？",
     "answer": "① 中午和同事在公司附近的日式餐馆吃了定食。\n② 烤鱼非常新鲜，米饭也很香。\n③ 下周还想再去尝试他们家的炸猪排。",
-    "answerPinyin": "① Zhōngwǔ hé tóngshì zài gōngsī fùjìn de rìshì cānguǎn chī le dìngshí.\n② Kǎoyú fēicháng xīnxiān, mǐfàn yě hěn xiāng.\n③ Xià zhōu hái xiǎng zài qù chángshì tāmen jiā de zhàzhūpái.",
+    "answerReading": "① Zhōngwǔ hé tóngshì zài gōngsī fùjìn de rìshì cānguǎn chī le dìngshí.\n② Kǎoyú fēicháng xīnxiān, mǐfàn yě hěn xiāng.\n③ Xià zhōu hái xiǎng zài qù chángshì tāmen jiā de zhàzhūpái.",
     "answerTranslation": "昼は同僚と近くの和食屋で定食を食べました。\n焼き魚が新鮮でご飯も美味しかったです。\n来週はトンカツ定食も試してみたいです。"
   },
   {
@@ -138,10 +138,10 @@ const QUESTIONS = [
     "no": 13,
     "category": "食事・グルメ",
     "question": "今天喝了咖啡还是茶？",
-    "questionPinyin": "Jīntiān hē le kāfēi háishi chá?",
+    "questionReading": "Jīntiān hē le kāfēi háishi chá?",
     "questionTranslation": "今日コーヒーまたはお茶を飲みましたか？",
     "answer": "① 下午冲了一杯浓郁的拿铁咖啡。\n② 奶香浓郁，有效缓解了下午的困意。\n③ 晚上为了睡眠不再摄入任何咖啡因。",
-    "answerPinyin": "① Xiàwǔ chōng le yì bēi nóngyù de nátiě kāfēi.\n② Nǎixiāng nóngyù, yǒuxiào huǎnjiě le xiàwǔ de kùnyì.\n③ Wǎnshang wèile shuìmián bú zài shèrù rènhé kāfēiyīn.",
+    "answerReading": "① Xiàwǔ chōng le yì bēi nóngyù de nátiě kāfēi.\n② Nǎixiāng nóngyù, yǒuxiào huǎnjiě le xiàwǔ de kùnyì.\n③ Wǎnshang wèile shuìmián bú zài shèrù rènhé kāfēiyīn.",
     "answerTranslation": "午後にコクのあるカフェラテを淹れました。\nミルクの香りが豊かで午後の眠気が吹き飛びました。\n夜は睡眠のためにカフェインを控えます。"
   },
   {
@@ -149,10 +149,10 @@ const QUESTIONS = [
     "no": 14,
     "category": "食事・グルメ",
     "question": "今天吃了什么水果？",
-    "questionPinyin": "Jīntiān chī le shénme shuǐguǒ?",
+    "questionReading": "Jīntiān chī le shénme shuǐguǒ?",
     "questionTranslation": "今日どんな果物を食べましたか？",
     "answer": "① 晚饭后切了一个红富士苹果。\n② 清脆多汁，酸甜可口。\n③ 每天坚持吃水果补充维生素。",
-    "answerPinyin": "① Wǎnfàn hòu qiē le yí gè hóngfùshì píngguǒ.\n② Qīngcuì duōzhī, suāntián kěkǒu.\n③ Měitiān jiānchí chī shuǐguǒ bǔchōng wéishēngsù.",
+    "answerReading": "① Wǎnfàn hòu qiē le yí gè hóngfùshì píngguǒ.\n② Qīngcuì duōzhī, suāntián kěkǒu.\n③ Měitiān jiānchí chī shuǐguǒ bǔchōng wéishēngsù.",
     "answerTranslation": "夕食後にサンふじリンゴを1個切って食べました。\nシャキシャキで果汁たっぷり、甘酸っぱく美味でした。\nビタミン補給のため毎日果物を続けます。"
   },
   {
@@ -160,10 +160,10 @@ const QUESTIONS = [
     "no": 15,
     "category": "食事・グルメ",
     "question": "今天晚餐是自己做的还是外食？",
-    "questionPinyin": "Jīntiān wǎncān shì zìjǐ zuò de háishi wàishí?",
+    "questionReading": "Jīntiān wǎncān shì zìjǐ zuò de háishi wàishí?",
     "questionTranslation": "今日の夕食は自炊でしたか外食でしたか？",
     "answer": "① 晚上自己动手做了一碗西红柿鸡蛋面。\n② 热气腾腾的味道很有家的温馨感。\n③ 周末准备去超市多采购些新鲜蔬菜。",
-    "answerPinyin": "① Wǎnshang zìjǐ dòngshǒu zuò le yì wǎn xīhóngshì jīdàn miàn.\n② Rèqì téngténg de wèidao hěn yǒu jiā de wēnxīn gǎn.\n③ Zhōumò zhǔnbèi qù chāoshì duō cǎigòu xiē xīnxiān shūcài.",
+    "answerReading": "① Wǎnshang zìjǐ dòngshǒu zuò le yì wǎn xīhóngshì jīdàn miàn.\n② Rèqì téngténg de wèidao hěn yǒu jiā de wēnxīn gǎn.\n③ Zhōumò zhǔnbèi qù chāoshì duō cǎigòu xiē xīnxiān shūcài.",
     "answerTranslation": "夜は自分でトマト卵麺を作りました。\nアツアツの家庭的な味にとても温まりました。\n週末はスーパーで新鮮野菜を買い足します。"
   },
   {
@@ -171,10 +171,10 @@ const QUESTIONS = [
     "no": 16,
     "category": "食事・グルメ",
     "question": "最近有没有吃到令人惊喜的美食？",
-    "questionPinyin": "Zuìjìn yǒu méiyǒu chīdào lìngrén jīngxǐ de měishí?",
+    "questionReading": "Zuìjìn yǒu méiyǒu chīdào lìngrén jīngxǐ de měishí?",
     "questionTranslation": "最近感動した美味しいものはありましたか？",
     "answer": "① 朋友推荐的四川担担面真的太正宗了。\n② 麻辣鲜香，吃得满头大汗却非常过瘾。\n③ 改天一定要带家人一起去品尝。",
-    "answerPinyin": "① Péngyou tuījiàn de sìchuān dàndànmiàn zhēnde tài zhèngzōng le.\n② Málà xiānxiāng, chī de mǎntóudàhàn què fēicháng guòyǐn.\n③ Gǎitiān yídìng yào dài jiārén yìqǐ qù pǐncháng.",
+    "answerReading": "① Péngyou tuījiàn de sìchuān dàndànmiàn zhēnde tài zhèngzōng le.\n② Málà xiānxiāng, chī de mǎntóudàhàn què fēicháng guòyǐn.\n③ Gǎitiān yídìng yào dài jiārén yìqǐ qù pǐncháng.",
     "answerTranslation": "友人に勧められた四川坦々麺が本格的でした。\n痺れる辛さと旨味で汗だくになりつつ大満足でした。\n今度ぜひ家族を連れて食べに行きたいです。"
   },
   {
@@ -182,10 +182,10 @@ const QUESTIONS = [
     "no": 17,
     "category": "食事・グルメ",
     "question": "今天吃甜点了吗？",
-    "questionPinyin": "Jīntiān chī tiándiǎn le ma?",
+    "questionReading": "Jīntiān chī tiándiǎn le ma?",
     "questionTranslation": "今日スイーツを食べましたか？",
     "answer": "① 下午茶时间吃了一块抹茶蛋糕。\n② 微苦的茶香中和了甜味，恰到好处。\n③ 满足了甜品胃后工作效率大大提升。",
-    "answerPinyin": "① Xiàwǔchá shíjiān chī le yí kuài mǒchá dàngāo.\n② Wēikǔ de cháxiāng zhōnghé le tiánwèi, qiàdào-hǎochù.\n③ Mǎnzú le tiánpǐnwèi hòu gōngzuò xiàolǜ dàdà tíshēng.",
+    "answerReading": "① Xiàwǔchá shíjiān chī le yí kuài mǒchá dàngāo.\n② Wēikǔ de cháxiāng zhōnghé le tiánwèi, qiàdào-hǎochù.\n③ Mǎnzú le tiánpǐnwèi hòu gōngzuò xiàolǜ dàdà tíshēng.",
     "answerTranslation": "おやつ時に抹茶ケーキを一切れ食べました。\nほのかな苦味と甘みのバランスが絶妙でした。\n甘いものを満喫して仕事のやる気が出ました。"
   },
   {
@@ -193,10 +193,10 @@ const QUESTIONS = [
     "no": 18,
     "category": "食事・グルメ",
     "question": "你最喜欢的一道家常菜是什么？",
-    "questionPinyin": "Nǐ zuì xǐhuan de yí dào jiāchángcài shì shénme?",
+    "questionReading": "Nǐ zuì xǐhuan de yí dào jiāchángcài shì shénme?",
     "questionTranslation": "一番好きな家庭料理は何ですか？",
     "answer": "① 我最喜欢妈妈做的红烧肉。\n② 肥而不腻，满满的都是儿时的回忆与幸福感。\n③ 下个月回家时希望能亲手跟妈妈学习这道菜。",
-    "answerPinyin": "① Wǒ zuì xǐhuan māma zuò de hóngshāoròu.\n② Féi ér bú nì, mǎnmǎn de dōu shì érshí de huíyì yǔ xìngfú gǎn.\n③ Xià gè yuè huíjiā shí xīwàng néng qīnshǒu gēn māma xuéxí zhè dào cài.",
+    "answerReading": "① Wǒ zuì xǐhuan māma zuò de hóngshāoròu.\n② Féi ér bú nì, mǎnmǎn de dōu shì érshí de huíyì yǔ xìngfú gǎn.\n③ Xià gè yuè huíjiā shí xīwàng néng qīnshǒu gēn māma xuéxí zhè dào cài.",
     "answerTranslation": "母が作る豚の角煮が一番好きです。\n脂っこくなく、子供の頃の思い出と幸せが詰まっています。\n来月帰省した時に母から直伝してもらいたいです。"
   },
   {
@@ -204,10 +204,10 @@ const QUESTIONS = [
     "no": 19,
     "category": "食事・グルメ",
     "question": "今天做饭时有什么新尝试吗？",
-    "questionPinyin": "Jīntiān zuòfàn shí yǒu shénme xīn chángshì ma?",
+    "questionReading": "Jīntiān zuòfàn shí yǒu shénme xīn chángshì ma?",
     "questionTranslation": "今日料理で何か新しい工夫はありましたか？",
     "answer": "① 炒菜时尝试加了一点点黑胡椒和柠檬汁。\n② 口感变得格外清爽开胃，非常成功。\n③ 以后做鸡胸肉时也要继续沿用这个配方。",
-    "answerPinyin": "① Chǎocài shí chángshì jiā le yì diǎndiǎn hēihújiāo hé níngméngzhī.\n② Kǒugǎn biàn de géwài qīngshuǎng kāiwèi, fēicháng chénggōng.\n③ Yǐhòu zuò jīxiōngròu shí yě yào jìxù yányòng zhè ge pèifāng.",
+    "answerReading": "① Chǎocài shí chángshì jiā le yì diǎndiǎn hēihújiāo hé níngméngzhī.\n② Kǒugǎn biàn de géwài qīngshuǎng kāiwèi, fēicháng chénggōng.\n③ Yǐhòu zuò jīxiōngròu shí yě yào jìxù yányòng zhè ge pèifāng.",
     "answerTranslation": "炒め物に黒胡椒とレモン果汁を少し加えてみました。\nさっぱりとして食欲をそそる仕上がりになり大成功でした。\n鶏むね肉を調理する際にもこの味付けを活用します。"
   },
   {
@@ -215,10 +215,10 @@ const QUESTIONS = [
     "no": 20,
     "category": "食事・グルメ",
     "question": "今天有没有克制住想吃零食的冲动？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu kèzhì zhù xiǎng chī língshí de chòngdòng?",
+    "questionReading": "Jīntiān yǒu méiyǒu kèzhì zhù xiǎng chī língshí de chòngdòng?",
     "questionTranslation": "今日間食したい衝動を我慢できましたか？",
     "answer": "① 深夜想吃薯片时，我选择喝了一杯大麦茶。\n② 虽然很想吃，但忍住之后感觉很有成就感。\n③ 保持健康饮食习惯需要持续的自律。",
-    "answerPinyin": "① Shēnyè xiǎng chī shǔpiàn shí, wǒ xuǎnzé hē le yì bēi dàmàichá.\n② Suīrán hěn xiǎng chī, dàn rěnzhù zhīhòu gǎnjué hěn yǒu chéngjiùgǎn.\n③ Bǎochí jiànkāng yǐnshí xíguàn xūyào chíxù de zìlǜ.",
+    "answerReading": "① Shēnyè xiǎng chī shǔpiàn shí, wǒ xuǎnzé hē le yì bēi dàmàichá.\n② Suīrán hěn xiǎng chī, dàn rěnzhù zhīhòu gǎnjué hěn yǒu chéngjiùgǎn.\n③ Bǎochí jiànkāng yǐnshí xíguàn xūyào chíxù de zìlǜ.",
     "answerTranslation": "深夜ポテチが食べたくなり麦茶を飲んでやり過ごしました。\n食べたかったですが我慢できて達成感がありました。\n健康な食習慣を保つには継続的な自律が大切です。"
   },
   {
@@ -226,10 +226,10 @@ const QUESTIONS = [
     "no": 21,
     "category": "仕事・キャリア",
     "question": "今天工作/学业上最大的成就是什么？",
-    "questionPinyin": "Jīntiān gōngzuò/xuéyè shang zuì dà de chéngjiù shì shénme?",
+    "questionReading": "Jīntiān gōngzuò/xuéyè shang zuì dà de chéngjiù shì shénme?",
     "questionTranslation": "今日仕事や学業で一番の成果は何ですか？",
     "answer": "① 顺利完成了一份重要的季度分析报告。\n② 得到了主管的肯定，心里很有成就感。\n③ 明天趁热打铁把下周的计划列出来。",
-    "answerPinyin": "① Shùnlì wánchéng le yí fèn zhòngyào de jìdù fēnxī bàogào.\n② Dédào le zhǔguǎn de kěndìng, xīnlǐ hěn yǒu chéngjiùgǎn.\n③ Míngtiān chènrè-dǎtiě bǎ xià zhōu de jìhuà liè chūlái.",
+    "answerReading": "① Shùnlì wánchéng le yí fèn zhòngyào de jìdù fēnxī bàogào.\n② Dédào le zhǔguǎn de kěndìng, xīnlǐ hěn yǒu chéngjiùgǎn.\n③ Míngtiān chènrè-dǎtiě bǎ xià zhōu de jìhuà liè chūlái.",
     "answerTranslation": "重要な四半期分析レポートを無事仕上げました。\n上司に評価されてとても達成感がありました。\n明日この勢いで来週の計画を書き出します。"
   },
   {
@@ -237,10 +237,10 @@ const QUESTIONS = [
     "no": 22,
     "category": "仕事・キャリア",
     "question": "今天开会讨论了什么内容？",
-    "questionPinyin": "Jīntiān kāihuì tǎolùn le shénme nèiróng?",
+    "questionReading": "Jīntiān kāihuì tǎolùn le shénme nèiróng?",
     "questionTranslation": "今日のミーティングで何を議論しましたか？",
     "answer": "① 上午和团队讨论了新项目的推进日程。\n② 大家积极发言，碰撞出了不少好点子。\n③ 我负责在周五前整理好会议纪要发给大家。",
-    "answerPinyin": "① Shàngwǔ hé tuánduì tǎolùn le xīn xiàngmù de tuījìn rìchéng.\n② Dàjiā jījí fāyán, pèngchuàng chū le bùshǎo hǎo diǎnzi.\n③ Wǒ fùzé zài zhōuwǔ qián zhěnglǐ hǎo huìyì jìyào fā gěi dàjiā.",
+    "answerReading": "① Shàngwǔ hé tuánduì tǎolùn le xīn xiàngmù de tuījìn rìchéng.\n② Dàjiā jījí fāyán, pèngchuàng chū le bùshǎo hǎo diǎnzi.\n③ Wǒ fùzé zài zhōuwǔ qián zhěnglǐ hǎo huìyì jìyào fā gěi dàjiā.",
     "answerTranslation": "午前中にチームで新規事業の進捗日程を議論しました。\n皆が積極的に発言し良いアイデアがたくさん出ました。\n金曜までに議事録をまとめて全員に送る担当になりました。"
   },
   {
@@ -248,10 +248,10 @@ const QUESTIONS = [
     "no": 23,
     "category": "仕事・キャリア",
     "question": "今天遇到了什么棘手的工作问题？",
-    "questionPinyin": "Jīntiān yùdào le shénme jíshǒu de gōngzuò wèntí?",
+    "questionReading": "Jīntiān yùdào le shénme jíshǒu de gōngzuò wèntí?",
     "questionTranslation": "今日仕事でどんな難問に直面しましたか？",
     "answer": "① 系统出现了一个未知的格式错误。\n② 排查了两个小时终于找出了问题根源，松了一口气。\n③ 我把解决方案记录在了工作备忘录中。",
-    "answerPinyin": "① Xìtǒng chūxiàn le yí gè wèizhī de géshì cuòwù.\n② Páichá le liǎng gè xiǎoshí zhōngyú zhǎochū le wèntí gēnyuán, sōng le yì kǒuqì.\n③ Wǒ bǎ jiějué fāng'àn jìlù zài le gōngzuò bèiwànglù zhōng.",
+    "answerReading": "① Xìtǒng chūxiàn le yí gè wèizhī de géshì cuòwù.\n② Páichá le liǎng gè xiǎoshí zhōngyú zhǎochū le wèntí gēnyuán, sōng le yì kǒuqì.\n③ Wǒ bǎ jiějué fāng'àn jìlù zài le gōngzuò bèiwànglù zhōng.",
     "answerTranslation": "システムに未知のフォーマットエラーが発生しました。\n2時間調査して原因を特定できホッとしました。\n再発防止のため解決手順を業務メモに残しました。"
   },
   {
@@ -259,10 +259,10 @@ const QUESTIONS = [
     "no": 24,
     "category": "仕事・キャリア",
     "question": "今天和哪位同事进行了深入交流？",
-    "questionPinyin": "Jīntiān hé nǎ wèi tóngshì jìnxíng le shēnrù jiāoliú?",
+    "questionReading": "Jīntiān hé nǎ wèi tóngshì jìnxíng le shēnrù jiāoliú?",
     "questionTranslation": "今日どの同僚とじっくり話しましたか？",
     "answer": "① 午休时和前辈聊了未来的职业规划。\n② 前辈的宝贵经验给了我很多启发和勇气。\n③ 我要重新审视自己的长期学习目标。",
-    "answerPinyin": "① Wǔxiū shí hé qiánbèi liáo le wèilái de zhíyè guīhuà.\n② Qiánbèi de bǎoguì jīngyàn gěi le wǒ hěn duō qǐfā hé yǒngqì.\n③ Wǒ yào chóngxīn shěnshì zìjǐ de chángqī xuéxí mùbiāo.",
+    "answerReading": "① Wǔxiū shí hé qiánbèi liáo le wèilái de zhíyè guīhuà.\n② Qiánbèi de bǎoguì jīngyàn gěi le wǒ hěn duō qǐfā hé yǒngqì.\n③ Wǒ yào chóngxīn shěnshì zìjǐ de chángqī xuéxí mùbiāo.",
     "answerTranslation": "昼休みに先輩と将来のキャリアプランについて話しました。\n先輩の貴重な経験談に多くの刺激と勇気をもらいました。\n自分の長期学習目標を改めて見つめ直します。"
   },
   {
@@ -270,10 +270,10 @@ const QUESTIONS = [
     "no": 25,
     "category": "仕事・キャリア",
     "question": "今天如何管理自己的工作时间的？",
-    "questionPinyin": "Jīntiān rúhé guǎnlǐ zìjǐ de gōngzuò shíjiān de?",
+    "questionReading": "Jīntiān rúhé guǎnlǐ zìjǐ de gōngzuò shíjiān de?",
     "questionTranslation": "今日自分の作業時間をどう管理しましたか？",
     "answer": "① 今天使用了番茄工作法来集中精力。\n② 效率明显比平时高，没有频繁看手机。\n③ 明天打算继续用这个方法攻克难关。",
-    "answerPinyin": "① Jīntiān shǐyòng le fānqié gōngzuòfǎ lái jízhōng jīnglì.\n② Xiàolǜ míngxiǎn bǐ píngshí gāo, méiyǒu pínfán kàn shǒujī.\n③ Míngtiān dǎsuàn jìxù yòng zhè ge fāngfǎ gōngkè nánguān.",
+    "answerReading": "① Jīntiān shǐyòng le fānqié gōngzuòfǎ lái jízhōng jīnglì.\n② Xiàolǜ míngxiǎn bǐ píngshí gāo, méiyǒu pínfán kàn shǒujī.\n③ Míngtiān dǎsuàn jìxù yòng zhè ge fāngfǎ gōngkè nánguān.",
     "answerTranslation": "今日はポモドーロ・テクニックを使って集中しました。\n普段より明らかに捗りスマホを見る回数も減りました。\n明日もこの手法で難題に取り組みます。"
   },
   {
@@ -281,10 +281,10 @@ const QUESTIONS = [
     "no": 26,
     "category": "仕事・キャリア",
     "question": "今天桌面上最乱的地方是哪里？",
-    "questionPinyin": "Jīntiān zhuōmiàn shang zuì luàn de dìfang shì nǎlǐ?",
+    "questionReading": "Jīntiān zhuōmiàn shang zuì luàn de dìfang shì nǎlǐ?",
     "questionTranslation": "今日デスクで一番散らかっていたのはどこですか？",
     "answer": "① 电脑旁堆满了各种打印草稿。\n② 下班前花了十分钟彻底分类归档。\n③ 桌面干净后心情也跟着轻松了不少。",
-    "answerPinyin": "① Diànnǎo páng duīmǎn le gèzhǒng dǎyìn cǎogǎo.\n② Xiàbān qián huā le shí fēnzhōng chèdǐ fēnlèi guīdàng.\n③ Zhuōmiàn gānjìng hòu xīnjíng yě gēnzhe qīngsōng le bùshǎo.",
+    "answerReading": "① Diànnǎo páng duīmǎn le gèzhǒng dǎyìn cǎogǎo.\n② Xiàbān qián huā le shí fēnzhōng chèdǐ fēnlèi guīdàng.\n③ Zhuōmiàn gānjìng hòu xīnjíng yě gēnzhe qīngsōng le bùshǎo.",
     "answerTranslation": "パソコンの横に印刷プリントが山積みでした。\n退勤前に10分かけてスッキリ分類整理しました。\nデスクが片付いて気持ちもすっきりしました。"
   },
   {
@@ -292,10 +292,10 @@ const QUESTIONS = [
     "no": 27,
     "category": "仕事・キャリア",
     "question": "今天有没有学到一个新的工作技能或捷径？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu xuédào yí gè xīn de gōngzuò jìnēng huò jiéjìng?",
+    "questionReading": "Jīntiān yǒu méiyǒu xuédào yí gè xīn de gōngzuò jìnēng huò jiéjìng?",
     "questionTranslation": "今日新しい仕事のスキルや裏技を覚えましたか？",
     "answer": "① 今天学会了一个实用的表格快捷键。\n② 原本半小时的数据处理五分钟就完成了。\n③ 今后要多学习提升效率的小工具。",
-    "answerPinyin": "① Jīntiān xuéhuì le yí gè shíyòng de biǎogé kuàijièjiàn.\n② Yuánběn bàn xiǎoshí de shùjù chǔlǐ wǔ fēnzhōng jiù wánchéng le.\n③ Jīnhòu yào duō xuéxí tíshēng xiàolǜ de xiǎogōngjù.",
+    "answerReading": "① Jīntiān xuéhuì le yí gè shíyòng de biǎogé kuàijièjiàn.\n② Yuánběn bàn xiǎoshí de shùjù chǔlǐ wǔ fēnzhōng jiù wánchéng le.\n③ Jīnhòu yào duō xuéxí tíshēng xiàolǜ de xiǎogōngjù.",
     "answerTranslation": "今日スプレッドシートの便利なショートカットを覚えました。\n30分かかっていたデータ処理が5分で終わりました。\n今後も効率化ツールを積極的に学んでいきます。"
   },
   {
@@ -303,10 +303,10 @@ const QUESTIONS = [
     "no": 28,
     "category": "仕事・キャリア",
     "question": "今天有向别人寻求帮助吗？",
-    "questionPinyin": "Jīntiān yǒu xiàng biérén xúnqiú bāngzhù ma?",
+    "questionReading": "Jīntiān yǒu xiàng biérén xúnqiú bāngzhù ma?",
     "questionTranslation": "今日誰かに助けを求めましたか？",
     "answer": "① 遇到不懂的业务流程，我主动请教了同事。\n② 对方非常耐心地给我画了流程图解释。\n③ 下次同事需要帮助时我也要全力以赴。",
-    "answerPinyin": "① Yùdào bùdǒng de yèwù liúchéng, wǒ zhǔdòng qǐngjiào le tóngshì.\n② Duìfāng fēicháng nàixīn de gěi wǒ huà le liúchéngtú jiěshì.\n③ Xià cì tóngshì xūyào bāngzhù shí wǒ yě yào quánlì-yǐfù.",
+    "answerReading": "① Yùdào bùdǒng de yèwù liúchéng, wǒ zhǔdòng qǐngjiào le tóngshì.\n② Duìfāng fēicháng nàixīn de gěi wǒ huà le liúchéngtú jiěshì.\n③ Xià cì tóngshì xūyào bāngzhù shí wǒ yě yào quánlì-yǐfù.",
     "answerTranslation": "分からない業務フローを思い切って同僚に尋ねました。\n相手は図を描いてとても親切に教えてくれました。\n今度同僚が困っていたら全力で力になりたいです。"
   },
   {
@@ -314,10 +314,10 @@ const QUESTIONS = [
     "no": 29,
     "category": "仕事・キャリア",
     "question": "今天完成了哪件一直拖延的事情？",
-    "questionPinyin": "Jīntiān wánchéng le nǎ jiàn yìzhí tuōyán de shìqing?",
+    "questionReading": "Jīntiān wánchéng le nǎ jiàn yìzhí tuōyán de shìqing?",
     "questionTranslation": "今日ずっと後回しにしていた何を終わらせましたか？",
     "answer": "① 终于把拖了一周的报销单据提交了。\n② 压在心头的一块石头终于落了地。\n③ 以后产生单据当天就要及时录入。",
-    "answerPinyin": "① Zhōngyú bǎ tuō le yì zhōu de bàoxiāo dānjù tíjiāo le.\n② Yā zài xīntóu de yí kuài shítóu zhōngyú luò le dì.\n③ Yǐhòu chǎnshēng dānjù dàngtiān jiù yào jíshí lùrù.",
+    "answerReading": "① Zhōngyú bǎ tuō le yì zhōu de bàoxiāo dānjù tíjiāo le.\n② Yā zài xīntóu de yí kuài shítóu zhōngyú luò le dì.\n③ Yǐhòu chǎnshēng dānjù dàngtiān jiù yào jíshí lùrù.",
     "answerTranslation": "1週間先延ばしにしていた経費精算をやっと提出しました。\n胸のつかえが取れてスッキリ安心しました。\n今後は領収書が出たらその日のうちに処理します。"
   },
   {
@@ -325,10 +325,10 @@ const QUESTIONS = [
     "no": 30,
     "category": "仕事・キャリア",
     "question": "给今天的工作状态打几分？",
-    "questionPinyin": "Gěi jīntiān de gōngzuò zhuàngtài dǎ jǐ fēn?",
+    "questionReading": "Gěi jīntiān de gōngzuò zhuàngtài dǎ jǐ fēn?",
     "questionTranslation": "今日の仕事の充実度に何点をつけますか？",
     "answer": "① 如果满分是十分，我给自己打八分。\n② 整体很专注，只是下午稍有点疲劳。\n③ 明天要注意劳逸结合，中间适度活动颈椎。",
-    "answerPinyin": "① Rúguǒ mǎnfēn shì shí fēn, wǒ gěi zìjǐ dǎ bā fēn.\n② Zhěngtǐ hěn zhuānzhù, zhǐshì xiàwǔ shāo yǒudiǎn pílào.\n③ Míngtiān yào zhùyì láoyì-jiéhé, zhōngjiān shìdù huódòng jǐngzhuī.",
+    "answerReading": "① Rúguǒ mǎnfēn shì shí fēn, wǒ gěi zìjǐ dǎ bā fēn.\n② Zhěngtǐ hěn zhuānzhù, zhǐshì xiàwǔ shāo yǒudiǎn pílào.\n③ Míngtiān yào zhùyì láoyì-jiéhé, zhōngjiān shìdù huódòng jǐngzhuī.",
     "answerTranslation": "10点満点なら自分に8点をあげます。\n全体的に集中できましたが午後に少し疲れが出ました。\n適度にストレッチを挟みメリハリをつけます。"
   },
   {
@@ -336,10 +336,10 @@ const QUESTIONS = [
     "no": 31,
     "category": "学習・成長",
     "question": "今天背了几个中文生词？",
-    "questionPinyin": "Jīntiān bèi le jǐ gè zhōngwén shēngcí?",
+    "questionReading": "Jīntiān bèi le jǐ gè zhōngwén shēngcí?",
     "questionTranslation": "今日中国語の新しい単語をいくつ覚えましたか？",
     "answer": "① 今天利用通勤时间背了十个商务中文生词。\n② 发现结合例句记忆比死记硬背容易得多。\n③ 睡前我要用生词卡再快速复习一遍。",
-    "answerPinyin": "① Jīntiān lìyòng tōngqín shíjiān bèi le shí gè shāngwù zhōngwén shēngcí.\n② Fāxiàn jiéhé lìjù jìyì bǐ sǐjì-yngbèi róngyì de duō.\n③ Shuìqián wǒ yào yòng shēngcíkǎ zài kuàisù fùxí yí biàn.",
+    "answerReading": "① Jīntiān lìyòng tōngqín shíjiān bèi le shí gè shāngwù zhōngwén shēngcí.\n② Fāxiàn jiéhé lìjù jìyì bǐ sǐjì-yngbèi róngyì de duō.\n③ Shuìqián wǒ yào yòng shēngcíkǎ zài kuàisù fùxí yí biàn.",
     "answerTranslation": "通勤時間にビジネス中国語の単語を10個覚えました。\n例文と一緒に覚える方が丸暗記よりずっと簡単でした。\n寝る前に単語アプリでサッと復習します。"
   },
   {
@@ -347,10 +347,10 @@ const QUESTIONS = [
     "no": 32,
     "category": "学習・成長",
     "question": "今天中文发音练习有什么收获？",
-    "questionPinyin": "Jīntiān zhōngwén fāyīn liànxí yǒu shénme shōuhuò?",
+    "questionReading": "Jīntiān zhōngwén fāyīn liànxí yǒu shénme shōuhuò?",
     "questionTranslation": "今日の中国語の発音練習でどんな発見がありましたか？",
     "answer": "① 重点练习了第二声和第三声的语调组合。\n② 录音对比后发现了平时没注意的发音盲区。\n③ 每天坚持朗读十五分钟课文磨耳朵。",
-    "answerPinyin": "① Zhòngdiǎn liànxí le dì-èr shēng hé dì-sān shēng de yǔdiào zǔhé.\n② Lùyīn duìbǐ hòu fāxiàn le píngshí méi zhùyì de fāyīn mángqū.\n③ Měitiān jiānchí lǎngdú shíwǔ fēnzhōng kèwén mó ěrduo.",
+    "answerReading": "① Zhòngdiǎn liànxí le dì-èr shēng hé dì-sān shēng de yǔdiào zǔhé.\n② Lùyīn duìbǐ hòu fāxiàn le píngshí méi zhùyì de fāyīn mángqū.\n③ Měitiān jiānchí lǎngdú shíwǔ fēnzhōng kèwén mó ěrduo.",
     "answerTranslation": "第2声と第3声の組み合わせを重点的に練習しました。\n録音して比べたら普段気づかない癖を発見しました。\n毎日15分の音読を続けて耳を慣らしていきます。"
   },
   {
@@ -358,10 +358,10 @@ const QUESTIONS = [
     "no": 33,
     "category": "学習・成長",
     "question": "今天读了哪本书或哪篇文章？",
-    "questionPinyin": "Jīntiān dú le nǎ běn shū huò nǎ piān wénzhāng?",
+    "questionReading": "Jīntiān dú le nǎ běn shū huò nǎ piān wénzhāng?",
     "questionTranslation": "今日どの本や記事を読みましたか？",
     "answer": "① 读了一篇关于时间管理的心得文章。\n② 其中“要事第一”的观点深受启发。\n③ 准备把这个原则应用到明天的待办清单中。",
-    "answerPinyin": "① Dú le yì piān guānyú shíjiān guǎnlǐ de xīndé wénzhāng.\n② Qízhōng “yàoshì dì-yī” de guāndiǎn shēn shòu qǐfā.\n③ Zhǔnbèi bǎ zhè ge yuánzé yìngyòng dào míngtiān de dàibàn qīngdān zhōng.",
+    "answerReading": "① Dú le yì piān guānyú shíjiān guǎnlǐ de xīndé wénzhāng.\n② Qízhōng “yàoshì dì-yī” de guāndiǎn shēn shòu qǐfā.\n③ Zhǔnbèi bǎ zhè ge yuánzé yìngyòng dào míngtiān de dàibàn qīngdān zhōng.",
     "answerTranslation": "時間管理についてのノウハウ記事を1本読みました。\nその中の「最優先事項を最優先に」に感銘を受けました。\nこの原則を明日のToDoリストに応用します。"
   },
   {
@@ -369,10 +369,10 @@ const QUESTIONS = [
     "no": 34,
     "category": "学習・成長",
     "question": "今天看中文视频学到了什么表达？",
-    "questionPinyin": "Jīntiān kàn zhōngwén shìpín xuédào le shénme biǎodá?",
+    "questionReading": "Jīntiān kàn zhōngwén shìpín xuédào le shénme biǎodá?",
     "questionTranslation": "今日中国語動画を見てどんな表現を学びましたか？",
     "answer": "① 看短视频时学到了网络热词“绝绝子”的意思。\n② 觉得语言非常生动有趣，贴近年轻人生活。\n③ 把它记录在笔记本里，找机会和语伴交流。",
-    "answerPinyin": "① Kàn duǎnshìpín shí xuédào le wǎngluò rècí “juéjuézi” de yìsi.\n② Juéde yǔyán fēicháng shēngdòng yǒuqù, tiējìn niánqīngrén shēnghuó.\n③ Bǎ tā jìlù zài bǐjìběn lǐ, zhǎo jīhuì hé yǔbàn jiāoliú.",
+    "answerReading": "① Kàn duǎnshìpín shí xuédào le wǎngluò rècí “juéjuézi” de yìsi.\n② Juéde yǔyán fēicháng shēngdòng yǒuqù, tiējìn niánqīngrén shēnghuó.\n③ Bǎ tā jìlù zài bǐjìběn lǐ, zhǎo jīhuì hé yǔbàn jiāoliú.",
     "answerTranslation": "ショート動画でネット流行語「绝绝子（最高）」を学びました。\n言葉が生き生きとして若者のリアルを感じました。\nノートにメモして言語交換の時に使ってみます。"
   },
   {
@@ -380,10 +380,10 @@ const QUESTIONS = [
     "no": 35,
     "category": "学習・成長",
     "question": "今天在学习中遇到了什么瓶颈？",
-    "questionPinyin": "Jīntiān zài xuéxí zhōng yùdào le shénme píngjǐng?",
+    "questionReading": "Jīntiān zài xuéxí zhōng yùdào le shénme píngjǐng?",
     "questionTranslation": "今日勉強で行き詰まったことはありましたか？",
     "answer": "① 把字句和被字句的转换总是容易混淆。\n② 感觉语法规则有些复杂，稍微有点挫败感。\n③ 晚上查阅语法书，整理了三组典型例句。",
-    "answerPinyin": "① “Bǎ”zìjù hé “bèi”zìjù de zhuǎnhuàn zǒngshì róngyì hùnxiáo.\n② Gǎnjué yǔfǎ guīzé yǒuxiē fùzá, shāowēi yǒudiǎn cuòbàigǎn.\n③ Wǎnshang cháyuè yǔfǎshū, zhěnglǐ le sān zǔ diǎnxíng lìjù.",
+    "answerReading": "① “Bǎ”zìjù hé “bèi”zìjù de zhuǎnhuàn zǒngshì róngyì hùnxiáo.\n② Gǎnjué yǔfǎ guīzé yǒuxiē fùzá, shāowēi yǒudiǎn cuòbàigǎn.\n③ Wǎnshang cháyuè yǔfǎshū, zhěnglǐ le sān zǔ diǎnxíng lìjù.",
     "answerTranslation": "「把」構文と「被」構文の書き換えで混乱しました。\n文法が少し複雑に感じて少しもどかしかったです。\n夜に文法書を引き、3つの典型例文をまとめました。"
   },
   {
@@ -391,10 +391,10 @@ const QUESTIONS = [
     "no": 36,
     "category": "学習・成長",
     "question": "今天听了哪段中文播客或听力材料？",
-    "questionPinyin": "Jīntiān tīng le nǎ duàn zhōngwén bōkè huò tīnglì cáiliào?",
+    "questionReading": "Jīntiān tīng le nǎ duàn zhōngwén bōkè huò tīnglì cáiliào?",
     "questionTranslation": "今日どんな中国語ポッドキャストや音声を聴きましたか？",
     "answer": "① 洗碗时听了一期中文文化科普播客。\n② 语速适中，听懂了大约百分之八十。\n③ 听懂母语者的自然表达让我信心大增。",
-    "answerPinyin": "① Xǐwǎn shí tīng le yì qī zhōngwén wénhuà kēpǔ bōkè.\n② Yǔsù shìzhōng, tīngdǒng le dàyuē bǎifēnzhī bāshí.\n③ Tīngdǒng mǔyǔzhě de zìrán biǎodá ràng wǒ xìnxīn dàzēng.",
+    "answerReading": "① Xǐwǎn shí tīng le yì qī zhōngwén wénhuà kēpǔ bōkè.\n② Yǔsù shìzhōng, tīngdǒng le dàyuē bǎifēnzhī bāshí.\n③ Tīngdǒng mǔyǔzhě de zìrán biǎodá ràng wǒ xìnxīn dàzēng.",
     "answerTranslation": "皿洗い中に中国文化についてのポッドキャストを聴きました。\nスピードが丁度よく約8割聞き取れました。\nネイティブの自然な会話が理解できて自信がつきました。"
   },
   {
@@ -402,10 +402,10 @@ const QUESTIONS = [
     "no": 37,
     "category": "学習・成長",
     "question": "今天练习中文手写汉字了吗？",
-    "questionPinyin": "Jīntiān liànxí zhōngwén shǒuxiě hànzì le ma?",
+    "questionReading": "Jīntiān liànxí zhōngwén shǒuxiě hànzì le ma?",
     "questionTranslation": "今日中国語の漢字の書き取り練習をしましたか？",
     "answer": "① 在方格本上手写了二十个常用汉字。\n② 笔尖划过纸面的感觉让人心情平静。\n③ 以后写日记时也尝试用铅笔手写一遍。",
-    "answerPinyin": "① Zài fānggéběn shang shǒuxiě le èrshí gè chángyòng hànzì.\n② Bǐjiān huàguò zhǐmiàn de gǎnjué ràng rén xīnjíng píngjìng.\n③ Yǐhòu xiě rìjì shí yě chángshì yòng qiānbǐ shǒuxiě yí biàn.",
+    "answerReading": "① Zài fānggéběn shang shǒuxiě le èrshí gè chángyòng hànzì.\n② Bǐjiān huàguò zhǐmiàn de gǎnjué ràng rén xīnjíng píngjìng.\n③ Yǐhòu xiě rìjì shí yě chángshì yòng qiānbǐ shǒuxiě yí biàn.",
     "answerTranslation": "マス目ノートに常用漢字を20文字手書きしました。\nペン先が紙を走る感触に心がとても落ち着きました。\n今後は日記も一度鉛筆で手書きしてみます。"
   },
   {
@@ -413,10 +413,10 @@ const QUESTIONS = [
     "no": 38,
     "category": "学習・成長",
     "question": "学习中文给你带来了什么新的视角？",
-    "questionPinyin": "Xuéxí zhōngwén gěi nǐ dàilái le shénme xīn de shìjiǎo?",
+    "questionReading": "Xuéxí zhōngwén gěi nǐ dàilái le shénme xīn de shìjiǎo?",
     "questionTranslation": "中国語の学習はどんな新しい視点をもたらしましたか？",
     "answer": "① 了解到了汉字造字背后的文化智慧。\n② 发现中日汉字字义的微妙异同非常有趣。\n③ 语言不仅是工具，更是一扇了解世界的窗户。",
-    "answerPinyin": "① Liǎojiě dào le hànzì zàozì bèihòu de wénhuà zhìhuì.\n② Fāxiàn zhōng-rì hànzì zìyì de wēimiào yìtóng fēicháng yǒuqù.\n③ Yǔyán bùjǐn shì gōngjù, gèng shì yí shàn liǎojiě shìjiè de chuānghu.",
+    "answerReading": "① Liǎojiě dào le hànzì zàozì bèihòu de wénhuà zhìhuì.\n② Fāxiàn zhōng-rì hànzì zìyì de wēimiào yìtóng fēicháng yǒuqù.\n③ Yǔyán bùjǐn shì gōngjù, gèng shì yí shàn liǎojiě shìjiè de chuānghu.",
     "answerTranslation": "漢字の成り立ちの背景にある文化的知恵を知りました。\n日中の漢字のニュアンスの違いがとても興味深いです。\n言葉は単なる道具ではなく世界を知る窓だと実感します。"
   },
   {
@@ -424,10 +424,10 @@ const QUESTIONS = [
     "no": 39,
     "category": "学習・成長",
     "question": "今天是如何挤出时间学习的？",
-    "questionPinyin": "Jīntiān shì rúhé jǐchū shíjiān xuéxí de?",
+    "questionReading": "Jīntiān shì rúhé jǐchū shíjiān xuéxí de?",
     "questionTranslation": "今日どのように学習時間を捻出しましたか？",
     "answer": "① 早上提早二十分钟起床用来读中文。\n② 晨读时头脑最清醒，吸收效率特别好。\n③ 坚持微小习惯的力量能聚沙成塔。",
-    "answerPinyin": "① Zǎoshang tízǎo èrshí fēnzhōng qǐchuáng yòng lái dú zhōngwén.\n② Chéndú shí tóunǎo zuì qīngxǐng, xīshōu xiàolǜ tèbié hǎo.\n③ Jiānchí wēixiǎo xíguàn de lìliang néng jùshā-chéngtǎ.",
+    "answerReading": "① Zǎoshang tízǎo èrshí fēnzhōng qǐchuáng yòng lái dú zhōngwén.\n② Chéndú shí tóunǎo zuì qīngxǐng, xīshōu xiàolǜ tèbié hǎo.\n③ Jiānchí wēixiǎo xíguàn de lìliang néng jùshā-chéngtǎ.",
     "answerTranslation": "朝20分早起きして中国語のリーディングをしました。\n朝の読書は頭がクリアで吸収効率が抜群でした。\n小さな習慣を積み重ねることが力になります。"
   },
   {
@@ -435,10 +435,10 @@ const QUESTIONS = [
     "no": 40,
     "category": "学習・成長",
     "question": "本月中文学习的目标是什么？",
-    "questionPinyin": "Běnyuè zhōngwén xuéxí de mùbiāo shì shénme?",
+    "questionReading": "Běnyuè zhōngwén xuéxí de mùbiāo shì shénme?",
     "questionTranslation": "今月の中国語学習目標は何ですか？",
     "answer": "① 本月目标是完成三十篇3行中国語日記。\n② 只要每天前进一步，就不会觉得有压力。\n③ 今天完成打卡后，离目标又近了一步。",
-    "answerPinyin": "① Běnyuè mùbiāo shì wánchéng sānshí piān sān-háng zhōngwén rìjì.\n② Zhǐyào měitiān qiánjìn yí bù, jiù bú huì juéde yǒu yālì.\n③ Jīntiān wánchéng dǎkǎ hòu, lí mùbiāo yòu jìn le yí bù.",
+    "answerReading": "① Běnyuè mùbiāo shì wánchéng sānshí piān sān-háng zhōngwén rìjì.\n② Zhǐyào měitiān qiánjìn yí bù, jiù bú huì juéde yǒu yālì.\n③ Jīntiān wánchéng dǎkǎ hòu, lí mùbiāo yòu jìn le yí bù.",
     "answerTranslation": "今月の目標は3行日記を30本書き上げることです。\n毎日一歩ずつ進めばプレッシャーも感じません。\n今日の記入を終えて目標へまた一歩近づきました。"
   },
   {
@@ -446,10 +446,10 @@ const QUESTIONS = [
     "no": 41,
     "category": "趣味・エンタメ",
     "question": "最近在追什么电视剧或动漫？",
-    "questionPinyin": "Zuìjìn zài zhuī shénme diànshìjù huò dòngmàn?",
+    "questionReading": "Zuìjìn zài zhuī shénme diànshìjù huò dòngmàn?",
     "questionTranslation": "最近どんなドラマやアニメにハマっていますか？",
     "answer": "① 最近在看一部很有名的中文古装悬疑剧。\n② 剧情跌宕起伏，服化道也十分考究精致。\n③ 今晚打算再看一集放松一下。",
-    "answerPinyin": "① Zuìjìn zài kàn yí bù hěn yǒumíng de zhōngwén gǔzhuāng xuányíjù.\n② Jùqíng diēdàng-qǐfú, fúhuàdào yě shífēn kǎojiu jīngzhì.\n③ Jīnwǎn dǎsuàn zài kàn yì jí fàngsōng yíxià.",
+    "answerReading": "① Zuìjìn zài kàn yí bù hěn yǒumíng de zhōngwén gǔzhuāng xuányíjù.\n② Jùqíng diēdàng-qǐfú, fúhuàdào yě shífēn kǎojiu jīngzhì.\n③ Jīnwǎn dǎsuàn zài kàn yì jí fàngsōng yíxià.",
     "answerTranslation": "最近話題の中国時代劇サスペンスを観ています。\nストーリーがスリリングで衣装や美術も洗練されています。\n今夜も1話観てリラックスするつもりです。"
   },
   {
@@ -457,10 +457,10 @@ const QUESTIONS = [
     "no": 42,
     "category": "趣味・エンタメ",
     "question": "今天听了哪首歌？",
-    "questionPinyin": "Jīntiān tīng le nǎ shǒu gē?",
+    "questionReading": "Jīntiān tīng le nǎ shǒu gē?",
     "questionTranslation": "今日どの曲を聴きましたか？",
     "answer": "① 听了一首周杰伦的经典慢歌《晴天》。\n② 熟悉的旋律勾起了青春时代的纯真回忆。\n③ 我把这首歌加入了我的日常单曲循环歌单。",
-    "answerPinyin": "① Tīng le yì shǒu Zhōu Jiélún de jīngdiǎn màngē “Qíngtiān”.\n② Shúxī de xuánlǜ gōuqǐ le qīngchūn shídài de chúnzhēn huíyì.\n③ Wǒ bǎ zhè shǒu gē jiārù le wǒ de rìcháng dānqū xúnhuán gēdān.",
+    "answerReading": "① Tīng le yì shǒu Zhōu Jiélún de jīngdiǎn màngē “Qíngtiān”.\n② Shúxī de xuánlǜ gōuqǐ le qīngchūn shídài de chúnzhēn huíyì.\n③ Wǒ bǎ zhè shǒu gē jiārù le wǒ de rìcháng dānqū xúnhuán gēdān.",
     "answerTranslation": "周杰倫の往年の名バラード『晴天』を聴きました。\n懐かしいメロディに青春の思い出がよみがえりました。\nこの曲を普段のリピート再生リストに追加しました。"
   },
   {
@@ -468,10 +468,10 @@ const QUESTIONS = [
     "no": 43,
     "category": "趣味・エンタメ",
     "question": "最近拍了一张什么满意的照片？",
-    "questionPinyin": "Zuìjìn pāi le yì zhāng shénme mǎnyì de zhàopiàn?",
+    "questionReading": "Zuìjìn pāi le yì zhāng shénme mǎnyì de zhàopiàn?",
     "questionTranslation": "最近どんなお気に入りの写真を撮りましたか？",
     "answer": "① 傍晚在天桥上拍到了壮丽的粉紫色晚霞。\n② 大自然的光影变化让人叹为观止。\n③ 我把这张照片设为了手机的壁纸。",
-    "answerPinyin": "① Bàngwǎn zài tiānqiáo shang pāidào le zhuànglì de fěnzǐsè wǎnxiá.\n② Dàzìrán de guāngyǐng biànhuà ràng rén tànwéiguānzhǐ.\n③ Wǒ bǎ zhè zhāng zhàopiàn shè wéi le shǒujī de bìzhǐ.",
+    "answerReading": "① Bàngwǎn zài tiānqiáo shang pāidào le zhuànglì de fěnzǐsè wǎnxiá.\n② Dàzìrán de guāngyǐng biànhuà ràng rén tànwéiguānzhǐ.\n③ Wǒ bǎ zhè zhāng zhàopiàn shè wéi le shǒujī de bìzhǐ.",
     "answerTranslation": "夕方歩道橋の上から見事な紫の夕焼けを撮りました。\n大自然の光と影のグラデーションに息を呑みました。\nこの写真をスマートフォンの壁紙に設定しました。"
   },
   {
@@ -479,10 +479,10 @@ const QUESTIONS = [
     "no": 44,
     "category": "趣味・エンタメ",
     "question": "今天看了什么有趣的电影或视频？",
-    "questionPinyin": "Jīntiān kàn le shénme yǒuqù de diànyǐng huò shìpín?",
+    "questionReading": "Jīntiān kàn le shénme yǒuqù de diànyǐng huò shìpín?",
     "questionTranslation": "今日どんな面白い映画や動画を観ましたか？",
     "answer": "① 午餐时看了一个介绍大熊猫日常生活的纪录短片。\n② 熊猫滚来滚去的样子实在太治愈了。\n③ 周末想去电影院看一部新上映的喜剧片。",
-    "answerPinyin": "① Wǔcān shí kàn le yí gè jièshào dàxióngmāo rìcháng shēnghuó de jìlù duǎnpiàn.\n② Xióngmāo gǔnlái-gǔnqù de yàngzi shízài tài zhìyù le.\n③ Zhōumò xiǎng qù diànyǐngyuàn kàn yí bù xīn shàngyìng de xǐjùpiàn.",
+    "answerReading": "① Wǔcān shí kàn le yí gè jièshào dàxióngmāo rìcháng shēnghuó de jìlù duǎnpiàn.\n② Xióngmāo gǔnlái-gǔnqù de yàngzi shízài tài zhìyù le.\n③ Zhōumò xiǎng qù diànyǐngyuàn kàn yí bù xīn shàngyìng de xǐjùpiàn.",
     "answerTranslation": "お昼にパンダの日常を紹介する記録動画を観ました。\nゴロゴロ転がるパンダの姿にとても癒やされました。\n週末は映画館で公開中のコメディ映画を観たいです。"
   },
   {
@@ -490,10 +490,10 @@ const QUESTIONS = [
     "no": 45,
     "category": "趣味・エンタメ",
     "question": "你平时喜欢做手工或画画吗？",
-    "questionPinyin": "Nǐ píngshí xǐhuan zuò shǒugōng huò huàhuà ma?",
+    "questionReading": "Nǐ píngshí xǐhuan zuò shǒugōng huò huàhuà ma?",
     "questionTranslation": "普段手芸やイラストを描くのは好きですか？",
     "answer": "① 闲暇时我喜欢涂色本和水彩插画。\n② 沉浸在色彩的世界里能让人忘却烦恼。\n③ 打算买一套新的画笔尝试画水彩风景。",
-    "answerPinyin": "① Xiánxiá shí wǒ xǐhuan túsèběn hé shuǐcǎi chāhuà.\n② Chénjìn zài sècǎi de shìjiè lǐ néng ràng rén wàngquè fánnǎo.\n③ Dǎsuàn mǎi yí tào xīn de huàbǐ chángshì huà shuǐcǎi fēngjǐng.",
+    "answerReading": "① Xiánxiá shí wǒ xǐhuan túsèběn hé shuǐcǎi chāhuà.\n② Chénjìn zài sècǎi de shìjiè lǐ néng ràng rén wàngquè fánnǎo.\n③ Dǎsuàn mǎi yí tào xīn de huàbǐ chángshì huà shuǐcǎi fēngjǐng.",
     "answerTranslation": "スキマ時間に塗り絵や水彩イラストを描くのが好きです。\n色彩の世界に没頭すると日頃の悩みを忘れられます。\n新しい絵筆を買って風景画に挑戦したいです。"
   },
   {
@@ -501,10 +501,10 @@ const QUESTIONS = [
     "no": 46,
     "category": "趣味・エンタメ",
     "question": "今天玩了什么游戏或解压活动？",
-    "questionPinyin": "Jīntiān wán le shénme yóuxì huò jiěyā huódòng?",
+    "questionReading": "Jīntiān wán le shénme yóuxì huò jiěyā huódòng?",
     "questionTranslation": "今日どんなゲームや気晴らしをしましたか？",
     "answer": "① 睡前玩了二十分钟益智消消乐游戏。\n② 连击消除的声音让人感到十分解压。\n③ 控制好游戏时间，不影响正常睡眠。",
-    "answerPinyin": "① Shuìqián wán le èrshí fēnzhōng yìzhì xiāoxiāolè yóuxì.\n② Liánjī xiāochú de shēngyīn ràng rén gǎndào shífēn jiěyā.\n③ Kòngzhì hǎo yóuxì shíjiān, bù yǐngxiǎng zhèngcháng shuìmián.",
+    "answerReading": "① Shuìqián wán le èrshí fēnzhōng yìzhì xiāoxiāolè yóuxì.\n② Liánjī xiāochú de shēngyīn ràng rén gǎndào shífēn jiěyā.\n③ Kòngzhì hǎo yóuxì shíjiān, bù yǐngxiǎng zhèngcháng shuìmián.",
     "answerTranslation": "寝る前にパズルゲームを20分ほどプレイしました。\nコンボが決まる音がとても爽快でストレス発散になりました。\n睡眠に響かないようプレイ時間を適切に管理します。"
   },
   {
@@ -512,10 +512,10 @@ const QUESTIONS = [
     "no": 47,
     "category": "趣味・エンタメ",
     "question": "最近种了什么花草绿植吗？",
-    "questionPinyin": "Zuìjìn zhòng le shénme huācǎo lǜzhí ma?",
+    "questionReading": "Zuìjìn zhòng le shénme huācǎo lǜzhí ma?",
     "questionTranslation": "最近どんな植物や花を育てていますか？",
     "answer": "① 窗台上的多肉植物长出了小巧的新嫩芽。\n② 绿油油的生机为房间增添了不少活力。\n③ 按照说明定期给它喷水晒太阳。",
-    "answerPinyin": "① Chuāngtái shang de duōròu zhíwù zhǎngchū le xiǎoqiǎo de xīn nènyá.\n② Lǜyóuyóu de shēngjī wèi fángjiān zēngtiān le bùshǎo huólì.\n③ Ànzhào shuōmíng dìngqī gěi tā pènshuǐ shài tàiyáng.",
+    "answerReading": "① Chuāngtái shang de duōròu zhíwù zhǎngchū le xiǎoqiǎo de xīn nènyá.\n② Lǜyóuyóu de shēngjī wèi fángjiān zēngtiān le bùshǎo huólì.\n③ Ànzhào shuōmíng dìngqī gěi tā pènshuǐ shài tàiyáng.",
     "answerTranslation": "窓辺の多肉植物から小さく瑞々しい新芽が出ました。\nみずみずしい緑が部屋に活気を与えてくれます。\n説明書通りに定期的に霧吹きをして日光に当てます。"
   },
   {
@@ -523,10 +523,10 @@ const QUESTIONS = [
     "no": 48,
     "category": "趣味・エンタメ",
     "question": "最近有没有去咖啡馆看书或发呆？",
-    "questionPinyin": "Zuìjìn yǒu méiyǒu qù kāfēiguǎn kànshū huò fādāi?",
+    "questionReading": "Zuìjìn yǒu méiyǒu qù kāfēiguǎn kànshū huò fādāi?",
     "questionTranslation": "最近カフェで読書やのんびり過ごしましたか？",
     "answer": "① 周末在街角安静的咖啡馆坐了一下午。\n② 伴着咖啡香翻阅杂志，感觉时光很慢。\n③ 这种独处的时间让内心得到了充分充电。",
-    "answerPinyin": "① Zhōumò zài jiējiǎo ānjìng de kāfēiguǎn zuò le yí xiàwǔ.\n② Bànzhe kāfēixiāng fānyuè zázhì, gǎnjué shíguāng hěn màn.\n③ Zhè zhǒng dúchǔ de shíjiān ràng nèixīn dédào le chōngfèn chōngdiàn.",
+    "answerReading": "① Zhōumò zài jiējiǎo ānjìng de kāfēiguǎn zuò le yí xiàwǔ.\n② Bànzhe kāfēixiāng fānyuè zázhì, gǎnjué shíguāng hěn màn.\n③ Zhè zhǒng dúchǔ de shíjiān ràng nèixīn dédào le chōngfèn chōngdiàn.",
     "answerTranslation": "週末に街角の静かなカフェで午後をのんびり過ごしました。\nコーヒーの香りに包まれて雑誌をめくり贅沢な時間でした。\nこういう一人の時間が心の良いエネルギー充電になります。"
   },
   {
@@ -534,10 +534,10 @@ const QUESTIONS = [
     "no": 49,
     "category": "趣味・エンタメ",
     "question": "最近买到了什么心仪的文具或杂货？",
-    "questionPinyin": "Zuìjìn mǎidào le shénme xīnyí de wénjù huò záhuò?",
+    "questionReading": "Zuìjìn mǎidào le shénme xīnyí de wénjù huò záhuò?",
     "questionTranslation": "最近どんな気に入った文房具や雑貨を買いましたか？",
     "answer": "① 买了一支书写极其顺滑的复古钢笔。\n② 漂亮的墨水颜色让人更有练字的动力。\n③ 打算用这支笔专门用来写中文日记。",
-    "answerPinyin": "① Mǎi le yì zhī shūxiě jíqí shùnhuá de fùgǔ gāngbǐ.\n② Piàoliang de mòshuǐ yánsè ràng rén gèng yǒu liànzì de dònglì.\n③ Dǎsuàn yòng zhè zhī bǐ zhuānmén yòng lái xiě zhōngwén rìjì.",
+    "answerReading": "① Mǎi le yì zhī shūxiě jíqí shùnhuá de fùgǔ gāngbǐ.\n② Piàoliang de mòshuǐ yánsè ràng rén gèng yǒu liànzì de dònglì.\n③ Dǎsuàn yòng zhè zhī bǐ zhuānmén yòng lái xiě zhōngwén rìjì.",
     "answerTranslation": "書き心地がとても滑らかなレトロ万年筆を買いました。\n綺麗なインク色のおかげで文字を書く意欲が高まります。\nこのペンを中国語日記専用にして愛用していきます。"
   },
   {
@@ -545,10 +545,10 @@ const QUESTIONS = [
     "no": 50,
     "category": "趣味・エンタメ",
     "question": "如果有半天自由时间，你最想做什么爱好？",
-    "questionPinyin": "Rúguǒ yǒu bàntiān zìyóu shíjiān, nǐ zuì xiǎng zuò shénme àihào?",
+    "questionReading": "Rúguǒ yǒu bàntiān zìyóu shíjiān, nǐ zuì xiǎng zuò shénme àihào?",
     "questionTranslation": "もし半日自由な時間があればどんな趣味をしたいですか？",
     "answer": "① 我想带上相机去老街巷漫无目的地扫街拍照。\n② 捕捉日常生活中的烟火气和光影故事。\n③ 这个周六下午就去践行这个想法。",
-    "answerPinyin": "① Wǒ xiǎng dàishang xiàngjī qù lǎojiēxiàng mànwúmùdì de sǎojiē pāizhào.\n② Bǔzhuō rìcháng shēnghuó zhōng de yānhuǒqì hé guāngyǐng gùshi.\n③ Zhè ge zhōuliù xiàwǔ jiù qù jiànxíng zhè ge xiǎngfǎ.",
+    "answerReading": "① Wǒ xiǎng dàishang xiàngjī qù lǎojiēxiàng mànwúmùdì de sǎojiē pāizhào.\n② Bǔzhuō rìcháng shēnghuó zhōng de yānhuǒqì hé guāngyǐng gùshi.\n③ Zhè ge zhōuliù xiàwǔ jiù qù jiànxíng zhè ge xiǎngfǎ.",
     "answerTranslation": "カメラを持って古い路地裏を気の向くまま撮影したいです。\n日常の生活感や光と影の物語を切り取りたいです。\n今週の土曜の午後に早速実行してみます。"
   },
   {
@@ -556,10 +556,10 @@ const QUESTIONS = [
     "no": 51,
     "category": "感情・マインド",
     "question": "今天最让你感到开心的一瞬间是什么？",
-    "questionPinyin": "Jīntiān zuì ràng nǐ gǎndào kāixīn de yí shùnjiān shì shénme?",
+    "questionReading": "Jīntiān zuì ràng nǐ gǎndào kāixīn de yí shùnjiān shì shénme?",
     "questionTranslation": "今日一番嬉しかった瞬間は何ですか？",
     "answer": "① 收到朋友突然寄来的一盒手作饼干。\n② 感受到了被惦记的温暖，心里甜甜的。\n③ 马上发了一条语音消息表达诚挚的感谢。",
-    "answerPinyin": "① Shōudào péngyou tūrán jìlái de yì hé shǒuzuò bǐnggān.\n② Gǎnshòu dào le bèi diànjì de wēnnuǎn, xīnlǐ tiántián de.\n③ Mǎshàng fā le yì tiáo yǔyīn xiāoxi biǎodá chéngzhì de gǎnxiè.",
+    "answerReading": "① Shōudào péngyou tūrán jìlái de yì hé shǒuzuò bǐnggān.\n② Gǎnshòu dào le bèi diànjì de wēnnuǎn, xīnlǐ tiántián de.\n③ Mǎshàng fā le yì tiáo yǔyīn xiāoxi biǎodá chéngzhì de gǎnxiè.",
     "answerTranslation": "友人から手作りクッキーのサプライズが届きました。\n気にかけてくれる温かさを実感し心が満たされました。\nすぐにボイスメッセージで心からの感謝を伝えました。"
   },
   {
@@ -567,10 +567,10 @@ const QUESTIONS = [
     "no": 52,
     "category": "感情・マインド",
     "question": "今天感到焦虑或紧张了吗？",
-    "questionPinyin": "Jīntiān gǎndào jiāolǜ huò jǐnzhāng le ma?",
+    "questionReading": "Jīntiān gǎndào jiāolǜ huò jǐnzhāng le ma?",
     "questionTranslation": "今日不安やプレッシャーを感じましたか？",
     "answer": "① 在大团队面前发言前手心微微出汗。\n② 做了三次深呼吸后，语调逐渐平稳下来。\n③ 允许自己紧张，并学着与不安平和共处。",
-    "answerPinyin": "① Zài dà tuánduì miànqián fāyán qián shǒuxīn wēiwēi chūhàn.\n② Zuò le sān cì shēnhūxī hòu, yǔdiào zhújiàn píngwěn xiàlái.\n③ Yǔnxǔ zìjǐ jǐnzhāng, bìng xuézhe yǔ bù'ān pínghé gòngchǔ.",
+    "answerReading": "① Zài dà tuánduì miànqián fāyán qián shǒuxīn wēiwēi chūhàn.\n② Zuò le sān cì shēnhūxī hòu, yǔdiào zhújiàn píngwěn xiàlái.\n③ Yǔnxǔ zìjǐ jǐnzhāng, bìng xuézhe yǔ bù'ān pínghé gòngchǔ.",
     "answerTranslation": "大勢の前で発言する直前に手に汗を握りました。\n深呼吸を3回すると次第に声が落ち着きました。\n緊張を受け入れ穏やかに向き合う姿勢を身につけます。"
   },
   {
@@ -578,10 +578,10 @@ const QUESTIONS = [
     "no": 53,
     "category": "感情・マインド",
     "question": "今天对自己最满意的一点是什么？",
-    "questionPinyin": "Jīntiān duì zìjǐ zuì mǎnyì de yì diǎn shì shénme?",
+    "questionReading": "Jīntiān duì zìjǐ zuì mǎnyì de yì diǎn shì shénme?",
     "questionTranslation": "今日自分を一番褒めたい点は何ですか？",
     "answer": "① 哪怕工作很忙，依然抽空练习了半小时中文。\n② 履行了对自己的承诺，觉得自律的自己很酷。\n③ 给自己准备一份小甜点作为坚持的奖励。",
-    "answerPinyin": "① Nǎpà gōngzuò hěn máng, yīrán chōukòng liànxí le bàn xiǎoshí zhōngwén.\n② Lǚxíng le duì zìjǐ de chéngnuò, juéde zìlǜ de zìjǐ hěn kù.\n③ Gěi zìjǐ zhǔnbèi yí fèn xiǎotiándiǎn zuòwéi jiānchí de jiǎnglì.",
+    "answerReading": "① Nǎpà gōngzuò hěn máng, yīrán chōukòng liànxí le bàn xiǎoshí zhōngwén.\n② Lǚxíng le duì zìjǐ de chéngnuò, juéde zìlǜ de zìjǐ hěn kù.\n③ Gěi zìjǐ zhǔnbèi yí fèn xiǎotiándiǎn zuòwéi jiānchí de jiǎnglì.",
     "answerTranslation": "多忙の中でも30分の中国語学習をやり抜きました。\n自分との約束を守りストイックな自分を誇らしく思いました。\n継続のご褒美に小さなスイーツを楽しみました。"
   },
   {
@@ -589,10 +589,10 @@ const QUESTIONS = [
     "no": 54,
     "category": "感情・マインド",
     "question": "今天有什么事情让你感到遗憾吗？",
-    "questionPinyin": "Jīntiān yǒu shénme shìqing ràng nǐ gǎndào yíhàn ma?",
+    "questionReading": "Jīntiān yǒu shénme shìqing ràng nǐ gǎndào yíhàn ma?",
     "questionTranslation": "今日何か心残りや反省はありましたか？",
     "answer": "① 因为赶时间，早上回复信息时语气稍显急躁。\n② 事后回想起来觉得有些欠考虑。\n③ 随后真诚地追加了一条说明，化解了误会。",
-    "answerPinyin": "① Yīnwèi gǎn shíjiān, zǎoshang huífù xiāoxi shí yǔqì shāo xiǎn jízào.\n② Shìhòu huíxiǎng qǐlái juéde yǒuxiē qiàn kǎolǜ.\n③ Suíhòu zhēnchéng de zhuījiā le yì tiáo shuōmíng, huàjiě le wùhuì.",
+    "answerReading": "① Yīnwèi gǎn shíjiān, zǎoshang huífù xiāoxi shí yǔqì shāo xiǎn jízào.\n② Shìhòu huíxiǎng qǐlái juéde yǒuxiē qiàn kǎolǜ.\n③ Suíhòu zhēnchéng de zhuījiā le yì tiáo shuōmíng, huàjiě le wùhuì.",
     "answerTranslation": "急いでいて朝の返信の言葉遣いが少しぶっきらぼうでした。\n後から振り返って少し配慮が足りなかったと反省しました。\n丁寧に追伸を送りわだかまりを解きました。"
   },
   {
@@ -600,10 +600,10 @@ const QUESTIONS = [
     "no": 55,
     "category": "感情・マインド",
     "question": "今天感受到了哪些微小的善意？",
-    "questionPinyin": "Jīntiān gǎnshòu dào le nǎxiē wēixiǎo de shànyì?",
+    "questionReading": "Jīntiān gǎnshòu dào le nǎxiē wēixiǎo de shànyì?",
     "questionTranslation": "今日どんな些細な優しさに触れましたか？",
     "answer": "① 进电梯时，前面的人特意按住开门键等我。\n② 一个微小的举动让人一天都倍感温馨。\n③ 我以后也要多为他人按住电梯门。",
-    "answerPinyin": "① Jìn diàntī shí, qiánmiàn de rén tèyì ànzhù kāiménjiàn děng wǒ.\n② Yí gè wēixiǎo de jǔdòng ràng rén yì tiān dōu bèigǎn wēnxīn.\n③ Wǒ yǐhòu yě yào duō wèi tārén ànzhù diàntīmén.",
+    "answerReading": "① Jìn diàntī shí, qiánmiàn de rén tèyì ànzhù kāiménjiàn děng wǒ.\n② Yí gè wēixiǎo de jǔdòng ràng rén yì tiān dōu bèigǎn wēnxīn.\n③ Wǒ yǐhòu yě yào duō wèi tārén ànzhù diàntīmén.",
     "answerTranslation": "エレベーターで前の人が開ボタンを押して待ってくれました。\n小さな思いやりに一日中温かい気持ちでいられました。\n自分も積極的にエレベーターで気配りをします。"
   },
   {
@@ -611,10 +611,10 @@ const QUESTIONS = [
     "no": 56,
     "category": "感情・マインド",
     "question": "今天情绪低落时是如何调节的？",
-    "questionPinyin": "Jīntiān qíngxù dīluò shí shì rúhé tiáojié de?",
+    "questionReading": "Jīntiān qíngxù dīluò shí shì rúhé tiáojié de?",
     "questionTranslation": "今日落ち込んだ時どのように気持ちを切り替えましたか？",
     "answer": "① 傍晚戴上耳机去公园绕着湖边快走了三十分钟。\n② 出了汗吹着晚风，积压的情绪烟消云散。\n③ 运动确实是调节心情最有效且健康的良药。",
-    "answerPinyin": "① Bàngwǎn dàishang ěrjī qù gōngyuán ràozhe húbiān kuàizǒu le sānshí fēnzhōng.\n② Chū le hàn chuīzhe wǎnfēng, jīyā de qíngxù yānxiāo-yúnsàn.\n③ Yùndòng quèshí shì tiáojié xīnjíng zuì yǒuxiào qiě jiànkāng de liángyào.",
+    "answerReading": "① Bàngwǎn dàishang ěrjī qù gōngyuán ràozhe húbiān kuàizǒu le sānshí fēnzhōng.\n② Chū le hàn chuīzhe wǎnfēng, jīyā de qíngxù yānxiāo-yúnsàn.\n③ Yùndòng quèshí shì tiáojié xīnjíng zuì yǒuxiào qiě jiànkāng de liángyào.",
     "answerTranslation": "夕方イヤホンをして公園の湖畔を30分早歩きしました。\n汗をかいて夜風を浴びるとモヤモヤが一気に晴れました。\n運動は気分転換にとって最高の特効薬だと実感しました。"
   },
   {
@@ -622,10 +622,10 @@ const QUESTIONS = [
     "no": 57,
     "category": "感情・マインド",
     "question": "今天对什么事情心怀感激？",
-    "questionPinyin": "Jīntiān duì shénme shìqing xīnhuái gǎnjī?",
+    "questionReading": "Jīntiān duì shénme shìqing xīnhuái gǎnjī?",
     "questionTranslation": "今日どんなことに感謝の気持ちが湧きましたか？",
     "answer": "① 感激家人一大早为我煮了一碗热气腾腾的汤。\n② 平凡生活里的照顾才是最珍贵的幸福。\n③ 我给家人切了一盘水果作为感恩的回馈。",
-    "answerPinyin": "① Gǎnjī jiārén yí dà zǎo wèi wǒ zhǔ le yì wǎn rèqì téngténg de tāng.\n② Píngfán shēnghuó lǐ de zhàogù cái shì zuì zhēnguì de xìngfú.\n③ Wǒ gěi jiārén qiē le yì pán shuǐguǒ zuòwéi gǎn'ēn de huíkuì.",
+    "answerReading": "① Gǎnjī jiārén yí dà zǎo wèi wǒ zhǔ le yì wǎn rèqì téngténg de tāng.\n② Píngfán shēnghuó lǐ de zhàogù cái shì zuì zhēnguì de xìngfú.\n③ Wǒ gěi jiārén qiē le yì pán shuǐguǒ zuòwéi gǎn'ēn de huíkuì.",
     "answerTranslation": "早朝から温かいスープを作ってくれた家族に感謝しました。\n何気ない日々の支えこそが一番尊い幸せです。\nお礼に果物を切って家族と一緒に食べました。"
   },
   {
@@ -633,10 +633,10 @@ const QUESTIONS = [
     "no": 58,
     "category": "感情・マインド",
     "question": "今天放下了什么执念或烦恼？",
-    "questionPinyin": "Jīntiān fàngxià le shénme zhíniàn huò fánnǎo?",
+    "questionReading": "Jīntiān fàngxià le shénme zhíniàn huò fánnǎo?",
     "questionTranslation": "今日どんなこだわりや悩みを手放せましたか？",
     "answer": "① 接受了一件无法完全由自己掌控的事情的结果。\n② 不再过分苛求完美，心情瞬间轻盈了起来。\n③ 把宝贵的时间和精力集中在当下能做的事情上。",
-    "answerPinyin": "① Jiēshòu le yí jiàn wúfǎ wánquán yóu zìjǐ zhǎngkòng de shìqing de jiéguǒ.\n② Bú zài guòfèn kēqiú wánměi, xīnjíng shùnjiān qīngyíng le qǐlái.\n③ Bǎ bǎoguì de shíjiān hé jīnglì jízhōng zài dāngxià néng zuò de shìqing shang.",
+    "answerReading": "① Jiēshòu le yí jiàn wúfǎ wánquán yóu zìjǐ zhǎngkòng de shìqing de jiéguǒ.\n② Bú zài guòfèn kēqiú wánměi, xīnjíng shùnjiān qīngyíng le qǐlái.\n③ Bǎ bǎoguì de shíjiān hé jīnglì jízhōng zài dāngxià néng zuò de shìqing shang.",
     "answerTranslation": "自分の力では変えられない結果を受け入れました。\n完璧を求めすぎないことで肩の荷がスッと降りました。\n今自分ができることに注力していきます。"
   },
   {
@@ -644,10 +644,10 @@ const QUESTIONS = [
     "no": 59,
     "category": "感情・マインド",
     "question": "今天有没有哪句话触动了你的心？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu nǎ jù huà chùdòng le nǐ de xīn?",
+    "questionReading": "Jīntiān yǒu méiyǒu nǎ jù huà chùdòng le nǐ de xīn?",
     "questionTranslation": "今日どんな言葉が心に刺さりましたか？",
     "answer": "① 读到了“日拱一卒，功不唐捐”这句话。\n② 提醒自己在漫长的学习路上不必急于求成。\n③ 把它工整地抄写在台历的显眼位置。",
-    "answerPinyin": "① Dúdào le “rì gǒng yì zú, gōng bù táng juān” zhè jù huà.\n② Tíxǐng zìjǐ zài màncháng de xuéxí lùshang búbì jíyú-qiúchéng.\n③ Bǎ tā gōngzhěng de chāoxiě zài táilì de xiǎnyǎn wèizhi.",
+    "answerReading": "① Dúdào le “rì gǒng yì zú, gōng bù táng juān” zhè jù huà.\n② Tíxǐng zìjǐ zài màncháng de xuéxí lùshang búbì jíyú-qiúchéng.\n③ Bǎ tā gōngzhěng de chāoxiě zài táilì de xiǎnyǎn wèizhi.",
     "answerTranslation": "「日々歩めば努力は決して無駄にならない」という言葉に触れました。\n焦らず着実に進めばいいのだと勇気づけられました。\n卓上カレンダーの見えやすい位置に清書しました。"
   },
   {
@@ -655,10 +655,10 @@ const QUESTIONS = [
     "no": 60,
     "category": "感情・マインド",
     "question": "今晚入睡前想对自己说一句什么鼓励的话？",
-    "questionPinyin": "Jīnwǎn rùshuì qián xiǎng duì zìjǐ shuō yí jù shénme gǔlì de huà?",
+    "questionReading": "Jīnwǎn rùshuì qián xiǎng duì zìjǐ shuō yí jù shénme gǔlì de huà?",
     "questionTranslation": "今晩寝る前に自分へどんな励ましをかけたいですか？",
     "answer": "① “今天你也非常认真地生活了，辛苦啦！”\n② 给予自己充分的肯定能换来一夜好梦。\n③ 闭上眼睛，微笑着迎接美好的明天。",
-    "answerPinyin": "① “Jīntiān nǐ yě fēicháng rènzhēn de shēnghuó le, xīnkǔ la!”\n② Jǐyǔ zìjǐ chōngfèn de kěndìng néng huànlái yí yè hǎomèng.\n③ Bìshang yǎnjing, wēixiàozhe yíngjiē měihǎo de míngtiān.",
+    "answerReading": "① “Jīntiān nǐ yě fēicháng rènzhēn de shēnghuó le, xīnkǔ la!”\n② Jǐyǔ zìjǐ chōngfèn de kěndìng néng huànlái yí yè hǎomèng.\n③ Bìshang yǎnjing, wēixiàozhe yíngjiē měihǎo de míngtiān.",
     "answerTranslation": "「今日も一生懸命過ごしたね、お疲れ様！」\n自分をしっかり褒めることで心地よい眠りにつけます。\n瞳を閉じて、笑顔で素晴らしい明日を迎えます。"
   },
   {
@@ -666,10 +666,10 @@ const QUESTIONS = [
     "no": 61,
     "category": "健康・リフレッシュ",
     "question": "今天走了多少步？",
-    "questionPinyin": "Jīntiān zǒu le duōshao bù?",
+    "questionReading": "Jīntiān zǒu le duōshao bù?",
     "questionTranslation": "今日何歩歩きましたか？",
     "answer": "① 手机显示今天一共走了一万一千多步。\n② 双腿虽然有点酸胀，但身心非常舒畅。\n③ 睡前做十分钟小腿拉伸缓解肌肉疲劳。",
-    "answerPinyin": "① Shǒujī xiǎnshì jīntiān yígòng zǒu le yíwàn yìqiān duō bù.\n② Shuāngtuǐ suīrán yǒudiǎn suānzhàng, dàn shēnxīn fēicháng shūchàng.\n③ Shuìqián zuò shí fēnzhōng xiǎotuǐ lāshēn huǎnjiě jīròu pílào.",
+    "answerReading": "① Shǒujī xiǎnshì jīntiān yígòng zǒu le yíwàn yìqiān duō bù.\n② Shuāngtuǐ suīrán yǒudiǎn suānzhàng, dàn shēnxīn fēicháng shūchàng.\n③ Shuìqián zuò shí fēnzhōng xiǎotuǐ lāshēn huǎnjiě jīròu pílào.",
     "answerTranslation": "スマホの歩数計が1万1千歩超を記録していました。\n足に少し張りがありますが爽快感でいっぱいです。\n寝る前に10分ふくらはぎをストレッチしてほぐします。"
   },
   {
@@ -677,10 +677,10 @@ const QUESTIONS = [
     "no": 62,
     "category": "健康・リフレッシュ",
     "question": "今天喝够充足的水了吗？",
-    "questionPinyin": "Jīntiān hē gòu chōngzú de shuǐ le ma?",
+    "questionReading": "Jīntiān hē gòu chōngzú de shuǐ le ma?",
     "questionTranslation": "今日しっかり水分補給できましたか？",
     "answer": "① 今天用五百毫升的水杯喝满了整整四杯。\n② 皮肤感觉水润了很多，嗓子也不干燥了。\n③ 明天继续把大水壶放在书桌最显眼的位置。",
-    "answerPinyin": "① Jīntiān yòng wǔbǎi háoshēng de shuǐbēi hē mǎn le zhěngzhěng sì bēi.\n② Pífū gǎnjué shuǐrùn le hěn duō, sǎngzi yě bù gānzào le.\n③ Míngtiān jìxù bǎ dà shuǐhú fàng zài shūzhuō zuì xiǎnyǎn de wèizhi.",
+    "answerReading": "① Jīntiān yòng wǔbǎi háoshēng de shuǐbēi hē mǎn le zhěngzhěng sì bēi.\n② Pífū gǎnjué shuǐrùn le hěn duō, sǎngzi yě bù gānzào le.\n③ Míngtiān jìxù bǎ dà shuǐhú fàng zài shūzhuō zuì xiǎnyǎn de wèizhi.",
     "answerTranslation": "500mlの水筒でちょうど4杯分飲み干しました。\n肌が潤い喉の乾燥も防げました。\n明日も目につく場所に水筒を置いて意識します。"
   },
   {
@@ -688,10 +688,10 @@ const QUESTIONS = [
     "no": 63,
     "category": "健康・リフレッシュ",
     "question": "今天做了什么身体拉伸或运动？",
-    "questionPinyin": "Jīntiān zuò le shénme shēntǐ lāshēn huò yùndòng?",
+    "questionReading": "Jīntiān zuò le shénme shēntǐ lāshēn huò yùndòng?",
     "questionTranslation": "今日どんなストレッチや体操をしましたか？",
     "answer": "① 跟随健身视频做了二十分钟瑜伽拉伸。\n② 僵硬的肩颈得到了深层舒展，非常轻松。\n③ 每周一三五固定做瑜伽改善体态。",
-    "answerPinyin": "① Gēnsuí jiànshēn shìpín zuò le èrshí fēnzhōng yújiā lāshēn.\n② Jiāngyìng de jiānjǐng dédào le shēncéng shūzhǎn, fēicháng qīngsōng.\n③ Měi zhōu yī-sān-wǔ gùdìng zuò yújiā gǎishàn tǐtài.",
+    "answerReading": "① Gēnsuí jiànshēn shìpín zuò le èrshí fēnzhōng yújiā lāshēn.\n② Jiāngyìng de jiānjǐng dédào le shēncéng shūzhǎn, fēicháng qīngsōng.\n③ Měi zhōu yī-sān-wǔ gùdìng zuò yújiā gǎishàn tǐtài.",
     "answerTranslation": "ヨガ動画に合わせて20分ストレッチをしました。\n凝り固まった肩や首が伸びてとても軽くなりました。\n月水金にヨガを取り入れて姿勢を改善します。"
   },
   {
@@ -699,10 +699,10 @@ const QUESTIONS = [
     "no": 64,
     "category": "健康・リフレッシュ",
     "question": "今天眼睛感觉疲劳吗？",
-    "questionPinyin": "Jīntiān yǎnjing gǎnjué pílào ma?",
+    "questionReading": "Jīntiān yǎnjing gǎnjué pílào ma?",
     "questionTranslation": "今日目の疲れはありましたか？",
     "answer": "① 连续看电脑屏幕四个小时后眼睛有些干涩。\n② 敷了一片蒸汽眼罩，温热的感觉极其舒适。\n③ 以后严格落实每四十分钟远眺绿植五分钟。",
-    "answerPinyin": "① Liánxù kàn diànnǎo píngmù sì gè xiǎoshí hòu yǎnjing yǒuxiē gānsè.\n② Fū le yí piàn zhēngqì yǎnzhào, wēnrè de gǎnjué jíqí shūshì.\n③ Yǐhòu yángé luòshí měi sìshí fēnzhōng yuǎntiào lǜzhí wǔ fēnzhōng.",
+    "answerReading": "① Liánxù kàn diànnǎo píngmù sì gè xiǎoshí hòu yǎnjing yǒuxiē gānsè.\n② Fū le yí piàn zhēngqì yǎnzhào, wēnrè de gǎnjué jíqí shūshì.\n③ Yǐhòu yángé luòshí měi sìshí fēnzhōng yuǎntiào lǜzhí wǔ fēnzhōng.",
     "answerTranslation": "4時間画面を見続けて目がシパシパしました。\nホットアイマスクを乗せるとじんわり心地よかったです。\n今後は40分毎に遠くの緑を見る休憩を守ります。"
   },
   {
@@ -710,10 +710,10 @@ const QUESTIONS = [
     "no": 65,
     "category": "健康・リフレッシュ",
     "question": "昨晚的睡眠质量如何？",
-    "questionPinyin": "Zuówǎn de shuìmián zhìliàng rúhé?",
+    "questionReading": "Zuówǎn de shuìmián zhìliàng rúhé?",
     "questionTranslation": "昨晩の睡眠の質はいかがでしたか？",
     "answer": "① 昨晚睡了足足八个小时，一觉睡到天亮。\n② 早上起来神清气爽，思维极其清晰。\n③ 优质的深度睡眠才是保持高效率的基石。",
-    "answerPinyin": "① Zuówǎn shuì le zúzú bā gè xiǎoshí, yí jiào shuì dào tiānliàng.\n② Zǎoshang qǐlái shénqīng-qìshuǎng, sīwéi jíqí qīngxī.\n③ Yōuzhì de shēndù shuìmián cái shì bǎochí gāo xiàolǜ de jīshí.",
+    "answerReading": "① Zuówǎn shuì le zúzú bā gè xiǎoshí, yí jiào shuì dào tiānliàng.\n② Zǎoshang qǐlái shénqīng-qìshuǎng, sīwéi jíqí qīngxī.\n③ Yōuzhì de shēndù shuìmián cái shì bǎochí gāo xiàolǜ de jīshí.",
     "answerTranslation": "昨晩は8時間たっぷり朝まで一度も起きず眠れました。\n朝から爽快で頭の回転もスッキリ冴えています。\n質の高い熟睡こそが高いパフォーマンスの土台です。"
   },
   {
@@ -721,10 +721,10 @@ const QUESTIONS = [
     "no": 66,
     "category": "健康・リフレッシュ",
     "question": "今天有没有晒太阳呼吸新鲜空气？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu shài tàiyáng hūxī xīnxiān kōngqì?",
+    "questionReading": "Jīntiān yǒu méiyǒu shài tàiyáng hūxī xīnxiān kōngqì?",
     "questionTranslation": "今日日光を浴びて新鮮な空気を吸いましたか？",
     "answer": "① 午饭后在绿树成荫的小公园里晒了太阳。\n② 暖暖的阳光洒在身上，驱散了所有倦意。\n③ 坚持多走到大自然中呼吸新鲜负氧离子。",
-    "answerPinyin": "① Wǔfàn hòu zài lǜshù-chéngyīn de xiǎo gōngyuán lǐ shài le tàiyáng.\n② Nuǎnnuǎn de yángguāng sǎ zài shēnshang, qūsàn le suǒyǒu juànyì.\n③ Jiānchí duō zǒudào dàzìrán zhōng hūxī xīnxiān fùyǎnglízǐ.",
+    "answerReading": "① Wǔfàn hòu zài lǜshù-chéngyīn de xiǎo gōngyuán lǐ shài le tàiyáng.\n② Nuǎnnuǎn de yángguāng sǎ zài shēnshang, qūsàn le suǒyǒu juànyì.\n③ Jiānchí duō zǒudào dàzìrán zhōng hūxī xīnxiān fùyǎnglízǐ.",
     "answerTranslation": "昼食後に緑あふれる公園で日光浴をしました。\nポカポカの陽光を浴びてダルさが吹き飛びました。\n自然の中で深呼吸する時間を大切にします。"
   },
   {
@@ -732,10 +732,10 @@ const QUESTIONS = [
     "no": 67,
     "category": "健康・リフレッシュ",
     "question": "今天有没有按时吃三餐？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu ànshí chī sāncān?",
+    "questionReading": "Jīntiān yǒu méiyǒu ànshí chī sāncān?",
     "questionTranslation": "今日3食規則正しく食べられましたか？",
     "answer": "① 今天早中晚三餐都严格按时定量进食。\n② 规律的饮食节奏让胃部没有任何负担。\n③ 保持规律作息是愛护身体的第一步。",
-    "answerPinyin": "① Jīntiān zǎo-zhōng-wǎn sāncān dōu yángé ànshí dìngliàng jìnshí.\n② Guīlǜ de yǐnshí jiézòu ràng wèibù méiyǒu rènhé fùdān.\n③ Bǎochí guīlǜ zuòxī shì àihù shēntǐ de dì-yī bù.",
+    "answerReading": "① Jīntiān zǎo-zhōng-wǎn sāncān dōu yángé ànshí dìngliàng jìnshí.\n② Guīlǜ de yǐnshí jiézòu ràng wèibù méiyǒu rènhé fùdān.\n③ Bǎochí guīlǜ zuòxī shì àihù shēntǐ de dì-yī bù.",
     "answerTranslation": "今日朝昼晩の3食を決まった時間に腹八分で食べました。\n規則正しい食生活でお腹も非常に軽快でした。\n規則正しい生活リズムを守ることが健康の基本です。"
   },
   {
@@ -743,10 +743,10 @@ const QUESTIONS = [
     "no": 68,
     "category": "健康・リフレッシュ",
     "question": "今天有没有泡澡或泡脚？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu pàozǎo huò pàojiǎo?",
+    "questionReading": "Jīntiān yǒu méiyǒu pàozǎo huò pàojiǎo?",
     "questionTranslation": "今日湯船に浸かるか足湯をしましたか？",
     "answer": "① 睡前半小时用加入艾草的热水泡了脚。\n② 浑身微微出汗，双脚的寒气彻底消散了。\n③ 泡完脚后穿上厚袜子钻进暖和的被窝。",
-    "answerPinyin": "① Shuìqián bàn xiǎoshí yòng jiārù àicǎo de rèshuǐ pào le jiǎo.\n② Húnshēn wēiwēi chūhàn, shuāngjiǎo de hánqì chèdǐ xiāosàn le.\n③ Pào wán jiǎo hòu chuānshang hòu wàzi zuānjìn nuǎnhuo de bèiwō.",
+    "answerReading": "① Shuìqián bàn xiǎoshí yòng jiārù àicǎo de rèshuǐ pào le jiǎo.\n② Húnshēn wēiwēi chūhàn, shuāngjiǎo de hánqì chèdǐ xiāosàn le.\n③ Pào wán jiǎo hòu chuānshang hòu wàzi zuānjìn nuǎnhuo de bèiwō.",
     "answerTranslation": "就寝30分前にヨモギ湯で足湯をしました。\n体がポカポカ温まり足先の冷えが取れました。\n厚手の靴下を履いて暖かい布団に入ります。"
   },
   {
@@ -754,10 +754,10 @@ const QUESTIONS = [
     "no": 69,
     "category": "健康・リフレッシュ",
     "question": "今天有没有注意保持良好的坐姿？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu zhùyì bǎochí liánghǎo de zuòzī?",
+    "questionReading": "Jīntiān yǒu méiyǒu zhùyì bǎochí liánghǎo de zuòzī?",
     "questionTranslation": "今日良い座り姿勢を意識できましたか？",
     "answer": "① 工作时特意把电脑支架调高，提醒自己抬头挺胸。\n② 腰部没有像往常那样酸痛，状态改善很多。\n③ 可以在屏幕旁贴一张“别驼背”的便签。",
-    "answerPinyin": "① Gōngzuò shí tèyì bǎ diànnǎo zhījià tiáogāo, tíxǐng zìjǐ táitóu-tǐngxiōng.\n② Yāobù méiyǒu xiàng wǎngcháng nàyàng suāntòng, zhuàngtài gǎishàn hěn duō.\n③ Kěyǐ zài píngmù páng tiē yì zhāng “bié tuóbèi” de biànqiān.",
+    "answerReading": "① Gōngzuò shí tèyì bǎ diànnǎo zhījià tiáogāo, tíxǐng zìjǐ táitóu-tǐngxiōng.\n② Yāobù méiyǒu xiàng wǎngcháng nàyàng suāntòng, zhuàngtài gǎishàn hěn duō.\n③ Kěyǐ zài píngmù páng tiē yì zhāng “bié tuóbèi” de biànqiān.",
     "answerTranslation": "スタンドでPC画面を上げ背筋を伸ばすよう意識しました。\nいつもより腰の痛みがなく体の調子が良かったです。\n「猫背注意」の付箋を貼って姿勢を維持します。"
   },
   {
@@ -765,10 +765,10 @@ const QUESTIONS = [
     "no": 70,
     "category": "健康・リフレッシュ",
     "question": "今天做了什么让自己身心彻底清空的事？",
-    "questionPinyin": "Jīntiān zuò le shénme ràng zìjǐ shēnxīn chèdǐ qīngkōng de shì?",
+    "questionReading": "Jīntiān zuò le shénme ràng zìjǐ shēnxīn chèdǐ qīngkōng de shì?",
     "questionTranslation": "今日心身を完全にリフレッシュするために何をしましたか？",
     "answer": "① 点了一支薰衣草线香，静坐冥想了十分钟。\n② 摒弃脑海中的杂念，内心恢复了平静澄澈。\n③ 养成每天睡前给大脑“关机归零”的习惯。",
-    "answerPinyin": "① Diǎn le yì zhī xūnyīcǎo xiànxiāng, jìngzuò míngxiǎng le shí fēnzhōng.\n② Bìngqì nǎohǎi zhōng de zániàn, nèixīn huīfù le píngjìng chéngchè.\n③ Yǎngchéng měitiān shuìqián gěi dànǎo “guānjī guīlíng” de xíguàn.",
+    "answerReading": "① Diǎn le yì zhī xūnyīcǎo xiànxiāng, jìngzuò míngxiǎng le shí fēnzhōng.\n② Bìngqì nǎohǎi zhōng de zániàn, nèixīn huīfù le píngjìng chéngchè.\n③ Yǎngchéng měitiān shuìqián gěi dànǎo “guānjī guīlíng” de xíguàn.",
     "answerTranslation": "ラベンダーのお香を焚いて10分間瞑想しました。\n頭の雑音を手放し心が透き通るように静まりました。\n寝る前に脳内をリセットする習慣を続けます。"
   },
   {
@@ -776,10 +776,10 @@ const QUESTIONS = [
     "no": 71,
     "category": "人間関係・交流",
     "question": "今天和哪位好朋友发消息聊天了？",
-    "questionPinyin": "Jīntiān hé nǎ wèi hǎo péngyou fā xiāoxi liáotiān le?",
+    "questionReading": "Jīntiān hé nǎ wèi hǎo péngyou fā xiāoxi liáotiān le?",
     "questionTranslation": "今日どの親友とメッセージでやり取りしましたか？",
     "answer": "① 和大学室友在微信上聊了近况和八卦。\n② 虽然隔着千山万水，但情谊依然如初。\n③ 约好下个月放假时一定要在线视频长聊。",
-    "answerPinyin": "① Hé dàxué shìyǒu zài Wēixìn shang liáo le jìnkuàng hé bāguà.\n② Suīrán gēzhe qiānshān-wànshuǐ, dàn qíngyì yīrán rúchū.\n③ Yuēhǎo xià gè yuè fàngjià shí yídìng yào zàixiàn shìpín chángliáo.",
+    "answerReading": "① Hé dàxué shìyǒu zài Wēixìn shang liáo le jìnkuàng hé bāguà.\n② Suīrán gēzhe qiānshān-wànshuǐ, dàn qíngyì yīrán rúchū.\n③ Yuēhǎo xià gè yuè fàngjià shí yídìng yào zàixiàn shìpín chángliáo.",
     "answerTranslation": "大学のルームメイトとチャットで近況を語り合いました。\n遠く離れていても友情は変わらず安心しました。\n来月の連休にビデオ通話をする約束をしました。"
   },
   {
@@ -787,10 +787,10 @@ const QUESTIONS = [
     "no": 72,
     "category": "人間関係・交流",
     "question": "今天给家人打电话或发问候了吗？",
-    "questionPinyin": "Jīntiān gěi jiārén dǎ diànhuà huò fā wènhòu le ma?",
+    "questionReading": "Jīntiān gěi jiārén dǎ diànhuà huò fā wènhòu le ma?",
     "questionTranslation": "今日家族に電話や安否確認の連絡をしましたか？",
     "answer": "① 晚上给妈妈打了一刻钟的日常视频电话。\n② 听着家乡熟悉的唠叨声，心里格外踏实。\n③ 提醒父母最近气温骤降要多添衣保暖。",
-    "answerPinyin": "① Wǎnshang gěi māma dǎ le yí kèzhōng de rìcháng shìpín diànhuà.\n② Tīngzhe jiāxiāng shúxī de láodao shēng, xīnlǐ géwài tàshi.\n③ Tíxǐng fùmǔ zuìjìn qìwēn zhòujiàng yào duō tiānyī bǎonuǎn.",
+    "answerReading": "① Wǎnshang gěi māma dǎ le yí kèzhōng de rìcháng shìpín diànhuà.\n② Tīngzhe jiāxiāng shúxī de láodao shēng, xīnlǐ géwài tàshi.\n③ Tíxǐng fùmǔ zuìjìn qìwēn zhòujiàng yào duō tiānyī bǎonuǎn.",
     "answerTranslation": "夜に母と15分ほどビデオ通話をしました。\n聞き慣れた地元の温かい声にとても癒やされました。\n冷え込んできたので暖かく過ごすよう伝えました。"
   },
   {
@@ -798,10 +798,10 @@ const QUESTIONS = [
     "no": 73,
     "category": "人間関係・交流",
     "question": "今天有没有向身边的人真诚道谢？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu xiàng shēnbiān de rén zhēnchéng dàoxiè?",
+    "questionReading": "Jīntiān yǒu méiyǒu xiàng shēnbiān de rén zhēnchéng dàoxiè?",
     "questionTranslation": "今日身近な人に心から「ありがとう」を言えましたか？",
     "answer": "① 向帮我分担快递包裹的邻居真诚地道了谢。\n② 邻里之间的礼貌相待让居住环境充满温情。\n③ 远亲不如近邻，真诚待人总能收获善意。",
-    "answerPinyin": "① Xiàng bāng wǒ fēndān kuàidì bāoguǒ de línjū zhēnchéng de dào le xiè.\n② Línlǐ zhījiān de lǐmào xiāngdài ràng jūzhù huánjìng chōngmǎn wēnqíng.\n③ Yuǎnqīn bùrú jìnlín, zhēnchéng dài rén zǒng néng shōuhuò shànyì.",
+    "answerReading": "① Xiàng bāng wǒ fēndān kuàidì bāoguǒ de línjū zhēnchéng de dào le xiè.\n② Línlǐ zhījiān de lǐmào xiāngdài ràng jūzhù huánjìng chōngmǎn wēnqíng.\n③ Yuǎnqīn bùrú jìnlín, zhēnchéng dài rén zǒng néng shōuhuò shànyì.",
     "answerTranslation": "荷物を受け取ってくれたお隣さんに感謝を伝えました。\n近所同士の温かな交流に心が和みました。\nお互い様の精神で誠意を持って接していきます。"
   },
   {
@@ -809,10 +809,10 @@ const QUESTIONS = [
     "no": 74,
     "category": "人間関係・交流",
     "question": "今天结识了什么新朋友或新伙伴？",
-    "questionPinyin": "Jīntiān jiéshí le shénme xīn péngyou huò xīn huǒbàn?",
+    "questionReading": "Jīntiān jiéshí le shénme xīn péngyou huò xīn huǒbàn?",
     "questionTranslation": "今日どんな新しい出会いや知り合いがいましたか？",
     "answer": "① 在中文线上学习群里认识了一位同城学伴。\n② 发现两人有着共同的备考目标，相谈甚欢。\n③ 互加好友约定以后每天互相监督打卡。",
-    "answerPinyin": "① Zài zhōngwén xiànshàng xuéxíqún lǐ rènshi le yí wèi tóngchéng xuébàn.\n② Fāxiàn liǎng rén yǒuzhe gòngtóng de bèikǎo mùbiāo, xiāngtán shènhuān.\n③ Hù jiā hǎoyǒu yuēdìng yǐhòu měitiān hùxiāng jiāndū dǎkǎ.",
+    "answerReading": "① Zài zhōngwén xiànshàng xuéxíqún lǐ rènshi le yí wèi tóngchéng xuébàn.\n② Fāxiàn liǎng rén yǒuzhe gòngtóng de bèikǎo mùbiāo, xiāngtán shènhuān.\n③ Hù jiā hǎoyǒu yuēdìng yǐhòu měitiān hùxiāng jiāndū dǎkǎ.",
     "answerTranslation": "中国語学習コミュニティで同じ街の学習仲間と知り合いました。\n同じ目標を持っていてとても話が弾みました。\n連絡先を交換し毎日の学習報告を約束しました。"
   },
   {
@@ -820,10 +820,10 @@ const QUESTIONS = [
     "no": 75,
     "category": "人間関係・交流",
     "question": "今天有没有倾听别人的烦恼？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu qīngtīng biérén de fánnǎo?",
+    "questionReading": "Jīntiān yǒu méiyǒu qīngtīng biérén de fánnǎo?",
     "questionTranslation": "今日誰かの悩みに耳を傾けましたか？",
     "answer": "① 认真倾听了朋友关于人际关系的一些困惑。\n② 没有急于给出建议，而是给予了充分的陪伴与理解。\n③ 朋友说聊完之后感觉心情轻松了许多。",
-    "answerPinyin": "① Rènzhēn qīngtīng le péngyou guānyú rénjì guānxì de yìxiē kùnhuò.\n② Méiyǒu jíyú gěichū jiànyì, érshì jǐyǔ le chōngfèn de péibàn yǔ lǐjiě.\n③ Péngyou shuō liáo wán zhīhòu gǎnjué xīnjíng qīngsōng le xǔduō.",
+    "answerReading": "① Rènzhēn qīngtīng le péngyou guānyú rénjì guānxì de yìxiē kùnhuò.\n② Méiyǒu jíyú gěichū jiànyì, érshì jǐyǔ le chōngfèn de péibàn yǔ lǐjiě.\n③ Péngyou shuō liáo wán zhīhòu gǎnjué xīnjíng qīngsōng le xǔduō.",
     "answerTranslation": "人間関係に悩む友人の話をじっくり聴きました。\nアドバイスを急がず共感と傾聴を意識しました。\n友人は「話せて楽になった」と喜んでくれました。"
   },
   {
@@ -831,10 +831,10 @@ const QUESTIONS = [
     "no": 76,
     "category": "人間関係・交流",
     "question": "今天有没有赞美身边的人？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu zànměi shēnbiān de rén?",
+    "questionReading": "Jīntiān yǒu méiyǒu zànměi shēnbiān de rén?",
     "questionTranslation": "今日身近な人を褒めましたか？",
     "answer": "① 称赞了同事今天新换的利落发型。\n② 看到对方脸上绽放出开心的笑容，我也很欣喜。\n③ 良言一句三冬暖，以后要多多发现他人的闪光点。",
-    "answerPinyin": "① Chēngzàn le tóngshì jīntiān xīn huàn de lìluo fàxíng.\n② Kàndào duìfāng liǎn shang zhànfàng chū kāixīn de xiàoróng, wǒ yě hěn xīnxǐ.\n③ Liángyán yí jù sān dōng nuǎn, yǐhòu yào duōduō fāxiàn tārén de shǎnguāngdiǎn.",
+    "answerReading": "① Chēngzàn le tóngshì jīntiān xīn huàn de lìluo fàxíng.\n② Kàndào duìfāng liǎn shang zhànfàng chū kāixīn de xiàoróng, wǒ yě hěn xīnxǐ.\n③ Liángyán yí jù sān dōng nuǎn, yǐhòu yào duōduō fāxiàn tārén de shǎnguāngdiǎn.",
     "answerTranslation": "同僚の新しいヘアスタイルを素敵だと褒めました。\n相手の明るい笑顔を見て私まで嬉しくなりました。\n褒め言葉は人を温めます。他人の長所をどんどん見つけます。"
   },
   {
@@ -842,10 +842,10 @@ const QUESTIONS = [
     "no": 77,
     "category": "人間関係・交流",
     "question": "最近有没有想见但很久没联系的人？",
-    "questionPinyin": "Zuìjìn yǒu méiyǒu xiǎngjiàn dàn hěnjiǔ méi liánxì de rén?",
+    "questionReading": "Zuìjìn yǒu méiyǒu xiǎngjiàn dàn hěnjiǔ méi liánxì de rén?",
     "questionTranslation": "最近会いたいけれどご無沙汰している人はいませんか？",
     "answer": "① 翻看老相册时想起了高中时无话不谈的挚友。\n② 很多共同度过的青春片段依旧历历在目。\n③ 我打算在周末发一条消息问候一声。",
-    "answerPinyin": "① Fānkàn lǎo xiàngcè shí xiǎngqǐ le gāozhōng shí wúhuà-bùtán de zhìyǒu.\n② Hěn duō gòngtóng dùguò de qīngchūn piànduàn yījiù lìlì-zàimù.\n③ Wǒ dǎsuàn zài zhōumò fā yì tiáo xiāoxi wènhòu yì shēng.",
+    "answerReading": "① Fānkàn lǎo xiàngcè shí xiǎngqǐ le gāozhōng shí wúhuà-bùtán de zhìyǒu.\n② Hěn duō gòngtóng dùguò de qīngchūn piànduàn yījiù lìlì-zàimù.\n③ Wǒ dǎsuàn zài zhōumò fā yì tiáo xiāoxi wènhòu yì shēng.",
     "answerTranslation": "古いアルバムを見て高校の親友を思い出しました。\n一緒に過ごした青春の日々が鮮明に浮かびます。\n今週末に近況伺いのメッセージを送ってみます。"
   },
   {
@@ -853,10 +853,10 @@ const QUESTIONS = [
     "no": 78,
     "category": "人間関係・交流",
     "question": "今天在社交中感到舒适还是耗电？",
-    "questionPinyin": "Jīntiān zài shèjiāo zhōng gǎndào shūshì háishi hàodiàn?",
+    "questionReading": "Jīntiān zài shèjiāo zhōng gǎndào shūshì háishi hàodiàn?",
     "questionTranslation": "今日の対人関係は居心地が良かったですか、それとも気疲れしましたか？",
     "answer": "① 参加了一个小型聚会，交流节奏非常自然舒服。\n② 大家真诚分享生活琐事，没有攀比和说教。\n③ 高质量的社交关系才能真正滋养一个人的内心。",
-    "answerPinyin": "① Cānjiā le yí gè xiǎoxíng jùhuì, jiāoliú jiézòu fēicháng zìrán shūfu.\n② Dàjiā zhēnchéng fēnxiǎng shēnghuó suǒshì, méiyǒu pānbǐ hé shuōjiào.\n③ Gāo zhìliàng de shèjiāo guānxì cái néng zhēnzhèng zīyǎng yí gè rén de nèixīn.",
+    "answerReading": "① Cānjiā le yí gè xiǎoxíng jùhuì, jiāoliú jiézòu fēicháng zìrán shūfu.\n② Dàjiā zhēnchéng fēnxiǎng shēnghuó suǒshì, méiyǒu pānbǐ hé shuōjiào.\n③ Gāo zhìliàng de shèjiāo guānxì cái néng zhēnzhèng zīyǎng yí gè rén de nèixīn.",
     "answerTranslation": "少人数の集まりに参加しとても自然体で楽しめました。\n見栄のない本音のトークにとても安心感がありました。\n心地よい人間関係こそが心のエネルギーになります。"
   },
   {
@@ -864,10 +864,10 @@ const QUESTIONS = [
     "no": 79,
     "category": "人間関係・交流",
     "question": "今天有没有给某人准备小惊喜或礼物？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu gěi mǒurén zhǔnbèi xiǎo jīngxǐ huò lǐwù?",
+    "questionReading": "Jīntiān yǒu méiyǒu gěi mǒurén zhǔnbèi xiǎo jīngxǐ huò lǐwù?",
     "questionTranslation": "今日誰かにちょっとしたサプライズやプレゼントを用意しましたか？",
     "answer": "① 路过花店给同住的伴侣带了一束清新的向日葵。\n② 看到花瓶插上花的一瞬间，整个家都亮了起来。\n③ 平淡的生活需要偶尔注入浪漫的仪式感。",
-    "answerPinyin": "① Lùguò huādiàn gěi tóngzhù de bànlǚ dài le yí shù qīngxīn de xiàngrìkuí.\n② Kàndào huāpíng chāshang huā de yí shùnjiān, zhěng gè jiā dōu liàng le qǐlái.\n③ Píngdàn de shēnghuó xūyào ǒu'ěr zhùrù làngmàn de yíshìgǎn.",
+    "answerReading": "① Lùguò huādiàn gěi tóngzhù de bànlǚ dài le yí shù qīngxīn de xiàngrìkuí.\n② Kàndào huāpíng chāshang huā de yí shùnjiān, zhěng gè jiā dōu liàng le qǐlái.\n③ Píngdàn de shēnghuó xūyào ǒu'ěr zhùrù làngmàn de yíshìgǎn.",
     "answerTranslation": "花屋の前を通ってヒマワリの花束を買って帰りました。\n花瓶に生けた瞬間、部屋全体がパッと華やぎました。\nありふれた日常に小さなときめきを取り入れたいです。"
   },
   {
@@ -875,10 +875,10 @@ const QUESTIONS = [
     "no": 80,
     "category": "人間関係・交流",
     "question": "今天有没有在人际边界上坚持自己的原则？",
-    "questionPinyin": "Jīntiān yǒu méiyǒu zài rénjì biānjiè shang jiānchí zìjǐ de yuánzé?",
+    "questionReading": "Jīntiān yǒu méiyǒu zài rénjì biānjiè shang jiānchí zìjǐ de yuánzé?",
     "questionTranslation": "今日対人関係の境界線で自分の意思を貫けましたか？",
     "answer": "① 委婉地拒绝了一个并不想参加的深夜无效酒局。\n② 守住了自己的休息时间，内心感到非常轻松自在。\n③ 学会温和而坚定地拒绝是成年人的必备修养。",
-    "answerPinyin": "① Wěiwǎn de jùjué le yí gè bìng bù xiǎng cānjiā de shēnyè wúxiào jiǔjú.\n② Shǒuzhù le zìjǐ de xiūxi shíjiān, nèixīn gǎndào fēicháng qīngsōng zìzài.\n③ Xuéhuì wēnhé ér jiāndìng de jùjué shì chéngniánrén de bìbèi xiūyǎng.",
+    "answerReading": "① Wěiwǎn de jùjué le yí gè bìng bù xiǎng cānjiā de shēnyè wúxiào jiǔjú.\n② Shǒuzhù le zìjǐ de xiūxi shíjiān, nèixīn gǎndào fēicháng qīngsōng zìzài.\n③ Xuéhuì wēnhé ér jiāndìng de jùjué shì chéngniánrén de bìbèi xiūyǎng.",
     "answerTranslation": "気が進まない深夜の飲み会を角を立てずに断りました。\n自分の休養時間を確保でき心がとてもスッキリしました。\n穏やかに自己の境界線を守る勇気を持つことが大切です。"
   },
   {
@@ -886,10 +886,10 @@ const QUESTIONS = [
     "no": 81,
     "category": "週末・おでかけ",
     "question": "这个周末你最期待做什么？",
-    "questionPinyin": "Zhè ge zhōumò nǐ zuì qīdài zuò shénme?",
+    "questionReading": "Zhè ge zhōumò nǐ zuì qīdài zuò shénme?",
     "questionTranslation": "今週末一番楽しみにしていることは何ですか？",
     "answer": "① 期待周六去市中心的艺术馆看现代雕塑展。\n② 沉浸在艺术氛围中总能激发无尽的灵感。\n③ 提前在网上订好了早场的门票。",
-    "answerPinyin": "① Qīdài zhōuliù qù shìzhōngxīn de yìshùguǎn kàn xiàndài diāosùzhǎn.\n② Chénjìn zài yìshù fēnwéi zhōng zǒng néng jīfā wújìn de línggǎn.\n③ Tíqián zài wǎngshang dìnghǎo le zǎochǎng de ménpiào.",
+    "answerReading": "① Qīdài zhōuliù qù shìzhōngxīn de yìshùguǎn kàn xiàndài diāosùzhǎn.\n② Chénjìn zài yìshù fēnwéi zhōng zǒng néng jīfā wújìn de línggǎn.\n③ Tíqián zài wǎngshang dìnghǎo le zǎochǎng de ménpiào.",
     "answerTranslation": "土曜に美術館へ現代彫刻展を観に行くのが楽しみです。\nアートの空間に浸ることで豊かな刺激が得られます。\nネットで午前中の前売りチケットを予約しました。"
   },
   {
@@ -897,10 +897,10 @@ const QUESTIONS = [
     "no": 82,
     "category": "週末・おでかけ",
     "question": "上个周末过得充实还是慵懒？",
-    "questionPinyin": "Shàng gè zhōumò guò de chōngshí háishi yōnglǎn?",
+    "questionReading": "Shàng gè zhōumò guò de chōngshí háishi yōnglǎn?",
     "questionTranslation": "先週末はアクティブでしたかのんびりでしたか？",
     "answer": "① 上周末在家里彻底睡到自然醒，看了两部电影。\n② 偶尔像这样彻底放空自己，非常解压。\n③ 这周工作日状态因此恢复得特别好。",
-    "answerPinyin": "① Shàng zhōumò zài jiālǐ chèdǐ shuì dào zìránxǐng, kàn le liǎng bù diànyǐng.\n② Ǒu'ěr xiàng zhèyàng chèdǐ fàngkōng zìjǐ, fēicháng jiěyā.\n③ Zhè zhōu gōngzuòrì zhuàngtài yīncǐ huīfù de tèbié hǎo.",
+    "answerReading": "① Shàng zhōumò zài jiālǐ chèdǐ shuì dào zìránxǐng, kàn le liǎng bù diànyǐng.\n② Ǒu'ěr xiàng zhèyàng chèdǐ fàngkōng zìjǐ, fēicháng jiěyā.\n③ Zhè zhōu gōngzuòrì zhuàngtài yīncǐ huīfù de tèbié hǎo.",
     "answerTranslation": "先週末は家で心ゆくまで寝坊し映画を2本観ました。\nたまにはこうして何もしないのが最高の贅沢です。\nおかげで今週の仕事も絶好調で乗り切れています。"
   },
   {
@@ -908,10 +908,10 @@ const QUESTIONS = [
     "no": 83,
     "category": "週末・おでかけ",
     "question": "最近去了哪条街区漫步漫游？",
-    "questionPinyin": "Zuìjìn qù le nǎ tiáo jiēqū mànbù mànyóu?",
+    "questionReading": "Zuìjìn qù le nǎ tiáo jiēqū mànbù mànyóu?",
     "questionTranslation": "最近どの街をぶらり散策しましたか？",
     "answer": "① 周日去了老城区一条林荫掩映的历史街区。\n② 两旁的红砖老洋房和梧桐树充满独特韵味。\n③ 偶遇了一家隐秘而安静的二手书店。",
-    "answerPinyin": "① Zhōurì qù le lǎochéngqū yì tiáo línyīn-yǎnyìng de lìshǐ jiēqū.\n② Liǎngpáng de hóngzhuān lǎoyángfáng hé wútóngshù chōngmǎn dútè yùnwèi.\n③ Ǒuyù le yì jiā yǐnmì ér ānjìng de èrshǒushūdiàn.",
+    "answerReading": "① Zhōurì qù le lǎochéngqū yì tiáo línyīn-yǎnyìng de lìshǐ jiēqū.\n② Liǎngpáng de hóngzhuān lǎoyángfáng hé wútóngshù chōngmǎn dútè yùnwèi.\n③ Ǒuyù le yì jiā yǐnmì ér ānjìng de èrshǒushūdiàn.",
     "answerTranslation": "日曜に並木道が続く歴史あるレトロ街を散策しました。\nレンガ造りの洋館とプラタナス並木が風情たっぷりでした。\n隠れ家のような静かな古書店を見つけました。"
   },
   {
@@ -919,10 +919,10 @@ const QUESTIONS = [
     "no": 84,
     "category": "週末・おでかけ",
     "question": "如果去短途旅行，你最想去哪里？",
-    "questionPinyin": "Rúguǒ qù duǎntú lǚxíng, nǐ zuì xiǎng qù nǎlǐ?",
+    "questionReading": "Rúguǒ qù duǎntú lǚxíng, nǐ zuì xiǎng qù nǎlǐ?",
     "questionTranslation": "もし日帰り・小旅行へ行くならどこに行きたいですか？",
     "answer": "① 想去周边车程两小时的温泉小镇住一晚。\n② 泡着露天温泉眺望山景一定会极其惬意。\n③ 准备在下月中旬安排一次两天一夜的行程。",
-    "answerPinyin": "① Xiǎng qù zhōubiān chēchéng liǎng xiǎoshí de wēnquán xiǎozhèn zhù yì wǎn.\n② Pàozhe lùtiān wēnquán tiàowàng shānjǐng yídìng huì jíqí qièyì.\n③ Zhǔnbèi zài xià yuè zhōngxún ānpái yí cì liǎng tiān yí yè de xíngchéng.",
+    "answerReading": "① Xiǎng qù zhōubiān chēchéng liǎng xiǎoshí de wēnquán xiǎozhèn zhù yì wǎn.\n② Pàozhe lùtiān wēnquán tiàowàng shānjǐng yídìng huì jíqí qièyì.\n③ Zhǔnbèi zài xià yuè zhōngxún ānpái yí cì liǎng tiān yí yè de xíngchéng.",
     "answerTranslation": "車で2時間の温泉街に1泊してみたいです。\n露天風呂から山々を眺められたら最高のリフレッシュです。\n来月中旬に1泊2日の計画を立てる予定です。"
   },
   {
@@ -930,10 +930,10 @@ const QUESTIONS = [
     "no": 85,
     "category": "週末・おでかけ",
     "question": "在旅途中你最注重的是什么？",
-    "questionPinyin": "Zài lǚtú zhōng nǐ zuì zhùzhòng de shì shénme?",
+    "questionReading": "Zài lǚtú zhōng nǐ zuì zhùzhòng de shì shénme?",
     "questionTranslation": "旅先で一番大切にしていることは何ですか？",
     "answer": "① 我最看重品尝当地特色的地道美食和风土人情。\n② 体验不同地域的生活节奏能开拓胸襟。\n③ 旅行攻略不必排得太满，留白才最精彩。",
-    "answerPinyin": "① Wǒ zuì kànzhòng pǐncháng dāngdì tèsè de dìdao měishí hé fēngtǔ-rénqíng.\n② Tǐyàn bùtóng dìyù de shēnghuó jiézòu néng kāituò xiōngjīn.\n③ Lǚxíng gōnglüè búbì pái de tài mǎn, liúbái cái zuì jīngcǎi.",
+    "answerReading": "① Wǒ zuì kànzhòng pǐncháng dāngdì tèsè de dìdao měishí hé fēngtǔ-rénqíng.\n② Tǐyàn bùtóng dìyù de shēnghuó jiézòu néng kāituò xiōngjīn.\n③ Lǚxíng gōnglüè búbì pái de tài mǎn, liúbái cái zuì jīngcǎi.",
     "answerTranslation": "現地のローカルフードと人情に触れることを最重視します。\n異なる風土のリズムを味わうことで視野が広がります。\n旅程を詰め込みすぎず余白を楽しむ旅を心がけます。"
   },
   {
@@ -941,10 +941,10 @@ const QUESTIONS = [
     "no": 86,
     "category": "週末・おでかけ",
     "question": "周末去超市大采购都买了些什么？",
-    "questionPinyin": "Zhōumò qù chāoshì dà cǎigòu dōu mǎi le xiē shénme?",
+    "questionReading": "Zhōumò qù chāoshì dà cǎigòu dōu mǎi le xiē shénme?",
     "questionTranslation": "週末のスーパー買い出しで何を買いましたか？",
     "answer": "① 采购了满满一购物车的蔬菜、牛奶和燕麦片。\n② 冰箱塞得满满当当的感觉让人特别有安全感。\n③ 接下来一周都要坚持健康自炊。",
-    "answerPinyin": "① Cǎigòu le mǎnmǎn yí gòuwùchē de shūcài, niúnǎi hé yànmàipiàn.\n② Bīngxiāng sāi de mǎnmǎndāngdāng de gǎnjué ràng rén tèbié yǒu ānquángǎn.\n③ Jiēxiàlái yì zhōu dōu yào jiānchí jiànkāng zìchuī.",
+    "answerReading": "① Cǎigòu le mǎnmǎn yí gòuwùchē de shūcài, niúnǎi hé yànmàipiàn.\n② Bīngxiāng sāi de mǎnmǎndāngdāng de gǎnjué ràng rén tèbié yǒu ānquángǎn.\n③ Jiēxiàlái yì zhōu dōu yào jiānchí jiànkāng zìchuī.",
     "answerTranslation": "カートいっぱいに野菜、牛乳、オートミールを買い込みました。\n冷蔵庫が食材で潤うととても安心感があります。\nこれからの1週間も健康自炊を続けていきます。"
   },
   {
@@ -952,10 +952,10 @@ const QUESTIONS = [
     "no": 87,
     "category": "週末・おでかけ",
     "question": "最近有没有打卡哪家网红餐厅或小店？",
-    "questionPinyin": "Zuìjìn yǒu méiyǒu dǎkǎ nǎ jiā wǎnghóng cāntīng huò xiǎodiàn?",
+    "questionReading": "Zuìjìn yǒu méiyǒu dǎkǎ nǎ jiā wǎnghóng cāntīng huò xiǎodiàn?",
     "questionTranslation": "最近話題のショップやカフェに行きましたか？",
     "answer": "① 去了新开的一家手工贝果面包坊。\n② 芝麻熏牛肉贝果口感韧劲十足，名不虚传。\n③ 下次路过打算顺便给朋友捎一个尝尝。",
-    "answerPinyin": "① Qù le xīn kāi de yì jiā shǒugōng bèiguǒ miànbāofāng.\n② Zhīma xūnròuròu bèiguǒ kǒugǎn rènjìn shízú, míngbùxūchuán.\n③ Xià cì lùguò dǎsuàn shùnbiàn gěi péngyou shāo yí gè chángchang.",
+    "answerReading": "① Qù le xīn kāi de yì jiā shǒugōng bèiguǒ miànbāofāng.\n② Zhīma xūnròuròu bèiguǒ kǒugǎn rènjìn shízú, míngbùxūchuán.\n③ Xià cì lùguò dǎsuàn shùnbiàn gěi péngyou shāo yí gè chángchang.",
     "answerTranslation": "新しくオープンした手作りベーグル専門店へ行きました。\n胡麻スモークビーフのベーグルがもちもちで評判通りでした。\n今度近くを通ったら友人のお土産に買ってあげます。"
   },
   {
@@ -963,10 +963,10 @@ const QUESTIONS = [
     "no": 88,
     "category": "週末・おでかけ",
     "question": "喜欢一个人逛街还是和朋友一起？",
-    "questionPinyin": "Xǐhuan yí gè rén guàngjiē háishi hé péngyou yìqǐ?",
+    "questionReading": "Xǐhuan yí gè rén guàngjiē háishi hé péngyou yìqǐ?",
     "questionTranslation": "一人でのショッピングが好きですか、友達と一緒が好きですか？",
     "answer": "① 我更偏爱一个人戴着耳机无拘无束地逛街。\n② 可以随心所欲地停留欣赏，节奏完全属于自己。\n③ 买到了一件性价比很高且版型极佳的风衣。",
-    "answerPinyin": "① Wǒ gèng piān'ài yí gè rén dàizhe ěrjī wújū-wúshù de guàngjiē.\n② Kěyǐ suíxīnsuǒyù de tíngliú xīnshǎng, jiézòu wánquán shǔyú zìjǐ.\n③ Mǎidào le yí jiàn xìngjiàbǐ hěn gāo qiě bǎnxíng jí jiā de fēngyī.",
+    "answerReading": "① Wǒ gèng piān'ài yí gè rén dàizhe ěrjī wújū-wúshù de guàngjiē.\n② Kěyǐ suíxīnsuǒyù de tíngliú xīnshǎng, jiézòu wánquán shǔyú zìjǐ.\n③ Mǎidào le yí jiàn xìngjiàbǐ hěn gāo qiě bǎnxíng jí jiā de fēngyī.",
     "answerTranslation": "イヤホンをして気ままに一人で街を歩くのが好きです。\n誰にも気兼ねせず自分のペースで見られます。\n形が綺麗でコスパの良いトレンチコートを見つけました。"
   },
   {
@@ -974,10 +974,10 @@ const QUESTIONS = [
     "no": 89,
     "category": "週末・おでかけ",
     "question": "週末早晨通常是怎样度过的？",
-    "questionPinyin": "Zhōumò zǎochen tōngcháng shì zěnyàng dùguò de?",
+    "questionReading": "Zhōumò zǎochen tōngcháng shì zěnyàng dùguò de?",
     "questionTranslation": "休日の朝は普段どのように過ごしますか？",
     "answer": "① 悠闲地磨咖啡豆手冲一杯咖啡，听听电台广播。\n② 没有闹钟催促的清晨格外美好惬意。\n③ 坐下来制定今天宽松愉悦的休闲安排。",
-    "answerPinyin": "① Yōuxián de mó kāfēidòu shǒuchōng yì bēi kāfēi, tīngting diàntái guāngbō.\n② Méiyǒu nàozhōng cuīcù de qīngchén géwài měihǎo qièyì.\n③ Zuò xiàlái zhìdìng jīntiān kuānsōng yúyuè de xiūxián ānpái.",
+    "answerReading": "① Yōuxián de mó kāfēidòu shǒuchōng yì bēi kāfēi, tīngting diàntái guāngbō.\n② Méiyǒu nàozhōng cuīcù de qīngchén géwài měihǎo qièyì.\n③ Zuò xiàlái zhìdìng jīntiān kuānsōng yúyuè de xiūxián ānpái.",
     "answerTranslation": "のんびり豆を挽いてハンドドリップしラジオを聴きました。\n目覚まし時計に追われない朝は本当に贅沢です。\nゆったりとした休日のプランを立てて一日を始めます。"
   },
   {
@@ -985,10 +985,10 @@ const QUESTIONS = [
     "no": 90,
     "category": "週末・おでかけ",
     "question": "周日晚上如何应对周一焦虑？",
-    "questionPinyin": "Zhōurì wǎnshang rúhé yìngduì zhōuyī jiāolǜ?",
+    "questionReading": "Zhōurì wǎnshang rúhé yìngduì zhōuyī jiāolǜ?",
     "questionTranslation": "日曜の夜、月曜の憂鬱にどう対処していますか？",
     "answer": "① 提前把周一要穿的衣服和通勤包收拾妥当。\n② 万事俱备心中有数，周日综合征自然就减轻了。\n③ 晚上早点钻进被窝读一本温情的散文集。",
-    "answerPinyin": "① Tíqián bǎ zhōuyī yào chuān de yīfu hé tōngqínbāo shōushi tuǒdang.\n② Wànshì jùbèi xīnzhōng yǒushù, zhōurì zōnghézhēng zìrán jiù jiǎnqīng le.\n③ Wǎnshang zǎodiǎn zuānjìn bèiwō dú yì běn wēnqíng de sǎnwénjí.",
+    "answerReading": "① Tíqián bǎ zhōuyī yào chuān de yīfu hé tōngqínbāo shōushi tuǒdang.\n② Wànshì jùbèi xīnzhōng yǒushù, zhōurì zōnghézhēng zìrán jiù jiǎnqīng le.\n③ Wǎnshang zǎodiǎn zuānjìn bèiwō dú yì běn wēnqíng de sǎnwénjí.",
     "answerTranslation": "月曜の服とバッグの荷物を日曜のうちに準備しました。\n準備万端にしておくことでサザエさん症候群を予防できます。\n早めにベッドに入り穏やかなエッセイを読みます。"
   },
   {
@@ -996,10 +996,10 @@ const QUESTIONS = [
     "no": 91,
     "category": "季節・目標・未来",
     "question": "你最喜欢哪一个季节？",
-    "questionPinyin": "Nǐ zuì xǐhuan nǎ yí gè jìjié?",
+    "questionReading": "Nǐ zuì xǐhuan nǎ yí gè jìjié?",
     "questionTranslation": "一番好きな季節はいつですか？",
     "answer": "① 我最喜欢秋天，天高气爽而且层林尽染。\n② 不冷不热的气温让人散步时感到无比舒适。\n③ 趁着金秋时节多去郊外赏枫叶。",
-    "answerPinyin": "① Wǒ zuì xǐhuan qiūtiān, tiāngāo-qìshuǎng érqiě cénglín-jìnrǎn.\n② Bù lěng bú rè de qìwēn ràng rén sànbù shí gǎndào wúbǐ shūshì.\n③ Chènzhe jīnqiū shíjié duō qù jiāowài shǎng fēngyè.",
+    "answerReading": "① Wǒ zuì xǐhuan qiūtiān, tiāngāo-qìshuǎng érqiě cénglín-jìnrǎn.\n② Bù lěng bú rè de qìwēn ràng rén sànbù shí gǎndào wúbǐ shūshì.\n③ Chènzhe jīnqiū shíjié duō qù jiāowài shǎng fēngyè.",
     "answerTranslation": "秋が一番好きです。空が高く木々が色づく美しい季節です。\n暑くも寒くもない気候で散策にうってつけです。\n秋の深まりを感じに紅葉狩りへ出かけたいです。"
   },
   {
@@ -1007,10 +1007,10 @@ const QUESTIONS = [
     "no": 92,
     "category": "季節・目標・未来",
     "question": "感受到了今天的气温变化了吗？",
-    "questionPinyin": "Gǎnshòu dào le jīntiān de qìwēn biànhuà le ma?",
+    "questionReading": "Gǎnshòu dào le jīntiān de qìwēn biànhuà le ma?",
     "questionTranslation": "今日の気温の変化に気づきましたか？",
     "answer": "① 傍晚走出写字楼，迎面吹来的风已经有了凉意。\n② 季节更替总在悄无声息中悄悄发生。\n③ 明天出门记得多带一件轻便的开衫。",
-    "answerPinyin": "① Bàngwǎn zǒuchū xièzìlóu, yíngmiàn chuīlái de fēng yǐjīng yǒu le liángyì.\n② Jìjié gēngtì zǒng zài qiāowúshēngxī zhōng qiāoqiāo fāshēng.\n③ Míngtiān chūmén jìde duō dài yí jiàn qīngbiàn de kāishān.",
+    "answerReading": "① Bàngwǎn zǒuchū xièzìlóu, yíngmiàn chuīlái de fēng yǐjīng yǒu le liángyì.\n② Jìjié gēngtì zǒng zài qiāowúshēngxī zhōng qiāoqiāo fāshēng.\n③ Míngtiān chūmén jìde duō dài yí jiàn qīngbiàn de kāishān.",
     "answerTranslation": "夕方ビルを出ると吹き抜ける風がひんやり肌寒かったです。\n季節の移ろいは静かに着実に進んでいます。\n明日は薄手のカーディガンを羽織って出かけます。"
   },
   {
@@ -1018,10 +1018,10 @@ const QUESTIONS = [
     "no": 93,
     "category": "季節・目標・未来",
     "question": "这个季节最具代表性的时令美食是什么？",
-    "questionPinyin": "Zhè ge jìjié zuì jù dàibiǎoxìng de shílìng měishí shì shénme?",
+    "questionReading": "Zhè ge jìjié zuì jù dàibiǎoxìng de shílìng měishí shì shénme?",
     "questionTranslation": "この時期ならではの旬の味覚は何ですか？",
     "answer": "① 街边飘来了糖炒栗子和烤红薯诱人的甜香味。\n② 捧在手心里热乎乎的，整个人都被温暖治愈了。\n③ 顺手买了一小袋和家人一起分享。",
-    "answerPinyin": "① Jiēbiān piāolái le tángchǎolìzi hé kǎohóngshǔ yòurén de tiánxiāngwèi.\n② Pěng zài shǒuxīn lǐ rèhūhū de, zhěng gè rén dōu bèi wēnnuǎn zhìyù le.\n③ Shùnshǒu mǎi le yì xiǎodài hé jiārén yìqǐ fēnxiǎng.",
+    "answerReading": "① Jiēbiān piāolái le tángchǎolìzi hé kǎohóngshǔ yòurén de tiánxiāngwèi.\n② Pěng zài shǒuxīn lǐ rèhūhū de, zhěng gè rén dōu bèi wēnnuǎn zhìyù le.\n③ Shùnshǒu mǎi le yì xiǎodài hé jiārén yìqǐ fēnxiǎng.",
     "answerTranslation": "街頭に甘栗や焼き芋の香ばしい匂いが漂っていました。\nホカホカを手で温めながら食べると体中が和らぎます。\nひと袋買って家族と一緒にほっこり味わいました。"
   },
   {
@@ -1029,10 +1029,10 @@ const QUESTIONS = [
     "no": 94,
     "category": "季節・目標・未来",
     "question": "今年过去了大半，最骄傲的收获是什么？",
-    "questionPinyin": "Jīnnián guòqù le dàbàn, zuì jiāo'ào de shōuhuò shì shénme?",
+    "questionReading": "Jīnnián guòqù le dàbàn, zuì jiāo'ào de shōuhuò shì shénme?",
     "questionTranslation": "今年を振り返って一番誇れる成果は何ですか？",
     "answer": "① 坚持学习中文并开始用中文记录日常生活。\n② 逐渐把一件曾经觉得困难的事变成了自如的习惯。\n③ 相信时间看得见每一份默默付出的汗水。",
-    "answerPinyin": "① Jiānchí xuéxí zhōngwén bìng kāishǐ yòng zhōngwén jìlù rìcháng shēnghuó.\n② Zhújiàn bǎ yí jiàn céngjīng juéde kùnnan de shì biànchéng le zìrú de xíguàn.\n③ Xiāngxìn shíjiān kàndejiàn měi yí fèn mòmò fùchū de hànshuǐ.",
+    "answerReading": "① Jiānchí xuéxí zhōngwén bìng kāishǐ yòng zhōngwén jìlù rìcháng shēnghuó.\n② Zhújiàn bǎ yí jiàn céngjīng juéde kùnnan de shì biànchéng le zìrú de xíguàn.\n③ Xiāngxìn shíjiān kàndejiàn měi yí fèn mòmò fùchū de hànshuǐ.",
     "answerTranslation": "中国語学習を継続し日常を3行日記で綴れるようになりました。\nかつて難しかったことが自然な習慣へと変わりました。\n努力は嘘をつかないと実感しています。"
   },
   {
@@ -1040,10 +1040,10 @@ const QUESTIONS = [
     "no": 95,
     "category": "季節・目標・未来",
     "question": "明年最想挑战的一件新事物是什么？",
-    "questionPinyin": "Míngnián zuì xiǎng tiǎozhàn de yí jiàn xīn shìwù shì shénme?",
+    "questionReading": "Míngnián zuì xiǎng tiǎozhàn de yí jiàn xīn shìwù shì shénme?",
     "questionTranslation": "来年一番チャレンジしてみたい新しいことは何ですか？",
     "answer": "① 明年想考过中文水平考试HSK四级。\n② 给自己树立一个明确的检验标杆更有奋斗动力。\n③ 从现在开始制定踏实的阶段性复习大纲。",
-    "answerPinyin": "① Míngnián xiǎng kǎoguò zhōngwén shuǐpíng kǎoshì HSK sì jí.\n② Gěi zìjǐ shùlì yí gè míngquè de jiǎnyàn biāogān gèng yǒu fèndòu dònglì.\n③ Cóng xiànzài kāishǐ zhìdìng tàshi de jiēduànxìng fùxí dàgāng.",
+    "answerReading": "① Míngnián xiǎng kǎoguò zhōngwén shuǐpíng kǎoshì HSK sì jí.\n② Gěi zìjǐ shùlì yí gè míngquè de jiǎnyàn biāogān gèng yǒu fèndòu dònglì.\n③ Cóng xiànzài kāishǐ zhìdìng tàshi de jiēduànxìng fùxí dàgāng.",
     "answerTranslation": "来年はHSK4級合格にチャレンジしたいです。\n明確なゴールを設定することで日々のモチベーションが高まります。\n今から逆算して着実な勉強スケジュールを組みます。"
   },
   {
@@ -1051,10 +1051,10 @@ const QUESTIONS = [
     "no": 96,
     "category": "季節・目標・未来",
     "question": "三年后的你，希望过着怎样的生活？",
-    "questionPinyin": "Sān nián hòu de nǐ, xīwàng guòzhe zěnyàng de shēnghuó?",
+    "questionReading": "Sān nián hòu de nǐ, xīwàng guòzhe zěnyàng de shēnghuó?",
     "questionTranslation": "3年後の自分はどんな暮らしをしていたいですか？",
     "answer": "① 希望自己拥有健康的体魄、稳定的内心和从容的事业。\n② 能够熟练地用中文和世界各地的朋友顺畅沟通。\n③ 现在的每一步脚印都在筑造那个理想的未来。",
-    "answerPinyin": "① Xīwàng zìjǐ yōngyǒu jiànkāng de tǐpò, wěndìng de nèixīn hé cóngróng de shìyè.\n② Nénggòu shúliàn de yòng zhōngwén hé shìjiè gèdì de péngyou shùnchàng gōutōng.\n③ Xiànzài de měi yí bù jiǎoyìn dōu zài zhùzào nàge lǐxiǎng de wèilái.",
+    "answerReading": "① Xīwàng zìjǐ yōngyǒu jiànkāng de tǐpò, wěndìng de nèixīn hé cóngróng de shìyè.\n② Nénggòu shúliàn de yòng zhōngwén hé shìjiè gèdì de péngyou shùnchàng gōutōng.\n③ Xiànzài de měi yí bù jiǎoyìn dōu zài zhùzào nàge lǐxiǎng de wèilái.",
     "answerTranslation": "健康な体と穏やかな心、余裕を持った仕事を楽しみたいです。\n中国語で世界中の仲間と自由に会話できていたいです。\n今日の一歩一歩がその未来を着実に紡いでいます。"
   },
   {
@@ -1062,10 +1062,10 @@ const QUESTIONS = [
     "no": 97,
     "category": "季節・目標・未来",
     "question": "如果去中国旅游，最想打卡的第一站是哪里？",
-    "questionPinyin": "Rúguǒ qù Zhōngguó lǚyóu, zuì xiǎng dǎkǎ de dì-yī zhàn shì nǎlǐ?",
+    "questionReading": "Rúguǒ qù Zhōngguó lǚyóu, zuì xiǎng dǎkǎ de dì-yī zhàn shì nǎlǐ?",
     "questionTranslation": "もし中国へ旅するなら最初の目的地はどこがいいですか？",
     "answer": "① 最想去北京爬一爬万里长城，品尝正宗果木烤鸭。\n② 感受厚重的历史底蕴与现代都市交融的魅力。\n③ 把学到的中文口语在真实的旅行场景中痛快实践。",
-    "answerPinyin": "① Zuì xiǎng qù Běijīng pá yipá Wànlǐ Chángchéng, pǐncháng zhèngzōng guǒmù kǎoyā.\n② Gǎnshòu hòuzhòng de lìshǐ dǐyùn yǔ xiàndài dūshì jiāoróng de mèilì.\n③ Bǎ xuédào de zhōngwén kǒuyǔ zài zhēnshí de lǚxíng chǎngjǐng zhōng tòngkuài shíjiàn.",
+    "answerReading": "① Zuì xiǎng qù Běijīng pá yipá Wànlǐ Chángchéng, pǐncháng zhèngzōng guǒmù kǎoyā.\n② Gǎnshòu hòuzhòng de lìshǐ dǐyùn yǔ xiàndài dūshì jiāoróng de mèilì.\n③ Bǎ xuédào de zhōngwén kǒuyǔ zài zhēnshí de lǚxíng chǎngjǐng zhōng tòngkuài shíjiàn.",
     "answerTranslation": "北京で万里の長城に登り本場の北京ダックを食べたいです。\n重厚な歴史と近代都市の融合する息吹を感じたいです。\n学んできた中国語を現地の街で実際に使ってみたいです。"
   },
   {
@@ -1073,10 +1073,10 @@ const QUESTIONS = [
     "no": 98,
     "category": "季節・目標・未来",
     "question": "最近戒掉了什么坏习惯吗？",
-    "questionPinyin": "Zuìjìn jièdiào le shénme huài xíguàn ma?",
+    "questionReading": "Zuìjìn jièdiào le shénme huài xíguàn ma?",
     "questionTranslation": "最近何かやめられた悪習慣はありますか？",
     "answer": "① 彻底改掉了睡前躺在床上无节制刷短视频的习惯。\n② 睡眠质量大幅提高，早晨醒来不再昏昏沉沉。\n③ 替换成听轻音乐或听中文音频助眠。",
-    "answerPinyin": "① Chèdǐ gǎidiào le shuìqián tǎng zài chuáng shang wújiézhì shuā duǎnshìpín de xíguàn.\n② Shuìmián zhìliàng dàfú tígāo, zǎochén xǐnglái bú zài hūnhūnchénchén.\n③ Tìhuàn chéng tīng qīngyīnyuè huò tīng zhōngwén yīnpín zhùmián.",
+    "answerReading": "① Chèdǐ gǎidiào le shuìqián tǎng zài chuáng shang wújiézhì shuā duǎnshìpín de xíguàn.\n② Shuìmián zhìliàng dàfú tígāo, zǎochén xǐnglái bú zài hūnhūnchénchén.\n③ Tìhuàn chéng tīng qīngyīnyuè huò tīng zhōngwén yīnpín zhùmián.",
     "answerTranslation": "寝る前にベッドでダラダラスマホを見るのをやめました。\n睡眠の質がグッと向上し朝のだるさが消えました。\n静かな音楽や中国語の朗読を聞きながら眠る習慣にしました。"
   },
   {
@@ -1084,10 +1084,10 @@ const QUESTIONS = [
     "no": 99,
     "category": "季節・目標・未来",
     "question": "今天学到的最受用的人生智慧是什么？",
-    "questionPinyin": "Jīntiān xuédào de zuì shòuyòng de rénshēng zhìhuì shì shénme?",
+    "questionReading": "Jīntiān xuédào de zuì shòuyòng de rénshēng zhìhuì shì shénme?",
     "questionTranslation": "今日学んだ一番役立つ人生訓は何ですか？",
     "answer": "① “种一棵树最好的时间是十年前，其次是现在。”\n② 任何时候开始学习和改变都绝不算晚。\n③ 不犹豫不徘徊，立刻从眼下的一小步开始做起。",
-    "answerPinyin": "① “Zhòng yì kē shù zuì hǎo de shíjiān shì shí nián qián, qícì shì xiànzài.”\n② Rènhé shíhou kāishǐ xuéxí hé gǎibiàn dōu jué bú suàn wǎn.\n③ Bù yóuyù bù páihuái, lìkè cóng yǎnxià de yì xiǎobù kāishǐ zuòqǐ.",
+    "answerReading": "① “Zhòng yì kē shù zuì hǎo de shíjiān shì shí nián qián, qícì shì xiànzài.”\n② Rènhé shíhou kāishǐ xuéxí hé gǎibiàn dōu jué bú suàn wǎn.\n③ Bù yóuyù bù páihuái, lìkè cóng yǎnxià de yì xiǎobù kāishǐ zuòqǐ.",
     "answerTranslation": "「木を植える最良の時期は10年前だった。次に良いのは今だ。」\n新しい学びや成長を始めるのに遅すぎることはありません。\n迷うことなく今できる小さな一歩を踏み出します。"
   },
   {
@@ -1095,10 +1095,10 @@ const QUESTIONS = [
     "no": 100,
     "category": "季節・目標・未来",
     "question": "写完第100篇日记后，你想对坚持下来的自己说什么？",
-    "questionPinyin": "Xiě wán dì yībǎi piān rìjì hòu, nǐ xiǎng duì jiānchí xiàlái de zìjǐ shuō shénme?",
+    "questionReading": "Xiě wán dì yībǎi piān rìjì hòu, nǐ xiǎng duì jiānchí xiàlái de zìjǐ shuō shénme?",
     "questionTranslation": "100問を書き終えた時、やり抜いた自分に何を言いたいですか？",
     "answer": "① “百日筑基，你真的做到了！你比想象中更有毅力！”\n② 见证自己一百天以来的积累与蜕变，无比自豪感动。\n③ 保持这份热爱，继续奔赴下一场更广阔的山海！",
-    "answerPinyin": "① “Bǎi rì zhù jī, nǐ zhēnde zuòdào le! Nǐ bǐ xiǎngxiàng zhōng gèng yǒu yìlì!”\n② Jiànzhèng zìjǐ yībǎi tiān yǐlái de jīlěi yǔ tuìbiàn, wúbǐ zìháo gǎndòng.\n③ Bǎochí zhè fèn rè'ài, jìxù bēnfù xià yì chǎng gèng guǎngkuò de shānhǎi!",
+    "answerReading": "① “Bǎi rì zhù jī, nǐ zhēnde zuòdào le! Nǐ bǐ xiǎngxiàng zhōng gèng yǒu yìlì!”\n② Jiànzhèng zìjǐ yībǎi tiān yǐlái de jīlěi yǔ tuìbiàn, wúbǐ zìháo gǎndòng.\n③ Bǎochí zhè fèn rè'ài, jìxù bēnfù xià yì chǎng gèng guǎngkuò de shānhǎi!",
     "answerTranslation": "「100日間の継続、本当によく頑張ったね！君は思っている以上に強い！」\n100日間の成長と確かな変化に深い誇りと感動を覚えます。\nこの情熱を胸に、さらなる新たなステージへと歩み続けます！"
   }
 ];

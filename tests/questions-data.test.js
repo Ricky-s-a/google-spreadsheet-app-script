@@ -10,8 +10,8 @@ const QUESTIONS_GS = path.join(__dirname, '..', 'src', 'Questions.gs');
 
 // 形式で決めた9項目（これ以外の項目は入れない）
 const FIELDS = [
-  'lang', 'no', 'category', 'question', 'questionPinyin', 'questionTranslation',
-  'answer', 'answerPinyin', 'answerTranslation',
+  'lang', 'no', 'category', 'question', 'questionReading', 'questionTranslation',
+  'answer', 'answerReading', 'answerTranslation',
 ];
 // 必須の項目（空だと不可）。読みと和訳は、元のセルが空なら空でよい。
 const REQUIRED = ['lang', 'no', 'category', 'question', 'answer'];
@@ -85,7 +85,7 @@ test('すべての項目の値は、文字列（No. は整数）', () => {
 test('読み（ピンイン）に、分けられなかった括弧が残っていない', () => {
   const bad = [];
   for (const x of questions) {
-    for (const f of ['questionPinyin', 'answerPinyin']) {
+    for (const f of ['questionReading', 'answerReading']) {
       if (/[（()）]/.test(x[f])) bad.push(`No.${x.no} ${f}`);
     }
   }
@@ -96,8 +96,8 @@ test('読みと和訳の行の数が、そろっている', () => {
   const lines = s => (s === '' ? 0 : s.split('\n').length);
   const bad = [];
   for (const x of questions) {
-    if (lines(x.questionPinyin) !== lines(x.questionTranslation)) bad.push(`No.${x.no} question`);
-    if (lines(x.answerPinyin) !== lines(x.answerTranslation)) bad.push(`No.${x.no} answer`);
+    if (lines(x.questionReading) !== lines(x.questionTranslation)) bad.push(`No.${x.no} question`);
+    if (lines(x.answerReading) !== lines(x.answerTranslation)) bad.push(`No.${x.no} answer`);
   }
   assert.deepEqual(bad, [], `読みと和訳の行の数が違う：${bad.join(', ')}`);
 });

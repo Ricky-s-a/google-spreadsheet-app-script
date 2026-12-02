@@ -736,9 +736,9 @@
       '中国語学習（3行日記）の問題に、自分で考えた回答を書きました。添削してください。',
       '', '【問題】', `カテゴリー：${r.category}`, `質問：${r.question}`,
     ];
-    if (r.questionPinyin) lines.push(`（質問の読み：${r.questionPinyin}）`);
+    if (r.questionReading) lines.push(`（質問の読み：${r.questionReading}）`);
     lines.push('', '【モデル回答】', r.answer);
-    if (r.answerPinyin) lines.push(`（読み：${r.answerPinyin}）`);
+    if (r.answerReading) lines.push(`（読み：${r.answerReading}）`);
     lines.push(
       '', '【自分の回答】', memoText,
       '', '次の形で、日本語で教えてください：',
@@ -812,7 +812,7 @@
     meta.append(el('span', '', `No.${r.no}　${r.category}`), metaRight);
     card.appendChild(meta);
 
-    card.append(zh(el('div', 'question', r.question)), el('div', 'pinyin', r.questionPinyin));
+    card.append(zh(el('div', 'question', r.question)), el('div', 'pinyin', r.questionReading));
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
@@ -824,8 +824,8 @@
     answerFold.appendChild(el('summary', '', 'モデル回答を見る'));
     [
       section('3行モデル回答', r.answer, 'zh-CN'),
-      section('モデル回答ピンイン', r.answerPinyin),
-      section('モデル回答の和訳', r.answerTranslation),
+      section('モデル回答の読み', r.answerReading),
+      section('モデル回答の訳', r.answerTranslation),
     ].forEach(s => s && answerFold.appendChild(s));
     const hasAnswer = answerFold.children.length > 1;
 

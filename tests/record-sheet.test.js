@@ -60,7 +60,7 @@ test('ゴミ箱に入っているとき、画面（doGet）には、元に戻す
 });
 
 test('ゴミ箱に入っているとき、保存も案内を出して止まり、何も書かない', () => {
-  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionPinyin: 'qp', answer: 'a', answerPinyin: 'ap' }] });
+  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionReading: 'qp', answer: 'a', answerReading: 'ap' }] });
   m.trash(m.api.getRecordSpreadsheetId_());
   m.writes.length = 0;
   assert.throws(() => m.api.saveCard('1', { memo: { text: 'x', base: '' } }), { message: m.api.RECORD_MESSAGES.trashed });
@@ -86,7 +86,7 @@ test('タブ名が変わっているとき、画面（doGet）にも、タブ名
 });
 
 test('タブ名が変わっているとき、保存も案内を出して止まり、何も書かない', () => {
-  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionPinyin: 'qp', answer: 'a', answerPinyin: 'ap' }] });
+  const m = createMock({ questions: [{ lang: 'zh-CN', no: 1, category: 'c', question: 'q', questionReading: 'qp', answer: 'a', answerReading: 'ap' }] });
   m.api.getRecordSpreadsheetId_();
   m.faults.valuesGetHeader = apiError(400, `Unable to parse range: '${m.api.RECORD_SHEET_NAME}'!1:1`);
   m.writes.length = 0;

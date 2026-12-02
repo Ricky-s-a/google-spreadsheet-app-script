@@ -10,7 +10,7 @@
 
 const EXPORT_LANG = 'zh-CN';
 
-// 読む列の数（CONFIG.FIELDS の先頭から：no、category、question、questionPinyin、answer、answerPinyin）
+// 読む列の数（CONFIG.FIELDS の先頭から：no、category、question、questionReading、answer、answerReading）
 const EXPORT_QUESTION_COLUMNS = 6;
 
 // 形式で必須の項目（空だと問題として一覧に出す）
@@ -72,7 +72,7 @@ function splitAsSingleGroup_(text) {
 }
 
 // 行（項目名のオブジェクト）の一覧から、問題の一覧と、要確認の一覧（分けられない・必須が空・No. の重複）を作る。
-// rows の各要素：{ no, category, question, questionPinyin, answer, answerPinyin }
+// rows の各要素：{ no, category, question, questionReading, answer, answerReading }
 function buildQuestions_(rows, lang) {
   const questions = [];
   const problems = [];
@@ -81,7 +81,7 @@ function buildQuestions_(rows, lang) {
     const rawNo = String(row.no == null ? '' : row.no).trim();
     if (rawNo === '') {
       // 全部の項目が空の行（空行）は飛ばす。ほかに値があるのに No. が無い行は、落とさずに一覧に出す
-      const hasContent = ['category', 'question', 'questionPinyin', 'answer', 'answerPinyin']
+      const hasContent = ['category', 'question', 'questionReading', 'answer', 'answerReading']
         .some(f => String(row[f] == null ? '' : row[f]).trim() !== '');
       if (hasContent) problems.push({ no: '（空）', field: 'no', reason: 'No. が空だが、ほかの項目に値がある（この行は入れない）' });
       continue;
@@ -102,19 +102,19 @@ function buildQuestions_(rows, lang) {
         problems.push({ no: label, field, reason: '必須の項目が空' });
       }
     }
-    const q = splitReadingAndTranslation_(row.questionPinyin);
-    if (!q.ok) problems.push({ no: label, field: 'questionPinyin', reason: '読みと和訳を分けられない' });
-    const a = splitReadingAndTranslation_(row.answerPinyin);
-    if (!a.ok) problems.push({ no: label, field: 'answerPinyin', reason: '読みと和訳を分けられない' });
+    const q = splitReadingAndTranslation_(row.questionReading);
+    if (!q.ok) problems.push({ no: label, field: 'questionReading', reason: '読みと和訳を分けられない' });
+    const a = splitReadingAndTranslation_(row.answerReading);
+    if (!a.ok) problems.push({ no: label, field: 'answerReading', reason: '読みと和訳を分けられない' });
     questions.push({
       lang,
       no,
       category: String(row.category == null ? '' : row.category).trim(),
       question: String(row.question == null ? '' : row.question).trim(),
-      questionPinyin: q.reading,
+      questionReading: q.reading,
       questionTranslation: q.translation,
       answer: String(row.answer == null ? '' : row.answer).trim(),
-      answerPinyin: a.reading,
+      answerReading: a.reading,
       answerTranslation: a.translation,
     });
   }

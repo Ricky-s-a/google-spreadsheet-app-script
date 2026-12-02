@@ -34,8 +34,8 @@ const api = load();
 
 function row(no, overrides = {}) {
   return {
-    no: String(no), category: 'テスト', question: `質問${no}`, questionPinyin: 'ni hao (こんにちは)',
-    answer: `回答${no}`, answerPinyin: 'xie xie (ありがとう)', ...overrides,
+    no: String(no), category: 'テスト', question: `質問${no}`, questionReading: 'ni hao (こんにちは)',
+    answer: `回答${no}`, answerReading: 'xie xie (ありがとう)', ...overrides,
   };
 }
 
@@ -109,22 +109,22 @@ test('問題の一覧に、形式どおりの項目だけが入る（個人の�
   ], 'zh-CN');
   assert.deepEqual(problems, []);
   assert.deepEqual(Object.keys(questions[0]), [
-    'lang', 'no', 'category', 'question', 'questionPinyin', 'questionTranslation',
-    'answer', 'answerPinyin', 'answerTranslation',
+    'lang', 'no', 'category', 'question', 'questionReading', 'questionTranslation',
+    'answer', 'answerReading', 'answerTranslation',
   ]);
   assert.equal(questions[0].lang, 'zh-CN');
   assert.equal(questions[0].no, 1);
-  assert.equal(questions[0].questionPinyin, 'ni hao');
+  assert.equal(questions[0].questionReading, 'ni hao');
   assert.equal(questions[0].questionTranslation, 'こんにちは');
   assert.equal(questions[0].answerTranslation, 'ありがとう');
 });
 
 test('分けられないセルは、No. と項目の一覧に出る', () => {
   const { questions, problems } = api.buildQuestions_([
-    row(1), row(2, { questionPinyin: 'ni hao' }), row(3, { answerPinyin: 'xie xie' }),
+    row(1), row(2, { questionReading: 'ni hao' }), row(3, { answerReading: 'xie xie' }),
   ], 'zh-CN');
   assert.equal(questions.length, 3);
-  assert.deepEqual(problems.map(p => [p.no, p.field]), [['2', 'questionPinyin'], ['3', 'answerPinyin']]);
+  assert.deepEqual(problems.map(p => [p.no, p.field]), [['2', 'questionReading'], ['3', 'answerReading']]);
 });
 
 test('必須の項目が空・No. の重複・No. が数でない行は、一覧に出る', () => {
@@ -139,7 +139,7 @@ test('必須の項目が空・No. の重複・No. が数でない行は、一覧
 });
 
 test('全部の項目が空の行（空行）は、問題にも一覧にも入れない', () => {
-  const blank = { no: '', category: '', question: '', questionPinyin: '', answer: '', answerPinyin: '' };
+  const blank = { no: '', category: '', question: '', questionReading: '', answer: '', answerReading: '' };
   const { questions, problems } = api.buildQuestions_([row(1), blank], 'zh-CN');
   assert.equal(questions.length, 1);
   assert.deepEqual(problems, []);
@@ -228,7 +228,7 @@ test('exportQuestions：ダイアログに、書き出した文と、要確認�
   a.exportQuestions();
   assert.equal(shown.title, '問題データの書き出し');
   assert.match(shown.html, /2件の問題を書き出しました/);
-  assert.match(shown.html, /No\.2：questionPinyin/);
+  assert.match(shown.html, /No\.2：questionReading/);
   assert.match(shown.html, /const QUESTIONS = /);
   // 個人の記録は、出力に入らない
   assert.doesNotMatch(shown.html, /_SECRET/);
