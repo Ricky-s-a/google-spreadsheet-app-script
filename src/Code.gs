@@ -30,8 +30,10 @@ function doGet() {
   let rows;
   let viewer;
   let email;
+  let lang;
   try {
-    rows = getRows_();
+    lang = getUserLang_();
+    rows = getRows_(lang);
     viewer = getViewerToken_();
     // 画面に「ログイン中のアカウント」を出すための、本人のアドレス（許可の確認のあとなので、許可された本人のものだけ。#62）
     email = Session.getActiveUser().getEmail();
@@ -45,6 +47,8 @@ function doGet() {
   tpl.emailJson = JSON.stringify(email).replace(/</g, '\\u003c');
   // 画面が、言語ごとの呼び名（読みの呼び名など）を使えるように、登録表を渡す（問題データ・個人の記録は含まない）
   tpl.languagesJson = JSON.stringify(LANGUAGES).replace(/</g, '\\u003c');
+  // 今選んでいる言語（画面の言語の選択欄の初期値）
+  tpl.langJson = JSON.stringify(lang).replace(/</g, '\\u003c');
   return tpl.evaluate()
     .setTitle('3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -100,14 +104,18 @@ function saveCard(lang, no, changes, viewer) {
   });
 }
 
-// 使う言語を選んで、ユーザーのプロパティに保存する（画面から呼ぶ。選択の画面は #70）。
+// 使う言語を選んで、ユーザーのプロパティに保存し、その言語の問題（と記録）を返す（画面から呼ぶ。選択の画面は #70）。
 // 保存した言語は、画面を開いたとき（doGet）に使う。LANGUAGES にない値は受け付けない。
+// 問題を読めなかったとき（問題データが無いなど）は、言語を保存しない（次に開いたときに、開けなくならないように）。
 function setLang(lang, viewer) {
   assertAllowed_(VIEWER_MESSAGES.denied);
   assertSameViewer_(viewer);
   if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
+  const rows = getRows_(lang);
+  // 問題が1件も無い言語（登録表に足して、問題データを足し忘れたなど）は、保存しない。保存すると、次回から空の画面で開く
+  if (rows.length === 0) throw userError_('この言語の問題がありません。問題データが貼り付けてあるか確かめてください。');
   withRecordErrors_(() => PropertiesService.getUserProperties().setProperty(LANG_KEY, lang));
-  return { ok: true, lang };
+  return { ok: true, lang, rows };
 }
 
 // ---- 権限 ----
