@@ -19,6 +19,7 @@ const PERSONAL_FIELDS = ['status', 'doneDate', 'memo', 'corrected', 'expressions
 // 問題データのある言語。言語を足すときは、ここに1行足す。
 const LANG_FILES = [
   { lang: 'zh-CN', file: 'Questions_zh-CN.gs', constName: 'QUESTIONS_ZH_CN' },
+  { lang: 'en-GB', file: 'Questions_en-GB.gs', constName: 'QUESTIONS_EN_GB' },
 ];
 
 function loadQuestions(file, constName) {
