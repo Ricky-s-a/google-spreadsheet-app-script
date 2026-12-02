@@ -200,6 +200,7 @@ const QUESTION_SOURCES = {
   'en-GB': () => QUESTIONS_EN_GB,
   'es': () => QUESTIONS_ES,
   'ko': () => QUESTIONS_KO,
+  'ja-x-osaka': () => QUESTIONS_JA_X_OSAKA,
 };
 
 // 使える言語の登録表（#96）。言語コードは BCP 47（方言は私用サブタグ。例：ja-x-osaka）。
@@ -210,6 +211,7 @@ const LANGUAGES = [
   { code: 'en-GB', name: '英語（英国）', readingLabel: '読み' },
   { code: 'es', name: 'スペイン語', readingLabel: '読み' },
   { code: 'ko', name: '韓国語', readingLabel: 'ローマ字' },
+  { code: 'ja-x-osaka', name: '日本語（大阪弁）', readingLabel: '読み' },
 ];
 
 // 登録表にある言語だけ true（文字列以外、空、表にない値は false）
