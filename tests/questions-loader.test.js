@@ -21,7 +21,7 @@ function load(questions) {
   vm.createContext(sandbox);
   vm.runInContext(`const QUESTIONS = ${JSON.stringify(questions)};`, sandbox);
   vm.runInContext(
-    fs.readFileSync(CODE_GS, 'utf8') + '\n;this.__api = { getQuestions_, findQuestion_, DEFAULT_LANG };',
+    fs.readFileSync(CODE_GS, 'utf8') + '\n;this.__api = { getQuestions_, findQuestion_, DEFAULT_LANG, LANGUAGES, isSupportedLang_, getLanguage_ };',
     sandbox,
     { filename: 'src/Code.gs' },
   );
@@ -31,6 +31,9 @@ function load(questions) {
     getQuestions_: lang => plain(raw.getQuestions_(lang)),
     findQuestion_: (lang, no) => plain(raw.findQuestion_(lang, no)),
     DEFAULT_LANG: raw.DEFAULT_LANG,
+    LANGUAGES: plain(raw.LANGUAGES),
+    isSupportedLang_: raw.isSupportedLang_,
+    getLanguage_: lang => plain(raw.getLanguage_(lang)),
   };
 }
 
@@ -90,4 +93,31 @@ test('findQuestion_：空・null・undefined の No. は null', () => {
 test('findQuestion_：数に見えるだけの文字（1.0、01、1e0）は、同じ No. として扱わない', () => {
   const api = load(DATA);
   for (const no of ['1.0', '01', '1e0']) assert.equal(api.findQuestion_('zh-CN', no), null, no);
+});
+
+// ---- 言語の登録表（LANGUAGES） ----
+
+test('言語の登録表：各行が、言語コード・表示名・読みの呼び名を持ち、コードが重複しない。既定の言語が入っている', () => {
+  const { LANGUAGES, DEFAULT_LANG } = load([]);
+  for (const l of LANGUAGES) {
+    assert.deepEqual(Object.keys(l).sort(), ['code', 'name', 'readingLabel']);
+    for (const k of ['code', 'name', 'readingLabel']) assert.ok(typeof l[k] === 'string' && l[k] !== '', `${l.code} の ${k}`);
+  }
+  const codes = LANGUAGES.map(l => l.code);
+  assert.equal(new Set(codes).size, codes.length, '言語コードが重複していない');
+  assert.ok(codes.includes(DEFAULT_LANG));
+});
+
+test('isSupportedLang_：登録表にある言語だけ true。表にない値・空・文字列以外・大文字小文字違いは false', () => {
+  const { isSupportedLang_ } = load([]);
+  assert.equal(isSupportedLang_('zh-CN'), true);
+  for (const bad of ['xx', '', ' zh-CN', 'zh-cn', 'zh-CN ', null, undefined, 1, {}, ['zh-CN'], '__proto__', 'constructor']) {
+    assert.equal(isSupportedLang_(bad), false, JSON.stringify(bad));
+  }
+});
+
+test('getLanguage_：表にある言語は行を返し、ない値は null', () => {
+  const { getLanguage_ } = load([]);
+  assert.deepEqual(getLanguage_('zh-CN'), { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' });
+  assert.equal(getLanguage_('xx'), null);
 });

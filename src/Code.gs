@@ -170,6 +170,23 @@ function assertSameViewer_(viewer) {
 // 将来ほかの言語を足せるように、問題は言語コード（lang）を持つ。今は 'zh-CN' だけ。
 const DEFAULT_LANG = 'zh-CN';
 
+// 使える言語の登録表（#96）。言語コードは BCP 47（方言は私用サブタグ。例：ja-x-osaka）。
+// code：言語コード。name：画面に出す名前。readingLabel：「読み」の呼び名（ピンイン、ふりがな、ローマ字など）。
+// 言語を足すときは、ここに1行足し、問題データを足す。画面から来た lang は、必ずこの表と照合する（isSupportedLang_）。
+const LANGUAGES = [
+  { code: 'zh-CN', name: '中国語（簡体字）', readingLabel: 'ピンイン' },
+];
+
+// 登録表にある言語だけ true（文字列以外、空、表にない値は false）
+function isSupportedLang_(lang) {
+  return typeof lang === 'string' && LANGUAGES.some(l => l.code === lang);
+}
+
+// 登録表の1行を返す。表にない値は null
+function getLanguage_(lang) {
+  return isSupportedLang_(lang) ? LANGUAGES.find(l => l.code === lang) : null;
+}
+
 // 注意：返す問題は QUESTIONS の要素そのもの（全員で共通）なので、呼び出し側で書き換えない（読み取り専用として扱う）。
 // QUESTIONS が無い（src/Questions.gs の貼り忘れ）と、下の関数を呼んだときに ReferenceError になる。
 
