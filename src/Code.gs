@@ -200,6 +200,8 @@ const QUESTION_SOURCES = {
   'en-GB': () => QUESTIONS_EN_GB,
   'es': () => QUESTIONS_ES,
   'ko': () => QUESTIONS_KO,
+  'ja': () => QUESTIONS_JA,
+  'ja-x-osaka': () => QUESTIONS_JA_X_OSAKA,
   'ja-x-hakata': () => QUESTIONS_JA_X_HAKATA,
 };
 
@@ -211,6 +213,8 @@ const LANGUAGES = [
   { code: 'en-GB', name: '英語（英国）', readingLabel: '読み' },
   { code: 'es', name: 'スペイン語', readingLabel: '読み' },
   { code: 'ko', name: '韓国語', readingLabel: 'ローマ字' },
+  { code: 'ja', name: '日本語（中国語話者向け）', readingLabel: 'ふりがな' },
+  { code: 'ja-x-osaka', name: '日本語（大阪弁）', readingLabel: '読み' },
   { code: 'ja-x-hakata', name: '日本語（博多弁）', readingLabel: '読み' },
 ];
 
