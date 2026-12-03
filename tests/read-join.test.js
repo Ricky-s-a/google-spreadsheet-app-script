@@ -158,6 +158,14 @@ test('doGet：記録の読み込みに失敗したときも、内部の詳細は
   assert.ok(!out.html.includes(id));
 });
 
+test('画面を開くときの記録の読み取りは、見出し行と全行を1回で読む（#127）', () => {
+  const m = createMock({ questions: [q(1)] });
+  m.api.getRows_(); // 初回は記録シートを作る
+  m.log.length = 0;
+  m.api.getRows_();
+  assert.equal(m.log.filter(x => x === 'valuesGet').length, 1);
+});
+
 test('doGet：成功したときは、画面（テンプレート）を返す', () => {
   const m = createMock({ questions: [q(1)] });
   const out = m.api.doGet();

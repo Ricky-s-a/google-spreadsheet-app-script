@@ -166,7 +166,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
           },
           get(id, range) {
             log.push('valuesGet');
-            if (faults.valuesGet && range.includes('2:')) throw faults.valuesGet; // 全行の読み込みだけ失敗させる（見出し行は読める）
+            if (faults.valuesGet && !range.includes('1:1')) throw faults.valuesGet; // 全行（見出し行を含む表全体）の読み込みだけ失敗させる（見出し行だけの読み込みは通す）
             if (faults.valuesGetHeader && (range.includes('1:1') || !range.includes('!'))) throw faults.valuesGetHeader; // 見出し行の読み込みだけ失敗させる（タブ名が無いときなど）
             return { values: readRange(fileOf(id), range) };
           },
