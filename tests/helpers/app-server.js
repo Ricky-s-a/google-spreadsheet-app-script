@@ -53,7 +53,7 @@ const FAKE_GOOGLE = `
           setTimeout(() => {
             if (reply && reply.fail) { handlers.failure && handlers.failure(new Error(reply.fail)); }
             else { handlers.success && handlers.success(reply && reply.value !== undefined ? reply.value : defaultReply(prop, args)); }
-          }, 0);
+          }, (reply && reply.delay) || 0); // delay（ミリ秒）で、応答を遅らせられる（先に画面へ反映する動きの確認用）
         };
       },
     });
