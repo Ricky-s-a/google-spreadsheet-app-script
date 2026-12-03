@@ -308,8 +308,12 @@ function getRecordSpreadsheetId_() {
     const props = PropertiesService.getUserProperties();
     const saved = props.getProperty(RECORD_ID_KEY);
     if (saved) {
+      if (isRecordFileKnownOk_(saved)) return saved; // 最近確かめたばかりなら、Drive に聞き直さない（#126）
       const state = recordFileState_(saved);
-      if (state === 'ok') return saved;
+      if (state === 'ok') {
+        rememberRecordFileOk_(saved);
+        return saved;
+      }
       if (state === 'trashed') throw userError_(RECORD_MESSAGES.trashed);
     }
 
@@ -323,6 +327,33 @@ function getRecordSpreadsheetId_() {
     writeRecordHeaders_(id);
     return id;
   }));
+}
+
+// 「記録シートのファイルは使える（ゴミ箱に入っていない）」という確認結果を、ユーザー単位のキャッシュに短い時間だけ覚える（#126）。
+// 毎回の Drive.Files.get（約 300ms）を省くため。入れるのは「使える」という結果だけで、記録の中身は入れない。
+// ユーザー単位のキャッシュ（getUserCache）だけを使う（スクリプト全体のキャッシュは、ほかのユーザーと共有されるので使わない）。許可の確認のあとで呼ぶこと。
+// 期限（秒）の間にゴミ箱へ入れられたときは、案内（RECORD_MESSAGES.trashed）が、最大でこの時間だけ遅れる。
+// キャッシュが使えない（エラー）ときは、覚えず、毎回確認する（動きは変わらない）。
+const RECORD_OK_CACHE_SECONDS = 300;
+
+function recordOkCacheKey_(id) {
+  return 'RECORD_FILE_OK:' + id;
+}
+
+function isRecordFileKnownOk_(id) {
+  try {
+    return CacheService.getUserCache().get(recordOkCacheKey_(id)) === '1';
+  } catch (err) {
+    return false;
+  }
+}
+
+function rememberRecordFileOk_(id) {
+  try {
+    CacheService.getUserCache().put(recordOkCacheKey_(id), '1', RECORD_OK_CACHE_SECONDS);
+  } catch (err) {
+    // 覚えられなくても、毎回確認するだけ
+  }
 }
 
 // 保存した ID のファイルの状態：'ok'（使える）、'trashed'（ゴミ箱に入っている）、'missing'（完全に削除されて見つからない）。

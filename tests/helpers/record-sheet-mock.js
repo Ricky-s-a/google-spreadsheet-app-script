@@ -43,10 +43,16 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     if (!propsByUser.has(env.activeUser)) propsByUser.set(env.activeUser, new Map());
     return propsByUser.get(env.activeUser);
   };
+  const cacheByUser = new Map();  // ユーザーのキャッシュも、ユーザーごとに別
+  const cacheClock = { now: 0 };  // キャッシュの時計（秒）。テストが進めると、期限が切れる
+  const cacheOf = () => {
+    if (!cacheByUser.has(env.activeUser)) cacheByUser.set(env.activeUser, new Map());
+    return cacheByUser.get(env.activeUser);
+  };
   const templates = [];           // doGet が作ったテンプレート（画面に渡した値を確かめる）
   let nextUuid = 1;
   const scriptProps = new Map([['ALLOWED_USERS', allowedUsers]]);
-  const counters = { create: 0, standardServices: 0 };
+  const counters = { create: 0, standardServices: 0, scriptCache: 0 };
   const writes = [];              // 書き込みの記録（kind、range、valueInputOption、values）
   const clock = { zone: 'Asia/Tokyo', dates: { 'Asia/Tokyo': '2026-11-29' }, time: '09:05', zones: [] }; // 今日の日付・時刻と、使われたタイムゾーン
   const faults = {};              // { create: Error, get: Error, update: Error } を入れると、その呼び出しで投げる
@@ -99,6 +105,23 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
         },
         setProperty(k, v) { log.push('setProperty'); propsOf().set(k, v); },
       }),
+    },
+    // キャッシュ：ユーザーごとに別。有効期限は、テストが進める時計（cacheClock.now、秒）で決まる。スクリプト全体のキャッシュは使えない（#126）
+    CacheService: {
+      getUserCache: () => ({
+        get(k) {
+          log.push('cacheGet');
+          if (faults.cache) throw faults.cache;
+          const e = cacheOf().get(k);
+          return e && e.expires > cacheClock.now ? e.value : null;
+        },
+        put(k, v, seconds) {
+          log.push('cachePut');
+          if (faults.cache) throw faults.cache;
+          cacheOf().set(k, { value: String(v), expires: cacheClock.now + seconds });
+        },
+      }),
+      getScriptCache: () => { counters.scriptCache++; throw new Error('スクリプト全体のキャッシュは使えません（ユーザー単位のキャッシュだけを使う）'); },
     },
     LockService: {
       getUserLock: () => ({
@@ -276,7 +299,7 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
     },
     templates, propsOf,
     questions: () => vm.runInContext(ALL_QUESTIONS_SOURCE, sandbox),
-    env, log, consoleLogs, oldCalls, files, userProps, scriptProps, counters, faults, hooks, writes, clock,
+    env, log, consoleLogs, oldCalls, files, userProps, scriptProps, counters, faults, hooks, writes, clock, cacheClock,
     isLockHeld: () => lockHeld,
     // 記録シートの中身を、テストから直接置く・読む
     setGrid: (id, grid) => { files.get(id).grid = grid.map(r => r.slice()); },

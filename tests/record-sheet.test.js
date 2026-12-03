@@ -52,6 +52,66 @@ test('ゴミ箱から元に戻すと、同じシートをそのまま使う', ()
   assert.equal(m.counters.create, 1);
 });
 
+// ---- ファイルの確認結果のキャッシュ（#126） ----
+
+const driveGets = m => m.log.filter(x => x === 'driveGet').length;
+
+test('「ファイルは使える」という確認結果を、短い間キャッシュして、Drive に聞き直さない（#126）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_(); // 作成（確認はしない）
+  assert.equal(m.api.getRecordSpreadsheetId_(), id); // 1回目の確認 → キャッシュに覚える
+  assert.equal(driveGets(m), 1);
+  m.log.length = 0;
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.equal(driveGets(m), 0);
+});
+
+test('キャッシュの期限が切れたら、Drive に聞き直す。期限内にゴミ箱へ入れられたときの案内は、期限が切れてから出る（#126）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.api.getRecordSpreadsheetId_();
+  m.trash(id);
+  assert.equal(m.api.getRecordSpreadsheetId_(), id); // 期限内：まだ気づかない（許容している遅れ）
+  m.cacheClock.now += m.api.RECORD_OK_CACHE_SECONDS + 1;
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.trashed });
+});
+
+test('ゴミ箱に入っているという結果は、キャッシュしない（元に戻したら、すぐ使える）（#126）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.trash(id);
+  m.log.length = 0;
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), { message: m.api.RECORD_MESSAGES.trashed });
+  assert.equal(m.log.filter(x => x === 'cachePut').length, 0);
+  m.files.get(id).trashed = false;
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+});
+
+test('キャッシュが使えない（エラー）ときも、毎回確認して、普通に動く（#126）', () => {
+  const m = createMock();
+  m.faults.cache = new Error('Service invoked too many times');
+  const id = m.api.getRecordSpreadsheetId_();
+  m.log.length = 0;
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.equal(driveGets(m), 2);
+});
+
+test('許可されていないユーザーは、キャッシュにも触れず、何も作らない（#126）', () => {
+  const m = createMock({ allowedUsers: 'someone-else@example.com' });
+  assert.throws(() => m.api.getRecordSpreadsheetId_());
+  assert.equal(m.log.filter(x => x.startsWith('cache')).length, 0);
+  assert.equal(m.counters.create, 0);
+});
+
+test('キャッシュは、ユーザー単位だけを使う（スクリプト全体のキャッシュは、ほかのユーザーと共有されるので使わない）（#126）', () => {
+  const m = createMock();
+  m.api.getRecordSpreadsheetId_();
+  m.api.getRecordSpreadsheetId_();
+  assert.equal(m.counters.scriptCache, 0);
+});
+
 test('ゴミ箱に入っているとき、画面（doGet）には、元に戻す案内を出す', () => {
   const m = createMock();
   m.trash(m.api.getRecordSpreadsheetId_());
