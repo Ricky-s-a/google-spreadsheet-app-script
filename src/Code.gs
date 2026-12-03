@@ -302,8 +302,16 @@ const RECORD_MESSAGES = {
 // ゴミ箱に入っているときは作り直さず、元に戻すよう案内する（作り直すと、記録が消えたように見え、戻しても新しい方が使われ続けるため。#48）。
 // 許可の確認を先に行う（許可されていないユーザーには、何も作らない）。
 // ユーザーロックを取ってから確認・作成するので、同じユーザーが2つの画面で同時に開いても、シートは2つできない。
+// ただし、保存済みの ID があり、最近「使える」と確かめたばかり（キャッシュ）のときは、作ることも確かめ直すこともないので、
+// ロックを取らずに返す（#130。保存のたびに、ロックを取る時間がかかるため）。ロックの外で読むのは、保存済みの ID とキャッシュだけ。
+// 行の読み書きの順番は、呼び出し側（saveRecordPartial_ など）が、自分のロックで守る。
 function getRecordSpreadsheetId_() {
   assertAllowed_();
+  const known = withRecordErrors_(() => {
+    const saved = PropertiesService.getUserProperties().getProperty(RECORD_ID_KEY);
+    return saved && isRecordFileKnownOk_(saved) ? saved : null;
+  });
+  if (known) return known;
   return withUserLock_(() => withRecordErrors_(() => {
     const props = PropertiesService.getUserProperties();
     const saved = props.getProperty(RECORD_ID_KEY);
