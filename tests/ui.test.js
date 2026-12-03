@@ -765,6 +765,62 @@ test('ステータスを押すと、書きかけの文章も、同じ1回の保�
   } finally { await close(); }
 });
 
+test('ステータスを押すと、保存の結果を待たずに、バッジ・選択中の印・進捗が先に変わる（#130）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.evaluate(() => { window.__serverReply = () => ({ delay: 1500 }); }); // 応答を遅らせる
+    await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
+    const card = page.locator('#list .card').nth(2);
+    await card.locator('.status-buttons button', { hasText: '完了' }).click();
+    // 応答が来る前（1500ms 後）の画面
+    assert.equal((await card.locator('.badge, .status').first().textContent()).trim(), '完了');
+    assert.equal(await card.locator('.status-buttons button[data-status="完了"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await page.locator('#progress .stat').allTextContents(), ['完了 2/3', '今週 0問', '連続 0日']);
+    assert.equal(await card.locator('.status-edit .msg').textContent(), '保存中…');
+    assert.equal(await page.evaluate(() => window.__calls.length), 1);
+    // 応答が来たら「保存しました」になり、完了日が出る
+    await page.waitForFunction(() => document.querySelectorAll('#list .card')[2].querySelector('.status-edit .msg').textContent === '保存しました');
+    assert.match(await card.locator('.done-date').textContent(), /完了日：/);
+  } finally { await close(); }
+});
+
+test('もう一度「完了」にしたとき、保存の結果が返るまで、前の完了日は出さない。失敗したら前の日付に戻る（#130）', async () => {
+  const { page, close } = await openPage();
+  try {
+    const card = page.locator('#list .card').nth(0); // 最初から「完了」（完了日 2026-11-20）
+    await page.locator('#list .card > details').nth(0).evaluate(d => { d.open = true; });
+    // 「勉強中」に戻す（本物のサーバーと同じく、完了日はシートに残る）
+    await page.evaluate(() => { window.__serverReply = () => ({ value: { ok: true, row: { no: '1', status: '勉強中', doneDate: '2026-11-20' } } }); });
+    await card.locator('.status-buttons button', { hasText: '勉強中' }).click();
+    await page.waitForFunction(() => document.querySelectorAll('#list .card')[0].querySelector('.status-edit .msg').textContent === '保存しました');
+    // もう一度「完了」にする（応答は遅く、失敗する）
+    await page.evaluate(() => { window.__serverReply = () => ({ fail: '通信できません', delay: 800 }); });
+    await card.locator('.status-buttons button', { hasText: '完了' }).click();
+    assert.equal(await card.locator('.done-date').isVisible(), false, '応答が来るまで、完了日は出ない');
+    await page.waitForSelector('#list .card:nth-child(1) .status-edit .msg.error', { timeout: 3000 });
+    assert.equal(await card.locator('.status-buttons button[data-status="勉強中"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await card.locator('.done-date').isVisible(), false, '「勉強中」に戻ったので、完了日は出ない');
+  } finally { await close(); }
+});
+
+test('ステータスの保存に失敗したら、先に変えた表示を元に戻し、エラーを出す（#130）', async () => {
+  const { page, close } = await openPage();
+  try {
+    await page.evaluate(() => { window.__serverReply = () => ({ fail: '通信できません', delay: 300 }); });
+    await page.locator('#list .card > details').nth(2).evaluate(d => { d.open = true; }); // 未着手
+    const card = page.locator('#list .card').nth(2);
+    await card.locator('.status-buttons button', { hasText: '完了' }).click();
+    assert.deepEqual(await page.locator('#progress .stat').allTextContents(), ['完了 2/3', '今週 0問', '連続 0日'], '先に変わる');
+    await page.waitForSelector('#list .card:nth-child(3) .status-edit .msg.error', { timeout: 3000 });
+    assert.match(await card.locator('.status-edit .msg').textContent(), /通信できません/);
+    assert.equal((await card.locator('.badge, .status').first().textContent()).trim(), '未着手');
+    assert.equal(await card.locator('.status-buttons button[data-status="未着手"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await card.locator('.status-buttons button[data-status="完了"]').getAttribute('aria-pressed'), 'false');
+    assert.deepEqual(await page.locator('#progress .stat').allTextContents(), ['完了 1/3', '今週 0問', '連続 0日'], '元に戻る');
+    assert.equal(await card.locator('.status-buttons button[data-status="完了"]').isDisabled(), false, 'もう一度押せる');
+  } finally { await close(); }
+});
+
 test('どれかの「保存」を押すと、ほかの書きかけの欄もまとめて保存し、どの欄にも「保存しました」が出る（#82）', async () => {
   const { page, close } = await openPage();
   try {

@@ -910,7 +910,19 @@
           overwrite.clear();
           if (newStatus === null && targets.length === 0) continue;
           const changes = {};
-          if (newStatus !== null) { changes.status = newStatus; status.begin(); }
+          // ステータスは、保存の結果を待たずに、先に画面へ反映する（楽観的な更新。#130）。失敗したら、下で元に戻す。
+          // 完了日だけは、サーバーが決めるので、結果が返ってから出る。
+          const prevStatus = r.status;
+          const prevDoneDate = r.doneDate;
+          if (newStatus !== null) {
+            changes.status = newStatus;
+            status.begin();
+            r.status = newStatus;
+            if (newStatus === '完了') r.doneDate = ''; // 前に完了にしたときの古い日付が、一瞬出ないように（新しい日付は、結果が返ってから出る）
+            refresh();
+            renderProgress();
+            renderNext();
+          }
           const sent = new Map(targets.map(e => [e, e.begin()]));
           sent.forEach((v, e) => { changes[e.field] = v; });
           try {
@@ -922,7 +934,14 @@
             if (newStatus !== null) status.finish();
             targets.forEach(e => e.finish(res.row, conflicts.includes(e.field)));
           } catch (err) {
-            if (newStatus !== null) status.finish(err);
+            if (newStatus !== null) {
+              r.status = prevStatus; // 先に反映した表示を、元に戻す
+              r.doneDate = prevDoneDate;
+              refresh();
+              renderProgress();
+              renderNext();
+              status.finish(err);
+            }
             targets.forEach(e => e.fail(err));
           }
         } while (again);
