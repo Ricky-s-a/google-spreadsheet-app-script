@@ -206,10 +206,10 @@ test('ALLOWED_USERS が未設定のときは、全員拒否する', () => {
 
 // ---- 同時に開いたとき ----
 
-test('ロックを取ってから ID を確認し、作ったあとにロックを放す', () => {
+test('ID が無いときは、ロックを取ってから ID を確認し、作ったあとにロックを放す（最初の getProperty は、ロックの外の確認）', () => {
   const m = createMock();
   m.api.getRecordSpreadsheetId_();
-  assert.deepEqual(m.log, ['lock', 'getProperty', 'create', 'setProperty', 'update', 'unlock']);
+  assert.deepEqual(m.log, ['getProperty', 'lock', 'getProperty', 'create', 'setProperty', 'update', 'unlock']);
   assert.equal(m.isLockHeld(), false);
 });
 
@@ -226,13 +226,45 @@ test('作っている間に、同じユーザーの別の画面が開いても�
   assert.match(second.message, /混み合っています/); // 2つ目の画面は、ロックが取れず、作らずにあきらめた
 });
 
+test('保存済みの ID があり、最近確かめたばかり（キャッシュ）のときは、ロックを取らず、Drive にも聞かない（#130）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_(); // 作る
+  m.api.getRecordSpreadsheetId_(); // 確かめて、キャッシュに覚える
+  m.log.length = 0;
+  m.counters.create = 0;
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.deepEqual(m.log, ['getProperty', 'cacheGet']); // ロックも、Drive の確認もない
+  assert.equal(m.counters.create, 0);
+});
+
+test('キャッシュが切れたら、ロックを取って確かめ直す（#130）', () => {
+  const m = createMock();
+  const id = m.api.getRecordSpreadsheetId_();
+  m.api.getRecordSpreadsheetId_();
+  m.cacheClock.now += 10000; // 期限（秒）を過ぎる
+  m.log.length = 0;
+  assert.equal(m.api.getRecordSpreadsheetId_(), id);
+  assert.ok(m.log.includes('lock'));
+  assert.equal(m.counters.create, 1);
+});
+
+test('許可されていないユーザーは、ロックも取らず、何も作らない（#130）', () => {
+  const m = createMock({ activeUser: 'stranger@example.com' });
+  assert.throws(() => m.api.getRecordSpreadsheetId_(), /アクセス権がありません/);
+  assert.deepEqual(m.log, []);
+  assert.equal(m.counters.create, 0);
+});
+
 test('別の画面の処理中でロックが取れなかったとき：分かるメッセージで、何も作らない', () => {
   const m = createMock();
   m.api.getRecordSpreadsheetId_(); // 先に作っておく
   m.counters.create = 0;
   let second;
   // 1つ目の画面が ID を確認している間（ロックを持っている間）に、2つ目の画面が開いた場面
+  // （最初の getProperty はロックの外の確認なので、2回目の getProperty＝ロックの中で動かす）
+  let reads = 0;
   m.hooks.afterGetProperty = () => {
+    if (++reads !== 2) return;
     m.hooks.afterGetProperty = undefined;
     try { m.api.getRecordSpreadsheetId_(); } catch (err) { second = err; }
   };
