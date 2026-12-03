@@ -482,9 +482,10 @@ function readRecordTable_(id) {
   return res.values || [];
 }
 
-// 保存のために、記録シートを1回だけ読んで、列の位置・その問題の行・今の記録をまとめて返す（#52）。
+// 記録シート全体を1回だけ読んで、表（0 行目が見出し）と、列の位置（フィールド名 → 0始まり）をまとめて返す（#52、#127）。
 // 見出しが空、または後から足した列（autoAdd）が無いときだけ、見出しを補ってから読み直す。
-function readRecordForSave_(id, q) {
+// 画面を開くとき（readRecords_）と保存のとき（readRecordForSave_）の両方が使う（見出し行だけを別に読まない）。
+function readRecordTableAndColumns_(id) {
   let table = readRecordTable_(id);
   let headers = (table[0] || []).map(v => String(v).trim());
   if (headers.every(h => h === '') || RECORD_FIELDS.some(f => f.autoAdd && !headers.includes(f.header))) {
@@ -492,7 +493,12 @@ function readRecordForSave_(id, q) {
     table = readRecordTable_(id);
     headers = (table[0] || []).map(v => String(v).trim());
   }
-  const columns = columnsFromHeaders_(headers);
+  return { table, columns: columnsFromHeaders_(headers) };
+}
+
+// 保存のために、記録シートを1回だけ読んで、列の位置・その問題の行・今の記録をまとめて返す（#52）。
+function readRecordForSave_(id, q) {
+  const { table, columns } = readRecordTableAndColumns_(id);
   const row = findRecordRowInTable_(table, columns, q.lang, q.no);
   return { columns, row, current: row === 0 ? {} : recordFromRow_(table[row - 1] || [], columns) };
 }
@@ -529,14 +535,13 @@ function recordKey_(lang, no) {
 
 // 記録シートの全行を読み、「言語＋No.」→ 記録（フィールド名 → 表示される値の文字列）にして返す。
 // 同じ「言語＋No.」が複数あるときは、先にある行を使う（書き込みのときは、別にエラーにする）。
+// 見出し行と全行を、1回の読み取りで読む（見出し行だけを別に読まない。#127）。
 function readRecords_(id) {
-  const columns = getRecordColumns_(id);
   return withRecordErrors_(() => {
-    const last = columnLetter_(Math.max(...Object.values(columns)));
     // 既定の「表示される値」で読む（完了日は、書き込んだときの文字列のまま）
-    const res = Sheets.Spreadsheets.Values.get(id, `'${RECORD_SHEET_NAME}'!A2:${last}`);
+    const { table, columns } = readRecordTableAndColumns_(id);
     const map = new Map();
-    for (const row of res.values || []) {
+    for (const row of table.slice(1)) { // 0 行目は見出し
       const text = i => (row[i] === undefined || row[i] === null ? '' : String(row[i]).trim());
       const lang = text(columns.lang);
       const no = text(columns.no);
