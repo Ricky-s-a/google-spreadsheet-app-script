@@ -556,7 +556,7 @@ function columnLetter_(index) {
 // ---- シートの読み書き ----
 
 // 画面に渡す一覧を返す：問題データ（全員で共通）に、このユーザーの記録を「言語＋No.」でつなぐ。
-// 画面に言語コードとモデル回答の和訳も渡す（質問の和訳は、まだ渡さない）。
+// 画面に言語コードと、質問・モデル回答の和訳も渡す。
 // 記録に行が無い問題は、記録が空（ステータスは「未着手」）として返す。問題データに無い記録は、返さない。
 // lang を省くと、このユーザーが選んだ言語（getUserLang_）。許可の確認が先、言語の照合は記録シートを開く前。
 function getRows_(lang) {
@@ -601,6 +601,7 @@ function toRowObject_(q, rec) {
     category: q.category,
     question: q.question,
     questionReading: q.questionReading,
+    questionTranslation: q.questionTranslation || '',
     answer: q.answer,
     answerReading: q.answerReading,
     answerTranslation: q.answerTranslation || '',
