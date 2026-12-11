@@ -238,7 +238,7 @@ test('ステータスの更新は、更新後の行（画面に渡す形）を�
   const { m } = setup([['zh-CN', '1', '未着手']]);
   const res = m.api.saveCard('zh-CN', '1', { status: '勉強中' });
   assert.deepEqual(res.row, {
-    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionReading: 'qp1', answer: '回答1', answerReading: 'ap1', answerTranslation: '回答の和訳1',
+    lang: 'zh-CN', no: '1', category: 'カテゴリ1', question: '質問1', questionReading: 'qp1', questionTranslation: '和訳1', answer: '回答1', answerReading: 'ap1', answerTranslation: '回答の和訳1',
     status: '勉強中', doneDate: '', memo: '', corrected: '', expressions: '', updatedAt: `${TODAY} 09:05`,
   });
 });
