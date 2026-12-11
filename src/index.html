@@ -77,6 +77,7 @@
   .status.復習中 { background:var(--review); }
   .question { font-size:18px; font-weight:600; line-height:1.5; white-space:pre-wrap; }
   .pinyin { font-size:13px; color:var(--sub); white-space:pre-wrap; margin-top:4px; line-height:1.5; }
+  .question-translation { font-size:14px; color:var(--sub); white-space:pre-wrap; margin-top:4px; line-height:1.5; }
   details { margin-top:10px; border-top:1px solid var(--line); }
   /* 開閉の見出しは、カードを開く入口なので、押しやすい44pxにする。display:flex にすると開閉の三角が消えるので、余白で高さを出す */
   summary { cursor:pointer; font-size:14px; color:var(--link); min-height:44px; padding:13px 0; box-sizing:border-box; }
@@ -831,7 +832,9 @@
     meta.append(el('span', '', `No.${r.no}　${r.category}`), metaRight);
     card.appendChild(meta);
 
-    card.append(inLang(el('div', 'question', r.question), r.lang), el('div', 'pinyin', r.questionReading));
+    card.appendChild(inLang(el('div', 'question', r.question), r.lang));
+    if (r.questionTranslation) card.appendChild(el('div', 'question-translation', r.questionTranslation));
+    if (r.questionReading) card.appendChild(el('div', 'pinyin', r.questionReading));
 
     const details = el('details');
     details.appendChild(el('summary', '', '詳細を表示'));
