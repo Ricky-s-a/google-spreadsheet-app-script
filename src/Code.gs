@@ -23,7 +23,7 @@ const MAX_TEXT_LENGTH = 2000;
 
 function doGet() {
   if (!isAllowed_()) {
-    return HtmlService.createHtmlOutput('アクセス権がありません。');
+    return deniedPage_();
   }
   const tpl = HtmlService.createTemplateFromFile('index');
   // </script> などで画面が壊れないように < をエスケープする
@@ -52,6 +52,31 @@ function doGet() {
   return tpl.evaluate()
     .setTitle('3行日記')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// 権限がないときの画面（#139）。複数アカウントの取り違えに気づけるよう、
+// 今開いているアカウントと切り替え方法を表示する。
+function deniedPage_() {
+  const me = Session.getActiveUser().getEmail();
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const appUrl = ScriptApp.getService().getUrl();
+  const chooserUrl = 'https://accounts.google.com/AccountChooser?continue='
+    + encodeURIComponent(appUrl);
+  const html = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<div style="font-family:sans-serif;line-height:1.7;padding:24px;max-width:640px;margin:0 auto">'
+    + '<h1 style="font-size:22px">アクセス権がありません</h1>'
+    + (me
+      ? '<p>今は <b>' + esc(me) + '</b> で開いています。このアカウントには権限がありません。</p>'
+      : '<p>ログインしていないか、アカウントを確認できませんでした。</p>')
+    + '<p>ブラウザで複数のGoogleアカウントにログインしていると、'
+    + '意図しないアカウントで開くことがあります。</p>'
+    + '<p><a href="' + esc(chooserUrl) + '" target="_top">別のアカウントを選んで開き直す</a></p>'
+    + '<p>それでもうまくいかないときは、シークレットモードで、'
+    + '使うアカウントだけにログインして開き直してください。'
+    + 'URLの末尾に <code>?authuser=使うメールアドレス</code> を付けると、'
+    + '開くアカウントを指定することもできます。</p>'
+    + '</div>';
+  return HtmlService.createHtmlOutput(html).setTitle('3行日記');
 }
 
 // カードの全項目（ステータス、自作日記メモ、添削後、表現）を、1回でまとめて保存する（画面から呼ぶ。#82）。
