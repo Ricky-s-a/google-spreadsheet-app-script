@@ -39,16 +39,20 @@
     (function () {
       var KEY = 'san-gyo-nikki-visited';
       var appUrl = 'https://script.google.com/macros/s/AKfycbx6HHPdwm_HbBmQMb6Lx3alBOLiRLOSl6rG8c7QAnHmqv4hkd065Rw97VNa6zOTSJCmUw/exec';
-      try {
-        if (location.search.indexOf('stay') !== -1) return;
-        if (localStorage.getItem(KEY)) {
-          location.replace(appUrl);
-          return;
-        }
-        document.querySelector('.button').addEventListener('click', function () {
-          try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        });
-      } catch (e) {}
+      function visited() {
+        try { if (localStorage.getItem(KEY)) return true; } catch (e) {}
+        return document.cookie.indexOf(KEY + '=1') !== -1;
+      }
+      function remember() {
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        document.cookie = KEY + '=1; max-age=31536000; path=/; SameSite=Lax';
+      }
+      if (location.search.indexOf('stay') !== -1) return;
+      if (visited()) {
+        location.replace(appUrl);
+        return;
+      }
+      document.querySelector('.button').addEventListener('click', remember);
     })();
   </script>
 </body>
