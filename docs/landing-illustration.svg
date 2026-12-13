@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-label="質問に答え、3行の日記を書き、自分のドライブに保存する流れ">
+  <rect width="640" height="200" rx="16" fill="#f1f6fe"/>
+  <g font-family="sans-serif" text-anchor="middle">
+    <rect x="30" y="60" width="160" height="80" rx="12" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="110" y="95" font-size="18" fill="#222">質問に答える</text>
+    <text x="110" y="120" font-size="13" fill="#666">Q. 今日は何をしましたか</text>
+
+    <rect x="240" y="60" width="160" height="80" rx="12" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="320" y="95" font-size="18" fill="#222">3行の日記を書く</text>
+    <text x="320" y="120" font-size="13" fill="#666">1行目 / 2行目 / 3行目</text>
+
+    <rect x="450" y="60" width="160" height="80" rx="12" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="530" y="95" font-size="18" fill="#222">ドライブに保存</text>
+    <text x="530" y="120" font-size="13" fill="#666">自分だけの記録</text>
+
+    <line x1="196" y1="100" x2="234" y2="100" stroke="#1a73e8" stroke-width="2"/>
+    <polygon points="234,100 226,95 226,105" fill="#1a73e8"/>
+    <line x1="406" y1="100" x2="444" y2="100" stroke="#1a73e8" stroke-width="2"/>
+    <polygon points="444,100 436,95 436,105" fill="#1a73e8"/>
+  </g>
+</svg>
