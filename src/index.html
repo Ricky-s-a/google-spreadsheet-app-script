@@ -84,6 +84,7 @@
   .label { font-size:14px; color:var(--sub); margin:10px 0 2px; }
   .body { font-size:15px; line-height:1.6; white-space:pre-wrap; }
   .empty { text-align:center; color:var(--sub); padding:40px 0; }
+  .empty .chip { margin-top:12px; }
   .status-buttons { display:flex; gap:8px; }
   .status-buttons button { flex:1; min-width:0; min-height:44px; padding:0; font-size:14px; border:1px solid var(--line);
                            border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
@@ -180,7 +181,10 @@
 <!-- 「続きから」は検索・チップより下に置く（出し入れしても、上の部品の位置が動かないようにする） -->
 <div class="next" id="next" hidden></div>
 <div id="list"></div>
-<div class="empty" id="empty" hidden>該当する質問がありません</div>
+<div class="empty" id="empty" hidden>
+  <div id="empty-message">該当する質問がありません</div>
+  <button class="chip" id="clear-filters" type="button" hidden>絞り込みを解除</button>
+</div>
 <button class="to-top" id="to-top" type="button" hidden aria-label="一番上へ戻る">↑</button>
 
 <script>
@@ -1008,8 +1012,23 @@
       if (show) shown++;
     });
     emptyEl.hidden = shown > 0;
+    if (shown === 0) {
+      // データ自体が無いときと、絞り込みで0件のときで案内を変える（#7）
+      const filtering = isFiltering();
+      document.getElementById('empty-message').textContent = rows.length === 0
+        ? '質問がまだありません'
+        : '該当する質問がありません';
+      document.getElementById('clear-filters').hidden = !filtering;
+    }
     updateNextVisibility();
   }
+
+  document.getElementById('clear-filters').addEventListener('click', () => {
+    currentStatus = 'すべて';
+    currentCategory = 'すべて';
+    qEl.value = '';
+    applyFilters();
+  });
 
   // ---- 言語の切り替え（#70）----
   // 選択欄は、登録された言語が2つ以上のときだけ出す。選ぶと、サーバーに保存して、その言語の問題に入れ替える（再読み込みはしない）。
