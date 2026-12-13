@@ -88,27 +88,31 @@ function deniedPage_() {
 // 競合した項目があっても、ほかの項目は保存する。返す値の conflicts は競合した項目、saved は保存した項目。
 // viewer は、画面を開いたときに渡した印（getViewerToken_）。
 function saveCard(lang, no, changes, viewer) {
+  return withScreenErrors_(() => saveCard_(lang, no, changes, viewer));
+}
+
+function saveCard_(lang, no, changes, viewer) {
   assertAllowed_(VIEWER_MESSAGES.denied);
   assertSameViewer_(viewer);
   if (changes === null || typeof changes !== 'object' || Array.isArray(changes)) {
-    throw new Error('入力の形式が正しくありません。');
+    throw userError_('入力の形式が正しくありません。');
   }
   const keys = Object.keys(changes);
   if (keys.length === 0 || keys.some(k => k !== 'status' && !EDITABLE_TEXT_FIELDS.includes(k))) {
-    throw new Error('この項目は編集できません。');
+    throw userError_('この項目は編集できません。');
   }
   if (keys.includes('status') && !STATUSES.includes(changes.status)) {
-    throw new Error('ステータスの値が正しくありません。');
+    throw userError_('ステータスの値が正しくありません。');
   }
   const texts = {}; // 項目 → { value: 新しい文章（改行をそろえたもの）, base: 基準値 }
   for (const field of keys.filter(k => k !== 'status')) {
     const c = changes[field];
     if (c === null || typeof c !== 'object' || typeof c.text !== 'string' || typeof c.base !== 'string') {
-      throw new Error('入力の形式が正しくありません。');
+      throw userError_('入力の形式が正しくありません。');
     }
     const value = normalizeNewlines_(c.text);
     if (value.length > MAX_TEXT_LENGTH) {
-      throw new Error(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
+      throw userError_(`${MAX_TEXT_LENGTH}字以内で入力してください。`);
     }
     texts[field] = { value, base: normalizeNewlines_(c.base) };
   }
@@ -133,9 +137,13 @@ function saveCard(lang, no, changes, viewer) {
 // 保存した言語は、画面を開いたとき（doGet）に使う。LANGUAGES にない値は受け付けない。
 // 問題を読めなかったとき（問題データが無いなど）は、言語を保存しない（次に開いたときに、開けなくならないように）。
 function setLang(lang, viewer) {
+  return withScreenErrors_(() => setLang_(lang, viewer));
+}
+
+function setLang_(lang, viewer) {
   assertAllowed_(VIEWER_MESSAGES.denied);
   assertSameViewer_(viewer);
-  if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
+  if (!isSupportedLang_(lang)) throw userError_(LANG_MESSAGE);
   const rows = getRows_(lang);
   // 問題が1件も無い言語（登録表に足して、問題データを足し忘れたなど）は、保存しない。保存すると、次回から空の画面で開く
   if (rows.length === 0) throw userError_('この言語の問題がありません。問題データが貼り付けてあるか確かめてください。');
@@ -167,7 +175,7 @@ function isAllowed_() {
 }
 
 function assertAllowed_(message = 'アクセス権がありません。') {
-  if (!isAllowed_()) throw new Error(message);
+  if (!isAllowed_()) throw userError_(message);
 }
 
 // ---- 画面を開いたユーザーと、保存を呼んだユーザーが同じかの確認 ----
@@ -204,9 +212,9 @@ function getViewerToken_() {
 // 保存（画面から呼ぶ関数）で、許可の確認（assertAllowed_）の直後に呼ぶ。画面を開いたユーザーと同じかの確認。
 // 記録シートを開く・作る・書くより前に止める（別のアカウントのドライブには、何も作らない・書かない）
 function assertSameViewer_(viewer) {
-  if (typeof viewer !== 'string' || viewer === '' || viewer.length > 100) throw new Error(VIEWER_MESSAGES.stale);
+  if (typeof viewer !== 'string' || viewer === '' || viewer.length > 100) throw userError_(VIEWER_MESSAGES.stale);
   const token = withRecordErrors_(() => PropertiesService.getUserProperties().getProperty(VIEWER_KEY));
-  if (token !== viewer) throw new Error(VIEWER_MESSAGES.mismatch);
+  if (token !== viewer) throw userError_(VIEWER_MESSAGES.mismatch);
 }
 
 // ---- 問題データ ----
@@ -410,6 +418,18 @@ function writeRecordHeaders_(id) {
 }
 
 // 利用者に見せてよいエラー（メッセージだけを、そのまま見せる）
+// 画面から呼ぶ関数の共通処理（#113）。利用者に見せてよいエラー（userFacing）だけを
+// そのまま返し、想定外のエラーは固定の文に置き換える。詳細はログにだけ残す。
+function withScreenErrors_(fn) {
+  try {
+    return fn();
+  } catch (err) {
+    if (err && err.userFacing) throw err;
+    console.error('想定外のエラー: ' + (err && err.stack || err));
+    throw userError_('処理に失敗しました。もう一度試してください。');
+  }
+}
+
 function userError_(message) {
   const err = new Error(message);
   err.userFacing = true;
@@ -642,11 +662,11 @@ function toRowObject_(q, rec) {
 // 画面から受け取った言語と No. を、問題データにある問題に直す。
 // 登録表にない言語、問題データに無い No. は受け付けない（記録シートに、問題に無い行を作らない）。
 function requireQuestion_(lang, no) {
-  if (!isSupportedLang_(lang)) throw new Error(LANG_MESSAGE);
+  if (!isSupportedLang_(lang)) throw userError_(LANG_MESSAGE);
   const key = String(no === null || no === undefined ? '' : no).trim();
-  if (key === '' || key.length > 20) throw new Error('問題の No. が正しくありません。');
+  if (key === '' || key.length > 20) throw userError_('問題の No. が正しくありません。');
   const q = findQuestion_(lang, key);
-  if (!q) throw new Error(`No.${key} の問題が見つかりません。`);
+  if (!q) throw userError_(`No.${key} の問題が見つかりません。`);
   return q;
 }
 
