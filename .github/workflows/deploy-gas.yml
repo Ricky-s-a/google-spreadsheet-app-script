@@ -69,5 +69,5 @@ jobs:
         env:
           GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: >-
-          npx --yes @google/clasp@3.5.0 update-deployment "$GAS_DEPLOYMENT_ID"
+          npx --yes @google/clasp@3.4.1 update-deployment "$GAS_DEPLOYMENT_ID"
           --description "GitHub Actions ${GITHUB_SHA}"
