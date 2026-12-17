@@ -134,9 +134,13 @@ test('メールアドレスが空のときも、返さない', () => {
   assert.equal(m.counters.create, 0);
 });
 
-test('doGet：許可されていないユーザーには、画面ではなく「アクセス権がありません。」を返す', () => {
+test('doGet：許可されていないユーザーには、通常画面ではなく拒否画面（#139）を返す', () => {
   const m = createMock({ activeUser: 'other@example.com', questions: [q(1)] });
-  assert.deepEqual(m.api.doGet(), { html: 'アクセス権がありません。' });
+  const out = m.api.doGet();
+  assert.match(out.html, /アクセス権がありません/);
+  assert.match(out.html, /other@example\.com/); // 今開いているアカウントを表示する
+  assert.match(out.html, /別のアカウントを選んで開き直す/);
+  assert.equal(m.templates.length, 0); // 通常画面は作らない
   assert.equal(m.counters.create, 0);
 });
 
