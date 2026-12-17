@@ -63,7 +63,7 @@ jobs:
           PY
 
       - name: Push to Apps Script
-        run: npx --yes @google/clasp@3.5.0 push --force
+        run: npx --yes @google/clasp@3.4.1 push --force
 
       - name: Update existing deployment
         env:
