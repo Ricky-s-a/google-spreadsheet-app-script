@@ -88,6 +88,7 @@ function deniedPage_() {
 // 競合した項目があっても、ほかの項目は保存する。返す値の conflicts は競合した項目、saved は保存した項目。
 // viewer は、画面を開いたときに渡した印（getViewerToken_）。
 function saveCard(lang, no, changes, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
   return withScreenErrors_(() => saveCard_(lang, no, changes, viewer));
 }
 
@@ -137,6 +138,7 @@ function saveCard_(lang, no, changes, viewer) {
 // 保存した言語は、画面を開いたとき（doGet）に使う。LANGUAGES にない値は受け付けない。
 // 問題を読めなかったとき（問題データが無いなど）は、言語を保存しない（次に開いたときに、開けなくならないように）。
 function setLang(lang, viewer) {
+  assertAllowed_(VIEWER_MESSAGES.denied);
   return withScreenErrors_(() => setLang_(lang, viewer));
 }
 

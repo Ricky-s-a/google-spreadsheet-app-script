@@ -213,8 +213,10 @@ function createMock({ allowedUsers = 'tester@example.com', activeUser = 'tester@
       },
       getUuid: () => `uuid-${nextUuid++}`,
     },
+    // 拒否画面（deniedPage_）が、アカウント切り替えの戻り先に使う Web App の URL
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.example.com/exec' }) },
     HtmlService: {
-      createHtmlOutput: html => ({ html }),
+      createHtmlOutput: html => ({ html, setTitle() { return this; } }),
       createTemplateFromFile: () => {
         const tpl = { evaluate: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) };
         templates.push(tpl);
