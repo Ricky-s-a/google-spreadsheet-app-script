@@ -1100,7 +1100,7 @@ const QUESTIONS_ZH_CN = [
     "answer": "① “百日筑基，你真的做到了！你比想象中更有毅力！”\n② 见证自己一百天以来的积累与蜕变，无比自豪感动。\n③ 保持这份热爱，继续奔赴下一场更广阔的山海！",
     "answerReading": "① “Bǎi rì zhù jī, nǐ zhēnde zuòdào le! Nǐ bǐ xiǎngxiàng zhōng gèng yǒu yìlì!”\n② Jiànzhèng zìjǐ yībǎi tiān yǐlái de jīlěi yǔ tuìbiàn, wúbǐ zìháo gǎndòng.\n③ Bǎochí zhè fèn rè'ài, jìxù bēnfù xià yì chǎng gèng guǎngkuò de shānhǎi!",
     "answerTranslation": "「100日間の継続、本当によく頑張ったね！君は思っている以上に強い！」\n100日間の成長と確かな変化に深い誇りと感動を覚えます。\nこの情熱を胸に、さらなる新たなステージへと歩み続けます！"
-    },
+  },
   {
     "lang": "zh-CN",
     "no": 101,
