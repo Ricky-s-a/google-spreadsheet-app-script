@@ -1100,5 +1100,16 @@ const QUESTIONS_ZH_CN = [
     "answer": "① “百日筑基，你真的做到了！你比想象中更有毅力！”\n② 见证自己一百天以来的积累与蜕变，无比自豪感动。\n③ 保持这份热爱，继续奔赴下一场更广阔的山海！",
     "answerReading": "① “Bǎi rì zhù jī, nǐ zhēnde zuòdào le! Nǐ bǐ xiǎngxiàng zhōng gèng yǒu yìlì!”\n② Jiànzhèng zìjǐ yībǎi tiān yǐlái de jīlěi yǔ tuìbiàn, wúbǐ zìháo gǎndòng.\n③ Bǎochí zhè fèn rè'ài, jìxù bēnfù xià yì chǎng gèng guǎngkuò de shānhǎi!",
     "answerTranslation": "「100日間の継続、本当によく頑張ったね！君は思っている以上に強い！」\n100日間の成長と確かな変化に深い誇りと感動を覚えます。\nこの情熱を胸に、さらなる新たなステージへと歩み続けます！"
+    },
+  {
+    "lang": "zh-CN",
+    "no": 101,
+    "category": "季節・目標・未来",
+    "question": "东京冬天的天气怎么样？",
+    "questionReading": "Dōngjīng dōngtiān de tiānqì zěnmeyàng?",
+    "questionTranslation": "東京の冬の天気はどうですか？",
+    "answer": "① 东京的冬天比较干燥，晴天很多。\n② 早晚很冷，但白天在太阳下还算暖和。\n③ 偶尔会下雪，不过积雪通常不会太厚。",
+    "answerReading": "① Dōngjīng de dōngtiān bǐjiào gānzào, qíngtiān hěn duō.\n② Zǎowǎn hěn lěng, dàn báitiān zài tàiyáng xià hái suàn nuǎnhuo.\n③ Ǒu'ěr huì xià xuě, búguò jīxuě tōngcháng bú huì tài hòu.",
+    "answerTranslation": "東京の冬は比較的乾燥していて、晴れの日が多いです。\n朝晩は寒いですが、日中は日なたではわりと暖かく感じます。\nたまに雪が降りますが、雪が厚く積もることは普通あまりありません。"
   }
 ];
