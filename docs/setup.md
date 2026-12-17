@@ -61,19 +61,42 @@
 
 実行のしかたと権限が変わるので、更新後に最初に開くときは、許可の画面が出ます（README.md の「はじめて開くとき」と同じ）。
 
-## clasp でコードを反映する（任意）
+## GitHub Actionsで自動デプロイする
 
-貼り付けの代わりに、コマンドラインから `src/` をそのまま Apps Script に反映できます。本番を直接書き換えるので、自分の手元で実行します（自動化には入れません）。
+`main` の `src/` が更新されると、GitHub Actionsが `npm test` を実行し、成功した場合だけ clasp で `src/` をApps Scriptへ反映して、既存デプロイを新バージョンへ更新します。Web App URLは変わりません。Actions画面から手動実行もできます。
+
+### 初回だけ必要な設定
+
+1. [Apps Script API](https://script.google.com/home/usersettings) をオンにする
+2. PCで `npm install -g @google/clasp` を実行し、`clasp login` でオーナーのGoogleアカウントにログインする
+3. GitHubリポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、次の3つを登録する
+
+| Secret名 | 値 |
+|---|---|
+| `CLASPRC_JSON` | PCの `~/.clasprc.json` の内容全体 |
+| `GAS_SCRIPT_ID` | Apps Script「プロジェクトの設定」のスクリプトID |
+| `GAS_DEPLOYMENT_ID` | Apps Script「デプロイ → デプロイを管理」で確認できる、現在使っているWeb AppのデプロイID |
+
+4. [`docs/github-actions/deploy-gas.yml`](github-actions/deploy-gas.yml) の内容を、GitHub上で `.github/workflows/deploy-gas.yml` として追加する
+5. Actions画面で **Deploy GAS → Run workflow** を実行し、成功後にWeb Appで変更を確認する
+
+`CLASPRC_JSON` はリフレッシュトークンを含む認証情報です。チャットやIssue、PR、リポジトリへ貼らないでください。漏れた可能性がある場合は、Googleアカウント側でclaspのアクセスを取り消し、`clasp login` からやり直してSecretを更新します。
+
+`clasp push` はApps Scriptプロジェクト全体を `src/` の内容で置き換えます。Apps Scriptエディタだけで変更した内容は、次回デプロイで消えます。コード変更は必ずリポジトリ側で行ってください。
+
+## claspで手動反映する（任意）
+
+貼り付けの代わりに、コマンドラインから `src/` をそのまま Apps Script に反映できます。
 
 1. 事前に、[Apps Script API](https://script.google.com/home/usersettings) をオンにする
 2. `npm i -g @google/clasp` を実行し、`clasp login` でログインする
 3. リポジトリ直下に `.clasp.json` を作る（`{"scriptId": "<スクリプトID>", "rootDir": "src"}`）。スクリプト ID は、エディタの「プロジェクトの設定」で確認する
 4. `clasp status` で反映されるファイルを確認し、`clasp push` で反映する
 
-- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしない（`.clasp.json` は `.gitignore` に入っている）
+- `.clasp.json` と、ログインの認証情報（`~/.clasprc.json`）は、コミットしない（どちらも `.gitignore` に入っている）
 - `clasp push` は `src/appsscript.json` も上書きする。反映の前に、`src/appsscript.json` の中身（公開範囲と権限）を確認する。公開範囲は、「次のユーザーとして実行：ウェブアプリにアクセスしているユーザー」「アクセスできるユーザー：Google アカウントを持つ全員」になる。使える人は `ALLOWED_USERS` で絞る
 - `ALLOWED_USERS`（スクリプト プロパティ）は、`clasp push` では変わらない
-- 反映したあとの本番への切り替えは、上の「以前のバージョンから更新する場合」の手順3・4と同じ
+- 手動反映したあとの本番への切り替えは、上の「以前のバージョンから更新する場合」の手順3・4と同じ
 
 ## 注意点（オーナー向け）
 
