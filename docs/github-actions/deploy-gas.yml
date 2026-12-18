@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: deploy-gas
@@ -71,3 +71,14 @@ jobs:
         run: >-
           npx --yes @google/clasp@3.4.1 update-deployment "$GAS_DEPLOYMENT_ID"
           --description "GitHub Actions ${GITHUB_SHA}"
+
+      - name: Create release tag and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="deploy-$(TZ=Asia/Tokyo date +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; skipping."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes

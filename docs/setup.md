@@ -65,6 +65,8 @@
 
 `main` の `src/` が更新されると、GitHub Actionsが `npm test` を実行し、成功した場合だけ clasp で `src/` をApps Scriptへ反映して、既存デプロイを新バージョンへ更新します。Web App URLは変わりません。Actions画面から手動実行もできます。
 
+デプロイが成功すると、タグ `deploy-YYYYMMDD-HHMM-<短いコミットSHA>`（日時は日本時間）とGitHub Releaseを自動で作成し、リリースノートは前回のタグ以降の変更から自動生成します（`gh release create --generate-notes`）。同じタグのReleaseが既にある場合は作成をスキップするので、再実行しても失敗しません。タグとReleaseの作成には `contents: write` 権限が必要なため、workflowの `permissions` は `contents: write` にしています。
+
 ### 初回だけ必要な設定
 
 1. [Apps Script API](https://script.google.com/home/usersettings) をオンにする
