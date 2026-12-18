@@ -270,7 +270,7 @@ test('書き出しのスクリプトは、個人の記録を読む列（状態�
   }
 });
 
-test('言語コードから、定数の名前が決まる（zh-CN → QUESTIONS_ZH_CN、ja-x-osaka → QUESTIONS_JA_X_OSAKA）', () => {
+test('言語コードから、定数の名前が決まる（zh-CN → QUESTIONS_ZH_CN、es-x-test → QUESTIONS_ES_X_TEST）', () => {
   assert.equal(api.questionsConstName_('zh-CN'), 'QUESTIONS_ZH_CN');
-  assert.equal(api.questionsConstName_('ja-x-osaka'), 'QUESTIONS_JA_X_OSAKA');
+  assert.equal(api.questionsConstName_('es-x-test'), 'QUESTIONS_ES_X_TEST');
 });
