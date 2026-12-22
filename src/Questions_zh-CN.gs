@@ -1111,5 +1111,16 @@ const QUESTIONS_ZH_CN = [
     "answer": "① 东京的冬天比较干燥，晴天很多。\n② 早晚很冷，但白天在太阳下还算暖和。\n③ 偶尔会下雪，不过积雪通常不会太厚。",
     "answerReading": "① Dōngjīng de dōngtiān bǐjiào gānzào, qíngtiān hěn duō.\n② Zǎowǎn hěn lěng, dàn báitiān zài tàiyáng xià hái suàn nuǎnhuo.\n③ Ǒu'ěr huì xià xuě, búguò jīxuě tōngcháng bú huì tài hòu.",
     "answerTranslation": "東京の冬は比較的乾燥していて、晴れの日が多いです。\n朝晩は寒いですが、日中は日なたではわりと暖かく感じます。\nたまに雪が降りますが、雪が厚く積もることは普通あまりありません。"
+  },
+  {
+    "lang": "zh-CN",
+    "no": 102,
+    "category": "日常・生活",
+    "question": "你最近一次睡过头是什么时候？发生了什么？",
+    "questionReading": "Nǐ zuìjìn yí cì shuìguòtóu shì shénme shíhou? Fāshēng le shénme?",
+    "questionTranslation": "最近寝坊したのはいつですか？何が起きましたか？",
+    "answer": "① 今天早上我睡过头了，十点二十分才到公司。\n② 上司提醒我来得太晚了，我有点不好意思。\n③ 今晚我要早点睡觉，明天争取九点半到公司。",
+    "answerReading": "① Jīntiān zǎoshang wǒ shuìguòtóu le, shí diǎn èrshí fēn cái dào gōngsī.\n② Shàngsi tíxǐng wǒ lái de tài wǎn le, wǒ yǒudiǎn bù hǎoyìsi.\n③ Jīnwǎn wǒ yào zǎodiǎn shuìjiào, míngtiān zhēngqǔ jiǔ diǎn bàn dào gōngsī.",
+    "answerTranslation": "今朝寝坊して、10時20分にやっと会社に着きました。\n上司に来るのが遅いと指摘されて、少し恥ずかしかったです。\n今夜は早めに寝て、明日は9時半に会社に着けるよう頑張ります。"
   }
 ];
